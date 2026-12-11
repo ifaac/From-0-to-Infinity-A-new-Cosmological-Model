@@ -141,7 +141,7 @@ theorem curveDerivative_simplified {a x : ℝ}
       (ne_of_gt (Real.sqrt_pos.2 hRadpos)))
     (mul_ne_zero (ne_of_gt hUpos)
       (ne_of_gt (Real.sqrt_pos.2 hU2subpos)))).2
-  linear_combination (U ^ 2 + 1) * U * hcross
+  linear_combination -(U ^ 2 + 1) * U * hcross
 
 /-- Squaring the curve derivative gives the squared slope expression. -/
 theorem curveDerivative_sq {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
