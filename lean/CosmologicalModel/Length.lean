@@ -52,4 +52,27 @@ theorem properLengthDensity_gt_const {a x : ℝ}
   exact Real.sqrt_lt_sqrt (by linarith)
     (slopeSq_sub_one_gt_a_sub_one ha hu)
 
+
+/--
+On every compact interval contained in the interior domain, the proper-length
+integral is bounded below by the constant-density integral. This is the
+finite-interval comparison needed for the later improper-divergence theorem.
+The interval-integrability hypothesis is explicit and will be discharged by a
+separate continuity argument.
+-/
+theorem properLength_integral_lower_bound {a x₀ R : ℝ}
+    (ha : 1 < a) (h₀R : x₀ ≤ R)
+    (hdom : ∀ x ∈ Set.uIcc x₀ R, 1 < u a x)
+    (hInt : IntervalIntegrable (properLengthDensity a) MeasureTheory.volume x₀ R) :
+    Real.sqrt (a - 1) * (R - x₀) ≤
+      ∫ x in x₀..R, properLengthDensity a x := by
+  calc
+    Real.sqrt (a - 1) * (R - x₀) =
+        ∫ x in x₀..R, Real.sqrt (a - 1) := by
+          simp [mul_comm]
+    _ ≤ ∫ x in x₀..R, properLengthDensity a x :=
+      intervalIntegral.integral_mono_on h₀R
+        intervalIntegrable_const hInt
+        (fun x hx => le_of_lt (properLengthDensity_gt_const ha (hdom x hx)))
+
 end CosmologicalModel.Length
