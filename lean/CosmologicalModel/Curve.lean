@@ -82,10 +82,39 @@ theorem curve_hasDerivAt {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
   <;> ring
 
 /-!
+The manuscript's x-domain is exactly the positive interior branch u > 1.
+-/
+theorem u_at_boundary {a : ℝ} (ha : 0 < a) :
+    u a (1 / Real.sqrt a) = 1 := by
+  unfold u
+  rw [div_pow, Real.sq_sqrt (le_of_lt ha)]
+  field_simp [ne_of_gt ha]
+  <;> ring
+
+theorem interior_domain_conditions {a x : ℝ}
+    (ha : 0 < a) (hx : 1 / Real.sqrt a < x) :
+    0 < x ∧ 1 < u a x := by
+  have hsqrt : 0 < Real.sqrt a := Real.sqrt_pos.2 ha
+  have hxpos : 0 < x := by
+    have hboundary : 0 < 1 / Real.sqrt a := div_pos one_pos hsqrt
+    linarith
+  have hmul : 1 < x * Real.sqrt a :=
+    (div_lt_iff₀ hsqrt).1 hx
+  have hsq : 1 < (x * Real.sqrt a) ^ 2 := by
+    nlinarith
+  have hxa : (x * Real.sqrt a) ^ 2 = a * x ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (le_of_lt ha)]
+    ring
+  refine ⟨hxpos, ?_⟩
+  change 1 < a * x ^ 2
+  rw [← hxa]
+  exact hsq
+
+/-!
 The expression of the curve as a quotient of square roots used in the paper
 is algebraically equivalent to its defining radicand.
 -/
-theorem curve_eq_sqrt_ratio {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
+theorem curve_eq_sqrt_ratio {a x : ℝ} (hu : 1 < u a x) :
     curve a x =
       Real.sqrt ((u a x) ^ 2 - 1) / Real.sqrt (u a x) := by
   let U : ℝ := u a x
