@@ -6,10 +6,12 @@
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 
 \title{The Proposed Spacelike Curve\\\large Exact Differentiation and Causal Character}
 \author{Research manuscript\\Lean formalization: \texttt{CosmologicalModel.Curve}}
-\date{11 December 2026}
+\date{12 December 2026}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
@@ -44,6 +46,44 @@ Then \(u>1\) and the curve can be written as
       =\frac{\sqrt{u^2-1}}{\sqrt u}.
 \]
 The radicand is strictly positive because \(u>1\) implies \(u-1/u>0\). At the boundary \(u=1\), the radicand vanishes.
+
+\section{Graph of the curve}
+
+Figure~\ref{fig:curve-family} shows two representative members of the family, for \(a=1\) and \(a=2\). The open circles indicate the excluded lower boundary points; the plotted curves show the positive branch for \(x>1/\sqrt a\).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.88\textwidth,
+      height=0.50\textwidth,
+      xmin=0, xmax=4.4,
+      ymin=0, ymax=6.5,
+      xlabel={\(x\)},
+      ylabel={\(y(x)\)},
+      axis lines=left,
+      grid=both,
+      major grid style={gray!35},
+      minor grid style={gray!15},
+      minor tick num=1,
+      legend pos=north west,
+      legend cell align=left,
+      tick label style={font=\small},
+      label style={font=\small},
+    ]
+      \addplot[blue, very thick, domain=1.006:4.4, samples=240, smooth]
+        {sqrt(x^2 - 1/x^2)};
+      \addlegendentry{\(a=1\)}
+      \addplot[red!75!black, very thick, domain=0.712:4.4, samples=240, smooth]
+        {sqrt(2*x^2 - 1/(2*x^2))};
+      \addlegendentry{\(a=2\)}
+      \addplot[only marks, mark=o, mark size=2.6pt, black, thick]
+        coordinates {(1,0) (0.70710678,0)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Positive branches of \(y(x)=\sqrt{a x^2-1/(a x^2)}\) for the illustrative parameter values \(a=1\) and \(a=2\). The open circles mark the excluded boundary points \(x=1/\sqrt a\), where the curve extends continuously to \(y=0\).}
+  \label{fig:curve-family}
+\end{figure}
 
 \section{Exact differentiation}
 
