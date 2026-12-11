@@ -4,11 +4,11 @@
 
 **Status (11 December 2026):** The target
 
-$$
+```math
 V(0)=0,
 \qquad
 V(t)=\infty\quad\text{for every }t>0
-$$
+```
 
 is a research objective, not yet an established theorem or a completed solution of Einstein's field equations.
 
@@ -27,64 +27,64 @@ The current [Lean project](lean/) is pinned to Lean 4.36.0 and Mathlib 4.36.0. T
 
 The starting curve is
 
-$$
+```math
 y(x)=\sqrt{a x^2-\frac{1}{a x^2}},
 \qquad
 a>0,
 \qquad
 x\geq\frac{1}{\sqrt a}.
-$$
+```
 
 Introduce the dimensionless variable
 
-$$
+```math
 u=ax^2.
-$$
+```
 
 Then
 
-$$
+```math
 y^2=u-\frac{1}{u},
 \qquad u\geq1.
-$$
+```
 
 For the interior of the domain, $`u>1`$, differentiation gives
 
-$$
+```math
 \frac{dy}{dx}
 =
 \frac{\sqrt a\,(u^2+1)}
 {u\sqrt{u^2-1}},
-$$
+```
 
 and hence
 
-$$
+```math
 \left(\frac{dy}{dx}\right)^2
 =
 \frac{a(u^2+1)^2}{u^2(u^2-1)}.
-$$
+```
 
 Subtracting one yields the exact identity
 
-$$
+```math
 \left(\frac{dy}{dx}\right)^2-1
 =
 \frac{(a-1)u^4+(2a+1)u^2+a}
 {u^2(u^2-1)}.
-$$
+```
 
 For $`a\geq1`$ and $`u>1`$, the numerator and denominator are positive. Thus
 
-$$
+```math
 \left(\frac{dy}{dx}\right)^2>1.
-$$
+```
 
 In the $`(+,-)`$ convention for the two-dimensional Minkowski metric
 
-$$
+```math
 ds^2=dx^2-dy^2,
-$$
+```
 
 the curve is spacelike on the interior of its domain.
 
@@ -92,52 +92,52 @@ the curve is spacelike on the interior of its domain.
 
 The induced proper-length element along this spacelike curve is
 
-$$
+```math
 d\ell
 =
 \sqrt{\left(\frac{dy}{dx}\right)^2-1}\,dx.
-$$
+```
 
 The corresponding improper length is
 
-$$
+```math
 L(a)=
 \int_{1/\sqrt a}^{\infty}
 \sqrt{\left(\frac{dy}{dx}\right)^2-1}\,dx.
-$$
+```
 
 The endpoint and large-$`x`$ behavior give two different regimes.
 
 For $`a=1`$, the lower-endpoint singularity is integrable. At infinity,
 
-$$
+```math
 \left(\frac{dy}{dx}\right)^2-1
 \sim \frac{3}{x^4},
 \qquad
 \sqrt{\left(\frac{dy}{dx}\right)^2-1}
 \sim\frac{\sqrt3}{x^2}.
-$$
+```
 
 Consequently, the total proper length is finite:
 
-$$
+```math
 L(1)<\infty.
-$$
+```
 
 For $`a>1`$, the length density has the positive limit
 
-$$
+```math
 \lim_{x\to\infty}
 \sqrt{\left(\frac{dy}{dx}\right)^2-1}
 =
 \sqrt{a-1},
-$$
+```
 
 so
 
-$$
+```math
 L(a)=\infty.
-$$
+```
 
 This establishes the finite-to-infinite transition for the **one-dimensional proper length of the curve** as the parameter passes from $`a=1`$ to $`a>1`$. The complete endpoint estimates and improper-integral arguments remain explicit Lean proof obligations in this repository.
 
@@ -161,17 +161,17 @@ The model must then be checked in the following order:
 - Compute the connection, curvature, and Einstein tensor.
 - Determine the stress-energy tensor required by
 
-$$
+```math
 G_{\mu\nu}+\Lambda g_{\mu\nu}
 =
 8\pi G\,T_{\mu\nu}.
-$$
+```
 
 - Verify the conservation equation
 
-$$
+```math
 \nabla^\mu T_{\mu\nu}=0
-$$
+```
 
 and assess the relevant energy conditions and regularity properties.
 
