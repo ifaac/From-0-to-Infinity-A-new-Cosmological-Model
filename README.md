@@ -189,6 +189,8 @@ No **sorry**, **admit**, or user-defined axioms are permitted in accepted Lean p
 
 - [DOC-0001 — The Proposed Spacelike Curve (PDF)](docs/0001-proposed-spacelike-curve.pdf)
 - [Editable TeX source](docs/0001-proposed-spacelike-curve.tex)
+- [DOC-0002 — Divergence of the Proper-Length Tail (PDF)](docs/0002-divergence-of-proper-length-tail.pdf)
+- [DOC-0002 editable TeX source](docs/0002-divergence-of-proper-length-tail.tex)
 
 The paper formalizes the local differential geometry of the proposed curve. The finite/infinite improper-length classification is a separate proof target and is not described as Lean-verified here.
 
