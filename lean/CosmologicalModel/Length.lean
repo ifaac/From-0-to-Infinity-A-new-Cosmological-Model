@@ -155,11 +155,15 @@ theorem properLength_integral_tendsto_atTop {a x₀ : ℝ}
     linarith
   have hdom : ∀ x ∈ Set.Icc x₀ R, 1 < u a x := by
     intro x hx
-    have hsquare : x₀ ^ 2 ≤ x ^ 2 := by
-      nlinarith [sq_nonneg (x - x₀)]
+    rcases hx with ⟨hx₀x, hxR⟩
+    have hsum : 0 ≤ x + x₀ := by linarith
+    have hprod : 0 ≤ (x - x₀) * (x + x₀) :=
+      mul_nonneg (sub_nonneg.mpr hx₀x) hsum
+    have hsquare : x₀ ^ 2 ≤ x ^ 2 := by nlinarith
     change 1 < a * x₀ ^ 2 at hu₀
     change 1 < a * x ^ 2
-    nlinarith [mul_nonneg (le_of_lt ha) (sub_nonneg.mpr hsquare)]
+    have ha0 : 0 < a := by linarith
+    nlinarith [mul_nonneg ha0.le (sub_nonneg.mpr hsquare)]
   have hcont := properLengthDensity_continuousOn
     (a := a) (x₀ := x₀) (R := R) hdom
   have hInt : IntervalIntegrable
@@ -176,6 +180,6 @@ theorem properLength_integral_tendsto_atTop {a x₀ : ℝ}
       _ = Real.sqrt (a - 1) * (R - x₀) := by ring
   have hstrict : b <
       Real.sqrt (a - 1) * (R - x₀) := by linarith
-  exact lt_of_lt_of_le hstrict hcomp
+  exact le_trans (le_of_lt hstrict) hcomp
 
 end CosmologicalModel.Length
