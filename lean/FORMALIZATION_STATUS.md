@@ -33,13 +33,13 @@ The paper formalizes the curve's local differential geometry. Its stated scope d
 
 | Claim ID | Claim | Lean declaration | Status |
 |---|---|---|---|
-| CURVE-001 | The radicand is positive for (u>1). | `radicand_pos` | FORMALIZED candidate; full CI pending |
-| CURVE-002 | The radicand vanishes at (u=1). | `radicand_at_boundary` | FORMALIZED candidate; full CI pending |
-| CURVE-003 | The radicand derivative is (1+u^{-2}) away from zero. | `radicand_hasDerivAt` | FORMALIZED candidate; full CI pending |
-| CURVE-004 | The curve has the stated derivative on (u=ax^2>1). | `curve_hasDerivAt` | FORMALIZED candidate; full CI pending |
-| CURVE-005 | The squared derivative equals (a(u^2+1)^2/[u^2(u^2-1)]). | `curveDerivative_sq` | FORMALIZED candidate; full CI pending |
+| CURVE-001 | The radicand is positive for $`u>1`$. | `radicand_pos` | FORMALIZED candidate; full CI pending |
+| CURVE-002 | The radicand vanishes at $`u=1`$. | `radicand_at_boundary` | FORMALIZED candidate; full CI pending |
+| CURVE-003 | The radicand derivative is $`1+u^{-2}`$ away from zero. | `radicand_hasDerivAt` | FORMALIZED candidate; full CI pending |
+| CURVE-004 | The curve has the stated derivative on $`u=ax^2>1`$. | `curve_hasDerivAt` | FORMALIZED candidate; full CI pending |
+| CURVE-005 | The squared derivative equals $`a(u^2+1)^2/[u^2(u^2-1)]`$. | `curveDerivative_sq` | FORMALIZED candidate; full CI pending |
 | CURVE-006 | The exact identity for slope squared minus one holds. | `slopeSq_sub_one` | FORMALIZED candidate; full CI pending |
-| CURVE-007 | The curve is spacelike for (a\geq1) and (u>1). | `slopeSq_gt_one`, `curve_spacelike` | FORMALIZED candidate; full CI pending |
+| CURVE-007 | The curve is spacelike for $`a\geq1`$ and $`u>1`$. | `slopeSq_gt_one`, `curve_spacelike` | FORMALIZED candidate; full CI pending |
 | CURVE-008 | Finite improper length at (a=1). | Pending | OPEN |
 | CURVE-009 | Infinite improper length at (a>1). | Pending | OPEN |
 | CURVE-010 | Endpoint asymptotics and regularity. | Pending | OPEN |
