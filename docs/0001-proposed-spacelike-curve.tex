@@ -1,0 +1,137 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+
+\title{The Proposed Spacelike Curve\\\large Exact Differentiation and Causal Character}
+\author{Niko\\Lean formalization: \texttt{CosmologicalModel.Curve}}
+\date{11 December 2026}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the positive branch of the curve
+\[
+  y(x)=\sqrt{a x^2-\frac{1}{a x^2}},
+  \qquad a>0,\qquad x>\frac{1}{\sqrt a}.
+\]
+After introducing the dimensionless variable \(u=ax^2\), we derive the exact derivative and its squared form. In the two-dimensional Minkowski metric \(ds^2=dx^2-dy^2\), the curve is spacelike whenever \(a\geq 1\) and \(u>1\). The exact algebraic identities and derivative statement are represented in the accompanying Lean development. This note concerns the one-dimensional curve only; it does not yet construct a three-dimensional spatial metric or a four-dimensional solution of Einstein's field equations.
+\end{abstract}
+
+\section{Definition and domain}
+
+Fix \(a>0\) and take the positive branch with
+\[
+  x>\frac{1}{\sqrt a}.
+\]
+Define
+\[
+  u=ax^2.
+\]
+Then \(u>1\) and the curve can be written as
+\[
+  y(x)=\sqrt{u-\frac1u}
+      =\frac{\sqrt{u^2-1}}{\sqrt u}.
+\]
+The radicand is strictly positive because \(u>1\) implies \(u-1/u>0\). At the boundary \(u=1\), the radicand vanishes.
+
+\section{Exact differentiation}
+
+Differentiating \(u=ax^2\) gives
+\[
+  \frac{du}{dx}=2ax.
+\]
+For \(u>1\),
+\[
+  \frac{d}{du}\left(u-\frac1u\right)=1+\frac1{u^2}.
+\]
+The chain rule therefore gives
+\begin{align*}
+  y'(x)
+  &=\frac{1}{2\sqrt{u-u^{-1}}}
+      \left(1+\frac1{u^2}\right)2ax\\
+  &=\frac{ax(u^2+1)}{u^2\sqrt{u-u^{-1}}}.
+\end{align*}
+On the positive branch, \(x=\sqrt{u/a}\), so this is equivalently
+\[
+  y'(x)=\frac{\sqrt a\,(u^2+1)}{u\sqrt{u^2-1}}.
+\]
+Squaring gives the exact formula
+\begin{equation}\label{eq:slope-square}
+  (y'(x))^2
+  =\frac{a(u^2+1)^2}{u^2(u^2-1)}.
+\end{equation}
+
+\section{The exact excess over the null slope}
+
+Subtracting one from \eqref{eq:slope-square} and combining terms gives
+\begin{equation}\label{eq:excess}
+  (y'(x))^2-1
+  =\frac{(a-1)u^4+(2a+1)u^2+a}
+         {u^2(u^2-1)}.
+\end{equation}
+For \(a\geq1\) and \(u>1\), the denominator is strictly positive. Every term in the numerator is nonnegative, and the final term \(a\) is strictly positive. Hence
+\begin{equation}\label{eq:spacelike}
+  (y'(x))^2>1.
+\end{equation}
+
+\begin{theorem}[Spacelike character]
+For \(a\geq1\) and \(u=ax^2>1\), the graph of the curve has spacelike tangent in the Minkowski metric
+\[
+  ds^2=dx^2-dy^2.
+\]
+\end{theorem}
+\begin{proof}
+The tangent vector to the graph is \((1,y'(x))\). Its Minkowski squared norm is \(1-(y'(x))^2\), which is strictly negative by \eqref{eq:spacelike}. Thus the tangent is spacelike under the stated signature convention.
+\end{proof}
+
+\section{Induced proper-length density}
+
+Because the curve is spacelike in this regime, its induced one-dimensional proper-length element is
+\[
+  d\ell=\sqrt{(y'(x))^2-1}\,dx.
+\]
+Using \eqref{eq:excess}, the density is exactly
+\[
+  \frac{d\ell}{dx}
+  =\sqrt{\frac{(a-1)u^4+(2a+1)u^2+a}
+                    {u^2(u^2-1)}}.
+\]
+This formula is the starting point for the separate improper-length analysis. In particular, proving the convergence or divergence of the integral over the full unbounded domain requires endpoint estimates and improper-integral theorems; it is not inferred merely from the pointwise spacelike inequality.
+
+\section{Scope and next steps}
+
+The results here establish the geometry of a one-dimensional spacelike curve in a two-dimensional ambient spacetime. They do not establish that a three-dimensional universe has finite volume at one time and infinite volume at later times. That requires an explicit three-dimensional spatial metric and its volume form.
+
+The next research stages are:
+\begin{enumerate}[label=\arabic*.]
+  \item prove the finite/infinite improper-length classification, with both endpoint estimates explicit;
+  \item construct a three-dimensional spatial geometry motivated by the curve and calculate its proper volume;
+  \item embed that geometry into a four-dimensional Lorentzian metric;
+  \item compute the Einstein tensor and the stress-energy tensor required by
+  \[
+    G_{\mu\nu}+\Lambda g_{\mu\nu}=8\pi G\,T_{\mu\nu};
+  \]
+  \item verify stress-energy conservation, regularity, and the relevant energy conditions.
+\end{enumerate}
+A kinematic embedding or a foliation of flat spacetime will not, by itself, be described as a matter-filled cosmological solution.
+
+\section{Lean verification record}
+
+The companion Lean project records the curve definitions, derivative, exact squared-slope identity, and spacelike inequality as named declarations in
+\texttt{lean/CosmologicalModel/Curve.lean}. A claim is called Lean-verified only when the exact theorem is included in the imported project, the forbidden-placeholder scan passes, and the complete pinned \texttt{lake build} succeeds. This PDF does not label the improper-length classification as Lean-verified; that is the next analytic formalization target.
+
+\bigskip
+\noindent\textbf{Research statement.} The curve is the starting geometry of the proposed cosmological model. The transition from one-dimensional proper length to three-dimensional spatial volume, and from spatial geometry to a spacetime satisfying Einstein's equations, remains to be constructed and checked.
+
+\end{document}
