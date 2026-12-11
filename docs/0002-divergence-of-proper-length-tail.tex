@@ -1,0 +1,208 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\title{Divergence of the Proper-Length Tail\\\large A Lean-Verified Integral Comparison for \(a>1\)}
+\author{Research manuscript\\Lean formalization: \texttt{CosmologicalModel.Length}}
+\date{12 December 2026}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that the proper-length contribution of the proposed spacelike curve diverges along every unbounded interior tail when the parameter \(a\) is greater than one. The key estimate is a strict, uniform lower bound for the induced length density by \(\sqrt{a-1}\). Continuity on compact interior intervals supplies interval integrability, and comparison with a constant function proves that the truncated integral tends to positive infinity. The complete result is formalized in Lean 4.36.0 with Mathlib 4.36.0. This paper does not address the separate finite-length case \(a=1\), three-dimensional spatial volume, or Einstein-field-equation consistency.
+\end{abstract}
+
+\section{The curve and its induced length}
+
+For \(a>0\), consider the positive branch
+\[
+  y(x)=\sqrt{a x^2-\frac{1}{a x^2}},
+  \qquad x>\frac{1}{\sqrt a}.
+\]
+Introduce
+\[
+  u=ax^2.
+\]
+Then \(u>1\), and the curve has the equivalent form
+\[
+  y(x)=\sqrt{u-\frac1u}
+      =\frac{\sqrt{u^2-1}}{\sqrt u}.
+\]
+Its derivative on the interior domain is
+\[
+  y'(x)=\frac{\sqrt a\,(u^2+1)}
+                  {u\sqrt{u^2-1}},
+\]
+so
+\[
+  (y'(x))^2-1
+  =\frac{(a-1)u^4+(2a+1)u^2+a}
+         {u^2(u^2-1)}.
+\]
+
+For \(a\geq1\), the curve is spacelike in the two-dimensional Minkowski metric \(ds^2=dx^2-dy^2\). Its induced proper-length density is
+\[
+  \sigma_a(x)
+  :=\frac{d\ell}{dx}
+  =\sqrt{(y'(x))^2-1}.
+\]
+In particular,
+\[
+  \sigma_a(x)
+  =\sqrt{
+    \frac{(a-1)u^4+(2a+1)u^2+a}
+         {u^2(u^2-1)}
+  }.
+\]
+
+\section{A uniform positive lower bound}
+
+\begin{lemma}[Exact excess above \(a-1\)]
+For \(a>1\) and \(u>1\),
+\[
+  \bigl((y')^2-1\bigr)-(a-1)
+  =\frac{a(3u^2+1)}{u^2(u^2-1)}>0.
+\]
+\end{lemma}
+
+\begin{proof}
+Set \(D=u^2(u^2-1)\), which is positive for \(u>1\). Subtracting \((a-1)D\) from the numerator of the expression for \((y')^2-1\) gives
+\[
+\begin{aligned}
+ &(a-1)u^4+(2a+1)u^2+a\\
+ &\quad -(a-1)u^2(u^2-1)
+ =a(3u^2+1).
+\end{aligned}
+\]
+Both \(a\) and \(3u^2+1\) are positive. Dividing by \(D>0\) proves the identity and strict inequality.
+\end{proof}
+
+\begin{theorem}[Uniform density bound]
+For every \(a>1\) and every interior point \(x\) with \(u=ax^2>1\),
+\[
+  \boxed{\sigma_a(x)>\sqrt{a-1}.}
+\]
+\end{theorem}
+
+\begin{proof}
+The preceding lemma gives \((y'(x))^2-1>a-1\). Both sides are nonnegative, and the square-root function is strictly increasing on the nonnegative reals. Taking square roots yields the claim.
+\end{proof}
+
+\section{Continuity and interval integrability}
+
+Fix \(a>1\), and choose \(x_0>0\) with \(ax_0^2>1\). Since \(a>0\) and \(x_0>0\), the map \(x\mapsto ax^2\) is increasing for \(x\geq x_0\). Thus every compact interval \([x_0,R]\), where \(R\geq x_0\), lies strictly inside the curve's domain.
+
+On such an interval, the radicand \(u-1/u\) is positive and continuous. The derivative formula is a quotient of continuous functions with a nonzero denominator. Consequently \(\sigma_a\), obtained by taking the square root of the positive continuous function \((y')^2-1\), is continuous on \([x_0,R]\). It is therefore interval-integrable there.
+
+This compact-interval integrability fact is not assumed in the formal theorem: it is proved in the Lean declaration \texttt{properLengthDensity\_continuousOn} and used to discharge the hypotheses of the comparison theorem.
+
+\section{Divergence of every interior tail}
+
+\begin{theorem}[Proper-length tail diverges]
+Let \(a>1\), and let \(x_0>0\) satisfy \(ax_0^2>1\). Then
+\[
+  \boxed{
+  \lim_{R\to+\infty}
+  \int_{x_0}^{R}\sigma_a(x)\,dx
+  =+\infty.
+  }
+\]
+\end{theorem}
+
+\begin{proof}
+Set \(c=\sqrt{a-1}\), so \(c>0\). By the uniform density bound,
+\[
+  \sigma_a(x)>c
+  \qquad (x\geq x_0).
+\]
+For every \(R\geq x_0\), continuity gives interval integrability, and monotonicity of the interval integral gives
+\[
+\begin{aligned}
+  \int_{x_0}^{R}\sigma_a(x)\,dx
+  &\geq \int_{x_0}^{R}c\,dx\\
+  &=c(R-x_0).
+\end{aligned}
+\]
+The right-hand side tends to \(+\infty\) as \(R\to+\infty\), because \(c>0\). Hence the truncated proper-length integrals tend to \(+\infty\).
+\end{proof}
+
+\begin{corollary}[The total curve length is not finite for \(a>1\)]
+The positive-branch curve has an infinite proper-length contribution on every tail beginning at an interior point. Therefore its total nonnegative improper length cannot be finite when \(a>1\).
+\end{corollary}
+
+\section{Illustration of the density comparison}
+
+Figure~\ref{fig:density} illustrates the two regimes. For \(a=2\), the density stays strictly above the positive constant \(\sqrt{a-1}=1\); for \(a=1\), the density decays toward zero. The plot is illustrative only: the divergence statement above is established by the theorem and its Lean proof, not by numerical or graphical evidence.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.88\textwidth,
+      height=0.48\textwidth,
+      xmin=0.8, xmax=4.2,
+      ymin=0, ymax=4.5,
+      xlabel={\(x\)},
+      ylabel={\(\sigma_a(x)\)},
+      axis lines=left,
+      grid=both,
+      major grid style={gray!35},
+      minor grid style={gray!15},
+      minor tick num=1,
+      legend pos=north east,
+      legend cell align=left,
+      tick label style={font=\small},
+      label style={font=\small},
+    ]
+      \addplot[blue, very thick, domain=1.15:4.2, samples=240, smooth]
+        {sqrt((3*x^4+1)/(x^4*(x^4-1)))};
+      \addlegendentry{\(a=1\)}
+      \addplot[red!75!black, very thick, domain=0.85:4.2, samples=240, smooth]
+        {sqrt((16*x^8+20*x^4+2)/(4*x^4*(4*x^4-1)))};
+      \addlegendentry{\(a=2\)}
+      \addplot[black, dashed, thick, domain=0.8:4.2]
+        {1};
+      \addlegendentry{\(\sqrt{a-1}=1\) for \(a=2\)}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Illustrative proper-length densities for \(a=1\) and \(a=2\). The \(a=2\) density remains above its positive lower bound \(1\), which forces divergence of its integral on every unbounded interior tail.}
+  \label{fig:density}
+\end{figure}
+
+\section{Lean verification record}
+
+The definitions and proofs are included in
+\texttt{lean/CosmologicalModel/Length.lean}:
+\begin{itemize}[leftmargin=2em]
+  \item \texttt{properLengthDensity} defines the induced density;
+  \item \texttt{slopeSq\_sub\_one\_gt\_a\_sub\_one} proves the strict algebraic lower bound;
+  \item \texttt{properLengthDensity\_gt\_const} transfers that bound through the square root;
+  \item \texttt{properLengthDensity\_continuousOn} proves continuity on compact interior intervals;
+  \item \texttt{properLength\_integral\_lower\_bound} proves the finite-interval integral comparison;
+  \item \texttt{properLength\_integral\_tendsto\_atTop} proves divergence of the truncated integrals.
+\end{itemize}
+
+The complete pinned project passed the forbidden-placeholder scan and \texttt{lake build} on source commit
+\texttt{b25699e62912250bdd867ac5ebf29d58b6adb267}; GitHub Actions run \#48899546188 completed successfully with all 18,256 build jobs. No \texttt{sorry}, \texttt{admit}, or user-defined axiom was used.
+
+\section{Scope and remaining work}
+
+This result settles the divergence regime \(a>1\) for the one-dimensional proper length. It does not settle the \(a=1\) case. Proving finite length at \(a=1\) still requires a separate integrability argument at the lower endpoint and a tail estimate at infinity.
+
+Nor does a one-dimensional length theorem establish a three-dimensional spatial volume law. The spatial metric, its volume form, a four-dimensional Lorentzian extension, and the Einstein tensor and stress-energy consistency checks remain separate open stages of the cosmological project.
+
+\end{document}
