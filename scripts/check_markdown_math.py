@@ -235,7 +235,7 @@ def check_math(text: str, errors: list[str]) -> None:
 
 def validate_markdown_math(text: str) -> list[str]:
     errors: list[str] = []
-    if "$" in text:
+    if chr(36) * 2 in text:
         errors.append(
             "literal double-dollar delimiters are prohibited; "
             "use a fenced math block"
