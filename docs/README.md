@@ -16,7 +16,21 @@ A PDF is not itself a Lean proof. Every mathematical statement claimed as establ
 
 Do not replace an original PDF silently. New revisions receive a new version record and are compared against the prior source.
 
+
+## DOC-0002 — Divergence of the Proper-Length Tail
+
+- PDF: [0002-divergence-of-proper-length-tail.pdf](0002-divergence-of-proper-length-tail.pdf)
+- TeX source: [0002-divergence-of-proper-length-tail.tex](0002-divergence-of-proper-length-tail.tex)
+- Lean module: [CosmologicalModel/Length.lean](../lean/CosmologicalModel/Length.lean)
+- Scope: positive lower bound for the length density, continuity and integrability on compact interior intervals, finite-interval comparison, and divergence of every unbounded interior tail when a > 1.
+- Excluded: finite total length when a = 1, three-dimensional spatial volume, and Einstein-field-equation consistency.
+- Formal verification: [Lean CI run #48899546188](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48899546188) passed on source commit `b25699e62912250bdd867ac5ebf29d58b6adb267`.
+
 ## DOC-0001 revision history
 
 - **v1.1 — 12 December 2026:** Added a plotted comparison of the positive branches for the illustrative parameter values a = 1 and a = 2. Open circles identify the excluded lower boundary points. The figure is illustrative and does not expand the paper's Lean-formalized mathematical scope.
 - **v1.0 — 11 December 2026:** Initial release covering the curve's domain, exact differentiation, and spacelike character.
+
+## DOC-0002 revision history
+
+- **v1.0 — 12 December 2026:** First release. The interior-tail divergence theorem is Lean-verified for every a > 1; the a = 1 finite-length case remains open.
