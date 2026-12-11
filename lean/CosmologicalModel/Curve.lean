@@ -82,6 +82,50 @@ theorem curve_hasDerivAt {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
   <;> ring
 
 /-!
+The expression of the curve as a quotient of square roots used in the paper
+is algebraically equivalent to its defining radicand.
+-/
+theorem curve_eq_sqrt_ratio {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
+    curve a x =
+      Real.sqrt ((u a x) ^ 2 - 1) / Real.sqrt (u a x) := by
+  let U : ℝ := u a x
+  have hUpos : 0 < U := by
+    dsimp [U]
+    linarith
+  have hRadpos : 0 < radicand U := by
+    exact radicand_pos (by dsimp [U] at hu ⊢; exact hu)
+  have hU2subpos : 0 < U ^ 2 - 1 := by
+    dsimp [U] at hu ⊢
+    nlinarith [hu]
+  have hRad : radicand U = (U ^ 2 - 1) / U := by
+    unfold radicand
+    field_simp [ne_of_gt hUpos]
+    <;> ring
+  have hA2 :
+      Real.sqrt (radicand U) ^ 2 = radicand U :=
+    Real.sq_sqrt (le_of_lt hRadpos)
+  have hNum2 :
+      Real.sqrt (U ^ 2 - 1) ^ 2 = U ^ 2 - 1 :=
+    Real.sq_sqrt (le_of_lt hU2subpos)
+  have hDen2 : Real.sqrt U ^ 2 = U :=
+    Real.sq_sqrt (le_of_lt hUpos)
+  have hB2 :
+      (Real.sqrt (U ^ 2 - 1) / Real.sqrt U) ^ 2 =
+        radicand U := by
+    calc
+      (Real.sqrt (U ^ 2 - 1) / Real.sqrt U) ^ 2
+          = (U ^ 2 - 1) / U := by rw [div_pow, hNum2, hDen2]
+      _ = radicand U := hRad.symm
+  have hApos : 0 < Real.sqrt (radicand U) :=
+    Real.sqrt_pos.2 hRadpos
+  have hBpos :
+      0 < Real.sqrt (U ^ 2 - 1) / Real.sqrt U :=
+    div_pos (Real.sqrt_pos.2 hU2subpos) (Real.sqrt_pos.2 hUpos)
+  change Real.sqrt (radicand U) =
+    Real.sqrt (U ^ 2 - 1) / Real.sqrt U
+  nlinarith [hA2, hB2]
+
+/-!
 On the positive branch, the derivative expression above is equivalent to
 the compact form displayed in the manuscript.
 -/
