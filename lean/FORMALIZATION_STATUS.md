@@ -53,11 +53,11 @@ The length module is part of the imported Lean project, but its results are not 
 | LENGTH-001 | The induced proper-length density is defined from the curve derivative. | `properLengthDensity` | FORMALIZED |
 | LENGTH-002 | For a greater than one and u greater than one, the squared-slope excess is strictly greater than a minus one. | `slopeSq_sub_one_gt_a_sub_one` | FORMALIZED |
 | LENGTH-003 | For a greater than one, the proper-length density is everywhere greater than the square root of a minus one on the interior domain. | `properLengthDensity_gt_const` | FORMALIZED |
-| LENGTH-004 | The full improper-length integral diverges when a is greater than one. | Pending | OPEN |
+| LENGTH-004 | For every a greater than one and every positive interior starting point, the truncated proper-length integral tends to positive infinity as its upper endpoint tends to infinity. This proves divergence of the full nonnegative curve length. | `properLength_integral_tendsto_atTop` | FORMALIZED |
 | LENGTH-005 | The full improper-length integral is finite when a equals one, including the lower endpoint. | Pending | OPEN |
-| LENGTH-006 | The endpoint and tail comparison estimates required for the integral classification. | Pending | OPEN |
+| LENGTH-006 | The lower-endpoint integrability estimate and the large-x tail estimate needed to prove finite total length when a equals one. | Pending | OPEN |
 
-The pointwise lower bound in LENGTH-003 is not, by itself, the theorem that the improper integral diverges. The measure/integration argument remains to be formalized. Likewise, the finite result when a equals one requires both a lower-endpoint integrability proof and a tail integrability proof.
+The pointwise lower bound in LENGTH-003 is not, by itself, the theorem that the improper integral diverges. LENGTH-004 now supplies the missing measure/integration argument: it proves that every interior tail has truncated integrals tending to positive infinity, with continuity on compact subintervals used to establish interval integrability. This settles the a greater than one divergence regime. The finite result when a equals one remains open and requires both a lower-endpoint integrability proof and a tail integrability proof.
 
 ## Cosmological construction
 
@@ -74,9 +74,9 @@ The pointwise lower bound in LENGTH-003 is not, by itself, the theorem that the 
 
 - Lean toolchain: `leanprover/lean4:v4.36.0`
 - Mathlib revision: `v4.36.0`
-- Verified source commit: `ac4b68075139a967ee2410c3613083fadeb995cd`
-- GitHub Actions run: [#48886617051 — successful full build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48886617051)
-- The run passed the forbidden-placeholder scan and `lake build` for all 18,254 build jobs.
+- Verified source commit: `b25699e62912250bdd867ac5ebf29d58b6adb267`
+- GitHub Actions run: [#48899546188 — successful full build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48899546188)
+- The run passed the forbidden-placeholder scan and `lake build` for all 18,256 build jobs. In particular, `CosmologicalModel.Length` and the aggregate `CosmologicalModel` target built successfully.
 
 The verification record is tied to the exact source commit above. Subsequent metadata-only changes may produce a newer repository commit; the proof sources themselves must continue to pass the same pinned build and placeholder scan.
 
