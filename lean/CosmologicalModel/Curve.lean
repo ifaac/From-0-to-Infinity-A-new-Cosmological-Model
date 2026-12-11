@@ -131,13 +131,17 @@ theorem curveDerivative_simplified {a x : ℝ}
       Real.sqrt a * U * Real.sqrt (radicand U) =
         a * x * Real.sqrt (U ^ 2 - 1) := by
     nlinarith [hsq]
-  unfold curveDerivative
+  change
+    (a * x * (U ^ 2 + 1) /
+      (U ^ 2 * Real.sqrt (radicand U))) =
+    Real.sqrt a * (U ^ 2 + 1) /
+      (U * Real.sqrt (U ^ 2 - 1))
   apply (div_eq_div_iff
     (mul_ne_zero (pow_ne_zero 2 (ne_of_gt hUpos))
       (ne_of_gt (Real.sqrt_pos.2 hRadpos)))
     (mul_ne_zero (ne_of_gt hUpos)
       (ne_of_gt (Real.sqrt_pos.2 hU2subpos)))).2
-  linear_combination (u a x ^ 2 + 1) * u a x * hcross
+  linear_combination (U ^ 2 + 1) * U * hcross
 
 /-- Squaring the curve derivative gives the squared slope expression. -/
 theorem curveDerivative_sq {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
