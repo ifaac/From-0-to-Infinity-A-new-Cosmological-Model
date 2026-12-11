@@ -139,9 +139,9 @@ integrability is discharged by continuity rather than assumed.
 -/
 theorem properLength_integral_tendsto_atTop {a x₀ : ℝ}
     (ha : 1 < a) (hx₀ : 0 < x₀) (hu₀ : 1 < u a x₀) :
-    Tendsto
+    Filter.Tendsto
       (fun R : ℝ => ∫ x in x₀..R, properLengthDensity a x)
-      atTop atTop := by
+      Filter.atTop Filter.atTop := by
   have hc : 0 < Real.sqrt (a - 1) :=
     Real.sqrt_pos.2 (by linarith)
   refine Filter.tendsto_atTop.2 ?_
