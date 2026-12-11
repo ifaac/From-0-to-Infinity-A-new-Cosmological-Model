@@ -196,9 +196,9 @@ theorem properLengthDensity_one_sq {x : ℝ} (hx : 1 < x) :
     properLengthDensity 1 x ^ 2 =
       (3 * x ^ 4 + 1) / (x ^ 4 * (x ^ 4 - 1)) := by
   have hxpos : 0 < x := by linarith
+  have hx2 : 1 < x ^ 2 := by nlinarith
   have hux : 1 < u 1 x := by
-    change 1 < x ^ 2
-    nlinarith
+    simpa [u] using hx2
   have hcurve :
       curveDerivative 1 x ^ 2 = slopeSq 1 (u 1 x) :=
     curveDerivative_sq (by norm_num) hux
@@ -212,7 +212,9 @@ theorem properLengthDensity_one_sq {x : ℝ} (hx : 1 < x) :
   simp only [u, one_mul]
   unfold slopeSq
   have hx4pos : 0 < x ^ 4 := by positivity
-  have hx4subpos : 0 < x ^ 4 - 1 := by nlinarith
+  have hx2 : 1 < x ^ 2 := by nlinarith
+  have hx4subpos : 0 < x ^ 4 - 1 := by
+    nlinarith [sq_nonneg (x ^ 2 - 1)]
   field_simp [ne_of_gt hx4pos, ne_of_gt hx4subpos]
   <;> ring
 
@@ -225,8 +227,8 @@ theorem properLengthDensity_one_le_endpoint_majorant {x : ℝ}
     properLengthDensity 1 x ≤ (x - 1) ^ (-1 / 2 : ℝ) := by
   have hxpos : 0 < x := by linarith
   have hsub : 0 < x - 1 := by linarith
-  have hx2 : 1 ≤ x ^ 2 := by nlinarith
-  have hx4 : 1 ≤ x ^ 4 := by
+  have hx2 : 1 < x ^ 2 := by nlinarith
+  have hx4 : 1 < x ^ 4 := by
     nlinarith [sq_nonneg (x ^ 2 - 1)]
   have hx4pos : 0 < x ^ 4 := by positivity
   have hden : 0 < x ^ 4 * (x ^ 4 - 1) := by positivity
@@ -249,13 +251,16 @@ theorem properLengthDensity_one_le_endpoint_majorant {x : ℝ}
       ((x - 1) ^ (-1 / 2 : ℝ)) ^ 2
           = (x - 1) ^ ((-1 / 2 : ℝ) * 2) := by
             rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hsub)]
-      _ = (x - 1) ^ (-1 : ℝ) := by congr 1 <;> norm_num
+      _ = (x - 1) ^ (-1 : ℝ) := by congr 1 <;> ring
       _ = (x - 1)⁻¹ := by rw [Real.rpow_neg_one]
   have hsq : properLengthDensity 1 x ^ 2 ≤
       ((x - 1) ^ (-1 / 2 : ℝ)) ^ 2 := by
     rw [properLengthDensity_one_sq hx, hpow]
-    exact hratio
-  exact (sq_le_sq₀ (by positivity) (by positivity)).1 hsq
+    simpa [one_div] using hratio
+  have hσ : 0 ≤ properLengthDensity 1 x := Real.sqrt_nonneg _
+  have hmajor : 0 ≤ (x - 1) ^ (-1 / 2 : ℝ) :=
+    Real.rpow_nonneg (le_of_lt hsub) _
+  exact (sq_le_sq₀ hσ hmajor).1 hsq
 
 /--
 For x ≥ 2, the density is dominated by 3 / x^2, an integrable tail.
@@ -289,7 +294,9 @@ theorem properLengthDensity_one_le_tail_majorant {x : ℝ}
     have hle : 8 / x ^ 4 ≤ 9 / x ^ 4 := by
       exact div_le_div_of_nonneg_right (by norm_num) (le_of_lt hx4pos')
     exact hratio.trans hle
-  exact (sq_le_sq₀ (by positivity) (by positivity)).1 hsq
+  have hσ : 0 ≤ properLengthDensity 1 x := Real.sqrt_nonneg _
+  have hmajor : 0 ≤ 3 / x ^ 2 := by positivity
+  exact (sq_le_sq₀ hσ hmajor).1 hsq
 
 /--
 At the critical parameter a = 1, the proper-length density is integrable
@@ -298,7 +305,7 @@ at x = 2, using an inverse-square-root majorant near the endpoint and an
 inverse-square majorant on the tail.
 -/
 theorem properLengthDensity_one_integrableOn :
-    IntegrableOn (properLengthDensity 1) (Set.Ioi 1) := by
+    MeasureTheory.IntegrableOn (properLengthDensity 1) (Set.Ioi 1) := by
   have hmeas : Measurable (properLengthDensity 1) := by
     unfold properLengthDensity curveDerivative radicand u
     fun_prop
@@ -308,7 +315,7 @@ theorem properLengthDensity_one_integrableOn :
   have hnearMajorShift :
       IntervalIntegrable (fun x : ℝ => (x - 1) ^ (-1 / 2 : ℝ))
         MeasureTheory.volume 1 2 :=
-    hnearMajorBase.comp_sub_right 1
+    by simpa using hnearMajorBase.comp_sub_right 1
   have hnearMajor :
       IntegrableOn (fun x : ℝ => (x - 1) ^ (-1 / 2 : ℝ))
         (Set.Ioc 1 2) := by
@@ -343,7 +350,7 @@ theorem properLengthDensity_one_integrableOn :
     · rintro (⟨h₁, h₂⟩ | h₂) <;> linarith
     · intro h
       by_cases h₂ : x ≤ 2
-      · exact Or.inl ⟨le_of_lt h, h₂⟩
+      · exact Or.inl ⟨h, h₂⟩
       · exact Or.inr (lt_of_not_ge h₂)
   rw [← hUnion]
   exact hnear.union htail
