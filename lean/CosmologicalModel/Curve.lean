@@ -51,12 +51,10 @@ theorem slopeSq_sub_one (a u : ℝ)
     (hden : u ^ 2 * (u ^ 2 - 1) ≠ 0) :
     slopeSq a u - 1 =
       slopeNumerator a u / (u ^ 2 * (u ^ 2 - 1)) := by
-  have hden' : u ^ 4 - u ^ 2 ≠ 0 := by
-    convert hden using 1 <;> ring
   apply (eq_div_iff hden).2
   unfold slopeSq slopeNumerator
-  field_simp [hden, hden']
-  <;> ring
+  rw [sub_mul, div_mul_cancel₀ _ hden]
+  ring
 
 /--
 For a >= 1 and u > 1, the squared slope is strictly greater than one.
