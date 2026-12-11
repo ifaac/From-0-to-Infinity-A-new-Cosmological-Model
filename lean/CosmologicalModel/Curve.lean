@@ -81,6 +81,65 @@ theorem curve_hasDerivAt {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
   field_simp [hUpos.ne, hsqrtpos.ne]
   <;> ring
 
+/-!
+On the positive branch, the derivative expression above is equivalent to
+the compact form displayed in the manuscript.
+-/
+theorem curveDerivative_simplified {a x : ℝ}
+    (ha : 0 < a) (hx : 0 < x) (hu : 1 < u a x) :
+    curveDerivative a x =
+      Real.sqrt a * ((u a x) ^ 2 + 1) /
+        (u a x * Real.sqrt ((u a x) ^ 2 - 1)) := by
+  let U : ℝ := u a x
+  have hUpos : 0 < U := by
+    dsimp [U]
+    linarith
+  have hRadpos : 0 < radicand U := by
+    exact radicand_pos (by dsimp [U] at hu ⊢; exact hu)
+  have hU2subpos : 0 < U ^ 2 - 1 := by
+    dsimp [U] at hu ⊢
+    nlinarith [hu]
+  have hRad : radicand U = (U ^ 2 - 1) / U := by
+    unfold radicand
+    field_simp [ne_of_gt hUpos]
+    <;> ring
+  have hax : (a * x) ^ 2 = a * U := by
+    dsimp [U, u]
+    ring
+  have hleftpos : 0 < Real.sqrt a * U * Real.sqrt (radicand U) :=
+    mul_pos (mul_pos (Real.sqrt_pos.2 ha) hUpos)
+      (Real.sqrt_pos.2 hRadpos)
+  have hrightpos : 0 < a * x * Real.sqrt (U ^ 2 - 1) :=
+    mul_pos (mul_pos ha hx) (Real.sqrt_pos.2 hU2subpos)
+  have hsq :
+      (Real.sqrt a * U * Real.sqrt (radicand U)) ^ 2 =
+        (a * x * Real.sqrt (U ^ 2 - 1)) ^ 2 := by
+    calc
+      (Real.sqrt a * U * Real.sqrt (radicand U)) ^ 2
+          = (Real.sqrt a) ^ 2 * U ^ 2 * (Real.sqrt (radicand U)) ^ 2 := by ring
+      _ = a * U ^ 2 * radicand U := by
+        rw [Real.sq_sqrt (le_of_lt ha), Real.sq_sqrt (le_of_lt hRadpos)]
+      _ = a * U * (U ^ 2 - 1) := by
+        rw [hRad]
+        field_simp [ne_of_gt hUpos]
+        <;> ring
+      _ = (a * x) ^ 2 * (U ^ 2 - 1) := by rw [← hax]
+      _ = (a * x) ^ 2 * (Real.sqrt (U ^ 2 - 1)) ^ 2 := by
+        rw [Real.sq_sqrt (le_of_lt hU2subpos)]
+      _ = (a * x * Real.sqrt (U ^ 2 - 1)) ^ 2 := by ring
+  have hcross :
+      Real.sqrt a * U * Real.sqrt (radicand U) =
+        a * x * Real.sqrt (U ^ 2 - 1) := by
+    nlinarith [hsq]
+  unfold curveDerivative
+  dsimp [U]
+  apply (div_eq_div_iff
+    (mul_ne_zero (pow_ne_zero 2 (ne_of_gt hUpos))
+      (ne_of_gt (Real.sqrt_pos.2 hRadpos)))
+    (mul_ne_zero (ne_of_gt hUpos)
+      (ne_of_gt (Real.sqrt_pos.2 hU2subpos)))).2
+  linear_combination (u a x ^ 2 + 1) * u a x * hcross
+
 /-- Squaring the curve derivative gives the squared slope expression. -/
 theorem curveDerivative_sq {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
     curveDerivative a x ^ 2 = slopeSq a (u a x) := by
