@@ -62,7 +62,7 @@ separate continuity argument.
 -/
 theorem properLength_integral_lower_bound {a x₀ R : ℝ}
     (ha : 1 < a) (h₀R : x₀ ≤ R)
-    (hdom : ∀ x ∈ Set.uIcc x₀ R, 1 < u a x)
+    (hdom : ∀ x ∈ Set.Icc x₀ R, 1 < u a x)
     (hInt : IntervalIntegrable (properLengthDensity a) MeasureTheory.volume x₀ R) :
     Real.sqrt (a - 1) * (R - x₀) ≤
       ∫ x in x₀..R, properLengthDensity a x := by
