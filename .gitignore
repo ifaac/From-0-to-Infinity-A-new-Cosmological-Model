@@ -4,7 +4,6 @@
 *.ilean
 *.c
 *.trace
-lake-manifest.json
 
 # LaTeX build products
 *.aux
