@@ -182,4 +182,170 @@ theorem properLength_integral_tendsto_atTop {a x₀ : ℝ}
       Real.sqrt (a - 1) * (R - x₀) := by linarith
   exact le_trans (le_of_lt hstrict) hcomp
 
+
+/-!
+## The finite-length endpoint case (a = 1)
+
+For a = 1, the density has an integrable inverse-square-root singularity
+at the lower endpoint and an inverse-square tail. The next declarations
+formalize both estimates and combine them into integrability on (1, infinity).
+-/
+
+/-- The square of the proper-length density at the critical parameter a = 1. -/
+theorem properLengthDensity_one_sq {x : ℝ} (hx : 1 < x) :
+    properLengthDensity 1 x ^ 2 =
+      (3 * x ^ 4 + 1) / (x ^ 4 * (x ^ 4 - 1)) := by
+  have hxpos : 0 < x := by linarith
+  have hux : 1 < u 1 x := by
+    change 1 < x ^ 2
+    nlinarith
+  have hcurve :
+      curveDerivative 1 x ^ 2 = slopeSq 1 (u 1 x) :=
+    curveDerivative_sq (by norm_num) hux
+  have hradpos : 0 < curveDerivative 1 x ^ 2 - 1 := by
+    rw [hcurve]
+    exact sub_pos.mpr (slopeSq_gt_one (a := 1) (z := u 1 x) (by norm_num) hux)
+  unfold properLengthDensity
+  rw [Real.sq_sqrt (le_of_lt hradpos), hcurve]
+  change slopeSq 1 (u 1 x) - 1 =
+    (3 * x ^ 4 + 1) / (x ^ 4 * (x ^ 4 - 1))
+  simp only [u, one_mul]
+  unfold slopeSq
+  have hx4pos : 0 < x ^ 4 := by positivity
+  have hx4subpos : 0 < x ^ 4 - 1 := by nlinarith
+  field_simp [ne_of_gt hx4pos, ne_of_gt hx4subpos]
+  <;> ring
+
+/--
+Near the lower endpoint, the density is dominated by the integrable
+inverse-square-root profile (x - 1)^(-1/2).
+-/
+theorem properLengthDensity_one_le_endpoint_majorant {x : ℝ}
+    (hx : 1 < x) (hx₂ : x ≤ 2) :
+    properLengthDensity 1 x ≤ (x - 1) ^ (-1 / 2 : ℝ) := by
+  have hxpos : 0 < x := by linarith
+  have hsub : 0 < x - 1 := by linarith
+  have hx2 : 1 ≤ x ^ 2 := by nlinarith
+  have hx4 : 1 ≤ x ^ 4 := by
+    nlinarith [sq_nonneg (x ^ 2 - 1)]
+  have hx4pos : 0 < x ^ 4 := by positivity
+  have hden : 0 < x ^ 4 * (x ^ 4 - 1) := by positivity
+  have hnum : 3 * x ^ 4 + 1 ≤ 4 * x ^ 4 := by nlinarith
+  have hfactor : 4 * (x - 1) ≤ x ^ 4 - 1 := by
+    have hpos : 0 ≤ x ^ 2 + 2 * x + 3 := by positivity
+    have hprod :
+        0 ≤ (x - 1) ^ 2 * (x ^ 2 + 2 * x + 3) :=
+      mul_nonneg (sq_nonneg _) hpos
+    nlinarith
+  have hratio :
+      (3 * x ^ 4 + 1) / (x ^ 4 * (x ^ 4 - 1)) ≤ 1 / (x - 1) := by
+    apply (div_le_div_iff₀ hden hsub).2
+    have hleft := mul_le_mul_of_nonneg_right hnum (le_of_lt hsub)
+    have hright := mul_le_mul_of_nonneg_left hfactor (le_of_lt hx4pos)
+    nlinarith
+  have hpow :
+      ((x - 1) ^ (-1 / 2 : ℝ)) ^ 2 = (x - 1)⁻¹ := by
+    calc
+      ((x - 1) ^ (-1 / 2 : ℝ)) ^ 2
+          = (x - 1) ^ ((-1 / 2 : ℝ) * 2) := by
+            rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hsub)]
+      _ = (x - 1) ^ (-1 : ℝ) := by congr 1 <;> norm_num
+      _ = (x - 1)⁻¹ := by rw [Real.rpow_neg_one]
+  have hsq : properLengthDensity 1 x ^ 2 ≤
+      ((x - 1) ^ (-1 / 2 : ℝ)) ^ 2 := by
+    rw [properLengthDensity_one_sq hx, hpow]
+    exact hratio
+  exact (sq_le_sq₀ (by positivity) (by positivity)).1 hsq
+
+/--
+For x ≥ 2, the density is dominated by 3 / x^2, an integrable tail.
+-/
+theorem properLengthDensity_one_le_tail_majorant {x : ℝ}
+    (hx : 2 ≤ x) :
+    properLengthDensity 1 x ≤ 3 / x ^ 2 := by
+  have hxpos : 0 < x := by linarith
+  have hx2 : 2 ≤ x ^ 4 := by nlinarith [sq_nonneg (x ^ 2 - 4)]
+  have hx4pos : 0 < x ^ 4 := by positivity
+  have hx4subpos : 0 < x ^ 4 - 1 := by linarith
+  have hnum : 3 * x ^ 4 + 1 ≤ 4 * x ^ 4 := by linarith
+  have hfactor : x ^ 4 / 2 ≤ x ^ 4 - 1 := by linarith
+  have hratio :
+      (3 * x ^ 4 + 1) / (x ^ 4 * (x ^ 4 - 1)) ≤ 8 / x ^ 4 := by
+    calc
+      (3 * x ^ 4 + 1) / (x ^ 4 * (x ^ 4 - 1))
+          ≤ (4 * x ^ 4) / (x ^ 4 * (x ^ 4 - 1)) := by
+            gcongr
+      _ = 4 / (x ^ 4 - 1) := by
+            field_simp [ne_of_gt hx4pos]
+      _ ≤ 8 / x ^ 4 := by
+            apply (div_le_div_iff₀ hx4subpos hx4pos).2
+            nlinarith
+  have hpow : (3 / x ^ 2) ^ 2 = 9 / x ^ 4 := by
+    field_simp [ne_of_gt hxpos]
+    <;> ring
+  have hsq : properLengthDensity 1 x ^ 2 ≤ (3 / x ^ 2) ^ 2 := by
+    rw [properLengthDensity_one_sq (by linarith), hpow]
+    have hx4pos' : 0 < x ^ 4 := by positivity
+    have hle : 8 / x ^ 4 ≤ 9 / x ^ 4 := by
+      exact div_le_div_of_nonneg_right (by norm_num) (le_of_lt hx4pos')
+    exact hratio.trans hle
+  exact (sq_le_sq₀ (by positivity) (by positivity)).1 hsq
+
+/--
+At the critical parameter a = 1, the proper-length density is integrable
+on the entire open positive branch (1, infinity). The proof splits the domain
+at x = 2, using an inverse-square-root majorant near the endpoint and an
+inverse-square majorant on the tail.
+-/
+theorem properLengthDensity_one_integrableOn :
+    IntegrableOn (properLengthDensity 1) (Set.Ioi 1) := by
+  have hmeas : Measurable (properLengthDensity 1) := by
+    unfold properLengthDensity curveDerivative radicand u
+    fun_prop
+  have hnearMajorBase :
+      IntervalIntegrable (fun t : ℝ => t ^ (-1 / 2 : ℝ)) MeasureTheory.volume 0 1 :=
+    intervalIntegral.intervalIntegrable_rpow' (by norm_num)
+  have hnearMajorShift :
+      IntervalIntegrable (fun x : ℝ => (x - 1) ^ (-1 / 2 : ℝ))
+        MeasureTheory.volume 1 2 :=
+    hnearMajorBase.comp_sub_right 1
+  have hnearMajor :
+      IntegrableOn (fun x : ℝ => (x - 1) ^ (-1 / 2 : ℝ))
+        (Set.Ioc 1 2) := by
+    exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num)).1
+      hnearMajorShift
+  have hnear : IntegrableOn (properLengthDensity 1) (Set.Ioc 1 2) := by
+    refine hnearMajor.mono' hmeas.aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
+    have hbound := properLengthDensity_one_le_endpoint_majorant hx.1 hx.2
+    simpa only [Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ properLengthDensity 1 x),
+      abs_of_nonneg (by positivity : 0 ≤ (x - 1) ^ (-1 / 2 : ℝ))] using hbound
+  have htailMajor :
+      IntegrableOn (fun x : ℝ => 3 * x ^ (-2 : ℝ)) (Set.Ioi 2) :=
+    (integrableOn_Ioi_rpow_of_lt (by norm_num) (by norm_num)).const_mul 3
+  have htail : IntegrableOn (properLengthDensity 1) (Set.Ioi 2) := by
+    refine htailMajor.mono' hmeas.aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
+    have hbound := properLengthDensity_one_le_tail_majorant hx.le
+    have hpow : x ^ (-2 : ℝ) = x⁻¹ ^ 2 := by
+      rw [Real.rpow_neg_eq_inv_rpow, Real.rpow_two]
+    have hmajor_nonneg : 0 ≤ 3 * x ^ (-2 : ℝ) := by positivity
+    have hmajor_eq : 3 * x ^ (-2 : ℝ) = 3 / x ^ 2 := by
+      rw [hpow]
+      ring
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ properLengthDensity 1 x),
+      Real.norm_eq_abs, abs_of_nonneg hmajor_nonneg, hmajor_eq]
+    exact hbound
+  have hUnion : Set.Ioc (1 : ℝ) 2 ∪ Set.Ioi 2 = Set.Ioi 1 := by
+    ext x
+    simp only [Set.mem_union, Set.mem_Ioc, Set.mem_Ioi]
+    constructor
+    · rintro (⟨h₁, h₂⟩ | h₂) <;> linarith
+    · intro h
+      by_cases h₂ : x ≤ 2
+      · exact Or.inl ⟨le_of_lt h, h₂⟩
+      · exact Or.inr (lt_of_not_ge h₂)
+  rw [← hUnion]
+  exact hnear.union htail
+
 end CosmologicalModel.Length
