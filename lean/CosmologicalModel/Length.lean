@@ -75,4 +75,107 @@ theorem properLength_integral_lower_bound {a x₀ R : ℝ}
         intervalIntegrable_const hInt
         (fun x hx => le_of_lt (properLengthDensity_gt_const ha (hdom x hx)))
 
+
+/--
+The proper-length density is continuous on every closed interval lying
+strictly inside the positive branch. This supplies the local integrability
+hypothesis needed for interval-integral comparison.
+-/
+theorem properLengthDensity_continuousOn {a x₀ R : ℝ}
+    (hdom : ∀ x ∈ Set.Icc x₀ R, 1 < u a x) :
+    ContinuousOn (properLengthDensity a) (Set.Icc x₀ R) := by
+  let s : Set ℝ := Set.Icc x₀ R
+  have hU : ContinuousOn (u a) s := by
+    change ContinuousOn (fun x : ℝ => a * x ^ 2) s
+    exact continuousOn_const.mul (continuousOn_id.pow 2)
+  have hU_ne : ∀ x ∈ s, u a x ≠ 0 := by
+    intro x hx
+    have hxdom := hdom x hx
+    exact ne_of_gt (by linarith)
+  have hrad : ContinuousOn (fun x : ℝ => radicand (u a x)) s := by
+    change ContinuousOn (fun x : ℝ => u a x - 1 / u a x) s
+    exact hU.sub (continuousOn_const.div hU hU_ne)
+  have hsqrt : ContinuousOn
+      (fun x : ℝ => Real.sqrt (radicand (u a x))) s := by
+    simpa only [Function.comp_def] using
+      Real.continuous_sqrt.comp_continuousOn hrad
+  have hUpow : ContinuousOn (fun x : ℝ => (u a x) ^ 2) s :=
+    hU.pow 2
+  have hsum : ContinuousOn (fun x : ℝ => (u a x) ^ 2 + 1) s :=
+    hUpow.add continuousOn_const
+  have hnum : ContinuousOn
+      (fun x : ℝ => a * x * ((u a x) ^ 2 + 1)) s :=
+    (continuousOn_const.mul continuousOn_id).mul hsum
+  have hden : ContinuousOn
+      (fun x : ℝ => (u a x) ^ 2 * Real.sqrt (radicand (u a x))) s :=
+    hUpow.mul hsqrt
+  have hder : ContinuousOn (curveDerivative a) s := by
+    change ContinuousOn
+      (fun x : ℝ =>
+        (a * x * ((u a x) ^ 2 + 1)) /
+          ((u a x) ^ 2 * Real.sqrt (radicand (u a x)))) s
+    exact hnum.div hden (by
+      intro x hx
+      have hxdom := hdom x hx
+      have hUpos : 0 < u a x := by linarith
+      have hradpos : 0 < radicand (u a x) := radicand_pos hxdom
+      exact ne_of_gt
+        (mul_pos (pow_pos hUpos 2) (Real.sqrt_pos.2 hradpos)))
+  have hderSq : ContinuousOn
+      (fun x : ℝ => curveDerivative a x ^ 2) s :=
+    hder.pow 2
+  have hinner : ContinuousOn
+      (fun x : ℝ => curveDerivative a x ^ 2 - 1) s :=
+    hderSq.sub continuousOn_const
+  change ContinuousOn
+    (fun x : ℝ => Real.sqrt (curveDerivative a x ^ 2 - 1)) s
+  exact Real.continuous_sqrt.comp_continuousOn hinner
+
+/--
+For a > 1, starting at any positive interior point, the truncated proper
+length tends to +infinity as its upper endpoint tends to +infinity.
+This is the actual improper-integral comparison theorem; compact-interval
+integrability is discharged by continuity rather than assumed.
+-/
+theorem properLength_integral_tendsto_atTop {a x₀ : ℝ}
+    (ha : 1 < a) (hx₀ : 0 < x₀) (hu₀ : 1 < u a x₀) :
+    Tendsto
+      (fun R : ℝ => ∫ x in x₀..R, properLengthDensity a x)
+      atTop atTop := by
+  have hc : 0 < Real.sqrt (a - 1) :=
+    Real.sqrt_pos.2 (by linarith)
+  refine Filter.tendsto_atTop.2 ?_
+  intro b
+  refine Filter.eventually_atTop.2
+    ⟨x₀ + (|b| + 1) / Real.sqrt (a - 1), ?_⟩
+  intro R hR
+  have hx₀R : x₀ ≤ R := by
+    have hnonneg : 0 ≤ (|b| + 1) / Real.sqrt (a - 1) :=
+      div_nonneg (by positivity) hc.le
+    linarith
+  have hdom : ∀ x ∈ Set.Icc x₀ R, 1 < u a x := by
+    intro x hx
+    have hsquare : x₀ ^ 2 ≤ x ^ 2 := by
+      nlinarith [sq_nonneg (x - x₀)]
+    change 1 < a * x₀ ^ 2 at hu₀
+    change 1 < a * x ^ 2
+    nlinarith [mul_nonneg (le_of_lt ha) (sub_nonneg.mpr hsquare)]
+  have hcont := properLengthDensity_continuousOn
+    (a := a) (x₀ := x₀) (R := R) hdom
+  have hInt : IntervalIntegrable
+      (properLengthDensity a) MeasureTheory.volume x₀ R :=
+    ContinuousOn.intervalIntegrable_of_Icc hx₀R hcont
+  have hcomp := properLength_integral_lower_bound ha hx₀R hdom hInt
+  have hquot : (|b| + 1) / Real.sqrt (a - 1) ≤ R - x₀ := by
+    linarith
+  have hscale : b + 1 ≤ Real.sqrt (a - 1) * (R - x₀) := by
+    have hmul := (div_le_iff₀ hc).1 hquot
+    calc
+      b + 1 ≤ |b| + 1 := by linarith [le_abs_self b]
+      _ ≤ (R - x₀) * Real.sqrt (a - 1) := hmul
+      _ = Real.sqrt (a - 1) * (R - x₀) := by ring
+  have hstrict : b <
+      Real.sqrt (a - 1) * (R - x₀) := by linarith
+  exact lt_of_lt_of_le hstrict hcomp
+
 end CosmologicalModel.Length
