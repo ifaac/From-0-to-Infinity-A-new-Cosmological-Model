@@ -50,24 +50,23 @@ theorem radicand_at_boundary : radicand 1 = 0 := by
 /-- The radicand has derivative 1 + u^(-2) away from zero. -/
 theorem radicand_hasDerivAt {z : ℝ} (hz : z ≠ 0) :
     HasDerivAt radicand (1 + z⁻¹ ^ 2) z := by
-  have hinv : HasDerivAt (fun x : ℝ => x⁻¹) (-z⁻¹ ^ 2) z :=
-    (hasDerivAt_id z).inv hz
+  have hinv : HasDerivAt (fun x : ℝ => x⁻¹) (-z⁻¹ ^ 2) z := by
+    simpa using (hasDerivAt_id z).inv hz
   have h := (hasDerivAt_id z).sub hinv
-  convert h using 1 <;> simp [radicand, one_div] <;> ring
+  convert h using 1 <;> norm_num [radicand] <;> ring
 
 /-- The original curve is differentiable at every interior point u = a*x^2 > 1. -/
 theorem curve_hasDerivAt {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
     HasDerivAt (curve a) (curveDerivative a x) x := by
   have hUpos : 0 < u a x := by
-    unfold u
-    positivity
+    linarith
   have hU : HasDerivAt (u a) (2 * a * x) x := by
     unfold u
     convert (hasDerivAt_pow 2 x).const_mul a using 1 <;> ring
   have hRad :
       HasDerivAt (fun z : ℝ => radicand (u a z))
         ((1 + (u a x)⁻¹ ^ 2) * (2 * a * x)) x :=
-    (radicand_hasDerivAt hUpos.ne).comp x hU
+    (radicand_hasDerivAt (ne_of_gt hUpos)).comp x hU
   have hRadpos : 0 < radicand (u a x) := radicand_pos hu
   have hsqrt := HasDerivAt.sqrt hRad hRadpos
   change HasDerivAt (fun z : ℝ => Real.sqrt (radicand (u a z)))
@@ -83,18 +82,17 @@ theorem curve_hasDerivAt {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
 theorem curveDerivative_sq {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
     curveDerivative a x ^ 2 = slopeSq a (u a x) := by
   have hUpos : 0 < u a x := by
-    unfold u
-    positivity
+    linarith
   have hRadpos : 0 < radicand (u a x) := radicand_pos hu
   have hRad : radicand (u a x) = ((u a x) ^ 2 - 1) / (u a x) := by
     unfold radicand
-    field_simp [hUpos.ne]
+    field_simp [ne_of_gt hUpos]
     <;> ring
   have hsquare := Real.sq_sqrt (le_of_lt hRadpos)
   unfold curveDerivative slopeSq
-  rw [mul_pow, hsquare, hRad]
+  rw [div_pow, mul_pow, hsquare, hRad]
   unfold u
-  field_simp [ha.ne', hUpos.ne]
+  field_simp [ne_of_gt ha, ne_of_gt hUpos]
   <;> ring
 
 /--
