@@ -1,6 +1,6 @@
 # From Zero to Infinity: A New Cosmological Model
 
-> **Current status (12 December 2026):** The pinned Lean project passes its complete build and forbidden-placeholder scan on commit ac4b68075139a967ee2410c3613083fadeb995cd (CI run #48886617051). DOC-0001's curve domain, derivative, equivalent square-root form, squared-slope identity, and spacelike character are formalized. The separate length module now proves a positive pointwise lower bound for proper-length density when a is greater than one; convergence and divergence of the improper integrals remain open. Three-dimensional spatial geometry and the Einstein-field-equation model remain unformalized in Lean.
+> **Current status (12 December 2026):** The pinned Lean project passes its complete build and forbidden-placeholder scan on commit b25699e62912250bdd867ac5ebf29d58b6adb267 (CI run #48899546188). DOC-0001's curve domain, derivative, equivalent square-root form, squared-slope identity, and spacelike character are formalized. The separate length module now proves divergence of every interior proper-length tail when a is greater than one. The finite-length case a = 1, three-dimensional spatial geometry, and the Einstein-field-equation model remain open.
 
 **Status (12 December 2026):** The target
 
@@ -139,7 +139,7 @@ so
 L(a)=\infty.
 ```
 
-This is the predicted finite-to-infinite transition for the one-dimensional proper length of the curve as the parameter passes from a equal to one to values greater than one. It is not yet a Lean-verified integral theorem. The current length module formalizes the induced density and proves that, for every a greater than one, it is strictly greater than the positive constant sqrt(a minus one) throughout the interior domain. The remaining analytic work is to formalize the improper-integral comparison arguments, including integrability at the lower endpoint and at infinity when a equals one.
+This is the predicted finite-to-infinite transition for the one-dimensional proper length of the curve as the parameter passes from a equal to one to values greater than one. The divergence regime for a greater than one is now Lean-verified: `properLength_integral_tendsto_atTop` proves that, from any positive interior starting point, the truncated proper-length integral tends to positive infinity as its upper endpoint tends to infinity. Its proof establishes continuity and interval integrability on compact interior intervals, then compares the integral with the positive constant sqrt(a minus one). The finite-length claim for a = 1 remains an analytic target; both the lower-endpoint integrability and the large-x tail estimate still need formal proof.
 
 ## What this does—and does not—establish
 
@@ -196,7 +196,7 @@ The paper formalizes the local differential geometry of the proposed curve. The 
 
 - [Lean project](lean/) — pinned Lean and Mathlib project.
 - [Curve foundation](lean/CosmologicalModel/Curve.lean) — curve definitions and derivative/spacelikeness theorems.
-- [Proper-length density](lean/CosmologicalModel/Length.lean) — induced density and the pointwise positive lower bound for a greater than one.
+- [Proper-length analysis](lean/CosmologicalModel/Length.lean) — induced density, pointwise lower bound, interior continuity, and Lean-verified divergence of interior tails for a greater than one.
 - [Formalization status and claim inventory](lean/FORMALIZATION_STATUS.md) — theorem-by-theorem verification status.
 - [Document inventory](docs/README.md) — source PDFs and editable TeX.
 
