@@ -50,10 +50,10 @@ theorem radicand_at_boundary : radicand 1 = 0 := by
 /-- The radicand has derivative 1 + u^(-2) away from zero. -/
 theorem radicand_hasDerivAt {z : ℝ} (hz : z ≠ 0) :
     HasDerivAt radicand (1 + z⁻¹ ^ 2) z := by
-  have hinv : HasDerivAt (fun x : ℝ => x⁻¹) (-z⁻¹ ^ 2) z := by
-    simpa using (hasDerivAt_id z).inv hz
+  have hinv : HasDerivAt (fun x : ℝ => x⁻¹) (-1 / z ^ 2) z := by
+    simpa [id, one_div] using (hasDerivAt_id z).inv hz
   have h := (hasDerivAt_id z).sub hinv
-  convert h using 1 <;> norm_num [radicand] <;> ring
+  convert h using 1 <;> simp [radicand, one_div] <;> field_simp [hz] <;> ring_nf
 
 /-- The original curve is differentiable at every interior point u = a*x^2 > 1. -/
 theorem curve_hasDerivAt {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
@@ -68,7 +68,7 @@ theorem curve_hasDerivAt {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
         ((1 + (u a x)⁻¹ ^ 2) * (2 * a * x)) x :=
     (radicand_hasDerivAt (ne_of_gt hUpos)).comp x hU
   have hRadpos : 0 < radicand (u a x) := radicand_pos hu
-  have hsqrt := HasDerivAt.sqrt hRad hRadpos
+  have hsqrt := HasDerivAt.sqrt hRad (ne_of_gt hRadpos)
   change HasDerivAt (fun z : ℝ => Real.sqrt (radicand (u a z)))
     (curveDerivative a x) x
   convert hsqrt using 1
@@ -88,11 +88,15 @@ theorem curveDerivative_sq {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
     unfold radicand
     field_simp [ne_of_gt hUpos]
     <;> ring
+  have hU2 : 1 < (u a x) ^ 2 := by nlinarith [hu]
+  have hU2sub : (u a x) ^ 2 - 1 ≠ 0 := by
+    have hpos : 0 < (u a x) ^ 2 - 1 := by linarith
+    exact ne_of_gt hpos
   have hsquare := Real.sq_sqrt (le_of_lt hRadpos)
   unfold curveDerivative slopeSq
-  rw [div_pow, mul_pow, hsquare, hRad]
+  simp only [div_pow, mul_pow, hsquare, hRad]
+  field_simp [ne_of_gt ha, ne_of_gt hUpos, hU2sub]
   unfold u
-  field_simp [ne_of_gt ha, ne_of_gt hUpos]
   <;> ring
 
 /--
