@@ -26,6 +26,7 @@ A successful build proves only declarations imported by the project. It does not
 | Document ID | Source PDF | TeX/source | Lean modules | Overall status |
 |---|---|---|---|---|
 | DOC-0001 | [0001-proposed-spacelike-curve.pdf](../docs/0001-proposed-spacelike-curve.pdf) | [0001-proposed-spacelike-curve.tex](../docs/0001-proposed-spacelike-curve.tex) | `CosmologicalModel/Curve.lean` | FORMALIZED |
+| DOC-0002 | [0002-divergence-of-proper-length-tail.pdf](../docs/0002-divergence-of-proper-length-tail.pdf) | [0002-divergence-of-proper-length-tail.tex](../docs/0002-divergence-of-proper-length-tail.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 
 ## DOC-0001 claim inventory
 
@@ -58,6 +59,20 @@ The length module is part of the imported Lean project, but its results are not 
 | LENGTH-006 | The lower-endpoint integrability estimate and the large-x tail estimate needed to prove finite total length when a equals one. | Pending | OPEN |
 
 The pointwise lower bound in LENGTH-003 is not, by itself, the theorem that the improper integral diverges. LENGTH-004 now supplies the missing measure/integration argument: it proves that every interior tail has truncated integrals tending to positive infinity, with continuity on compact subintervals used to establish interval integrability. This settles the a greater than one divergence regime. The finite result when a equals one remains open and requires both a lower-endpoint integrability proof and a tail integrability proof.
+
+
+## DOC-0002 claim inventory
+
+DOC-0002 is limited to the divergence of the proper-length contribution on every unbounded interior tail when the parameter is greater than one. Its graph is illustrative and is not used as proof. It makes no claim about the finite-length case a = 1 or about three-dimensional spatial volume.
+
+| Claim ID | Claim | Lean declaration | Status |
+|---|---|---|---|
+| TAIL-001 | The induced proper-length density is defined from the derivative of the curve. | `properLengthDensity`, `curveDerivative_sq` | FORMALIZED |
+| TAIL-002 | For a greater than one, the density is strictly greater than the positive constant sqrt(a minus one) throughout the interior domain. | `slopeSq_sub_one_gt_a_sub_one`, `properLengthDensity_gt_const` | FORMALIZED |
+| TAIL-003 | The density is continuous on every closed interval contained in the interior domain. | `properLengthDensity_continuousOn` | FORMALIZED |
+| TAIL-004 | On each such compact interval, the proper-length integral is bounded below by the constant-density integral. | `properLength_integral_lower_bound` | FORMALIZED |
+| TAIL-005 | From every positive interior starting point, the truncated proper-length integral tends to positive infinity as its upper endpoint tends to infinity. | `properLength_integral_tendsto_atTop` | FORMALIZED |
+
 
 ## Cosmological construction
 
