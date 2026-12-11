@@ -33,16 +33,16 @@ DOC-0001 is deliberately limited to the positive-branch curve and its local diff
 
 | Claim ID | Claim | Lean declaration | Status |
 |---|---|---|---|
-| CURVE-001 | The manuscript's interior domain (x>1/\sqrt a), with (a>0), implies (x>0) and (u=ax^2>1); the boundary has (u=1). | `interior_domain_conditions`, `u_at_boundary` | FORMALIZED |
-| CURVE-002 | The radicand is positive for (u>1). | `radicand_pos` | FORMALIZED |
-| CURVE-003 | The radicand vanishes at (u=1). | `radicand_at_boundary` | FORMALIZED |
-| CURVE-004 | The radicand derivative is (1+u^{-2}) away from zero. | `radicand_hasDerivAt` | FORMALIZED |
+| CURVE-001 | The manuscript's positive interior domain implies positive x and dimensionless variable u greater than one; at the boundary, u equals one. | `interior_domain_conditions`, `u_at_boundary` | FORMALIZED |
+| CURVE-002 | The radicand is positive whenever the dimensionless variable u is greater than one. | `radicand_pos` | FORMALIZED |
+| CURVE-003 | The radicand vanishes when the dimensionless variable u equals one. | `radicand_at_boundary` | FORMALIZED |
+| CURVE-004 | Away from zero, the radicand derivative is one plus the reciprocal of u squared. | `radicand_hasDerivAt` | FORMALIZED |
 | CURVE-005 | The original curve has the chain-rule derivative on the interior domain. | `curve_hasDerivAt` | FORMALIZED |
-| CURVE-006 | The defining square-root expression equals (sqrt{u^2-1}/sqrt u). | `curve_eq_sqrt_ratio` | FORMALIZED |
-| CURVE-007 | On the positive branch, the derivative equals (sqrt a,(u^2+1)/(usqrt{u^2-1})). | `curveDerivative_simplified` | FORMALIZED |
-| CURVE-008 | The squared derivative equals (a(u^2+1)^2/[u^2(u^2-1)]). | `curveDerivative_sq` | FORMALIZED |
+| CURVE-006 | The defining square-root expression equals the square root of u squared minus one, divided by the square root of u. | `curve_eq_sqrt_ratio` | FORMALIZED |
+| CURVE-007 | On the positive branch, the derivative equals the square root of a times u squared plus one, divided by u times the square root of u squared minus one. | `curveDerivative_simplified` | FORMALIZED |
+| CURVE-008 | The squared derivative equals a times the square of u squared plus one, divided by u squared times u squared minus one. | `curveDerivative_sq` | FORMALIZED |
 | CURVE-009 | The exact identity for squared slope minus one holds. | `slopeSq_sub_one` | FORMALIZED |
-| CURVE-010 | The curve is spacelike for (a\geq1) and (u>1). | `slopeSq_gt_one`, `curve_spacelike` | FORMALIZED |
+| CURVE-010 | The curve is spacelike when a is at least one and u is greater than one. | `slopeSq_gt_one`, `curve_spacelike` | FORMALIZED |
 
 ## Separate analytic length development
 
@@ -51,13 +51,13 @@ The length module is part of the imported Lean project, but its results are not 
 | Claim ID | Claim | Lean declaration | Status |
 |---|---|---|---|
 | LENGTH-001 | The induced proper-length density is defined from the curve derivative. | `properLengthDensity` | FORMALIZED |
-| LENGTH-002 | For (a>1) and (u>1), the squared-slope excess is strictly greater than (a-1). | `slopeSq_sub_one_gt_a_sub_one` | FORMALIZED |
-| LENGTH-003 | For (a>1), the proper-length density is everywhere greater than (sqrt{a-1}) on the interior domain. | `properLengthDensity_gt_const` | FORMALIZED |
-| LENGTH-004 | The full improper-length integral diverges for (a>1). | Pending | OPEN |
-| LENGTH-005 | The full improper-length integral is finite for (a=1), including the lower endpoint. | Pending | OPEN |
+| LENGTH-002 | For a greater than one and u greater than one, the squared-slope excess is strictly greater than a minus one. | `slopeSq_sub_one_gt_a_sub_one` | FORMALIZED |
+| LENGTH-003 | For a greater than one, the proper-length density is everywhere greater than the square root of a minus one on the interior domain. | `properLengthDensity_gt_const` | FORMALIZED |
+| LENGTH-004 | The full improper-length integral diverges when a is greater than one. | Pending | OPEN |
+| LENGTH-005 | The full improper-length integral is finite when a equals one, including the lower endpoint. | Pending | OPEN |
 | LENGTH-006 | The endpoint and tail comparison estimates required for the integral classification. | Pending | OPEN |
 
-The pointwise lower bound in LENGTH-003 is not, by itself, the theorem that the improper integral diverges. The measure/integration argument remains to be formalized. Likewise, the finite (a=1) result requires both a lower-endpoint integrability proof and a tail integrability proof.
+The pointwise lower bound in LENGTH-003 is not, by itself, the theorem that the improper integral diverges. The measure/integration argument remains to be formalized. Likewise, the finite result when a equals one requires both a lower-endpoint integrability proof and a tail integrability proof.
 
 ## Cosmological construction
 
