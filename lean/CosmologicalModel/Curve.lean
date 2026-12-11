@@ -52,9 +52,11 @@ theorem radicand_hasDerivAt {z : ℝ} (hz : z ≠ 0) :
     HasDerivAt radicand (1 + z⁻¹ ^ 2) z := by
   unfold radicand
   convert (hasDerivAt_id z).sub ((hasDerivAt_id z).inv hz) using 1
-  · rfl
+  · funext w
+    simp [id, one_div]
   · field_simp [hz]
-    <;> ring
+    simp only [id]
+    ring
 
 /-- The original curve is differentiable at every interior point u = a*x^2 > 1. -/
 theorem curve_hasDerivAt {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
