@@ -1,38 +1,40 @@
-# Instructions for research and formalization
+# Repository instructions for AI editors
 
-## Core rule
+## Mandatory gate before editing README.md
 
-Every mathematical result claimed in a PDF must be tracked individually and connected to its complete Lean formalization. Lean must verify the mathematical statement and the derivation, not merely a nearby identity.
+Read this file and .github/README_MATH_RULES.yml before every change to the root README.md. The YAML file is the versioned formatting contract; these rules apply to every README edit, including cosmetic changes.
 
-## Workflow for each paper
+### Rendering rules
 
-1. Preserve the original PDF unchanged in `docs/`.
-2. Preserve the editable TeX source, if available, beside it.
-3. Record a stable document ID, filename, version/date, and source provenance in `lean/FORMALIZATION_STATUS.md`.
-4. Extract every definition, hypothesis, lemma, theorem, inequality, asymptotic statement, and limiting claim into a claim inventory.
-5. Formalize definitions and hypotheses explicitly in Lean. Do not silently strengthen hypotheses or weaken conclusions.
-6. Prove each claim in Lean, including domain restrictions, differentiability, endpoint behavior, improper-integral convergence/divergence, and limit exchanges.
-7. Make the Lean project root import every accepted module.
-8. Run `lake build` from `./lean/` and the forbidden-placeholder scan.
-9. Mark a result verified only when the exact source revision and successful CI run are recorded.
+1. Write for the rendered GitHub repository home page, not merely for raw Markdown source.
+2. Keep Markdown headings as plain prose. Never put TeX, dollar delimiters, or displayed equations in headings.
+3. For inline TeX, use the protected form: dollar sign, backtick, expression, backtick, dollar sign. Do not use bare single-dollar inline math.
+4. For display TeX, use GitHub fenced math blocks with the info string math. Put only the complete expression between the opening and closing fences. Do not use double-dollar display delimiters anywhere in Markdown source files.
+5. Inside TeX math, do not type a raw less-than sign. Use \\lt. Keep braces balanced and expressions complete.
+6. For a front-page formula whose visible rendering must be unambiguous, prefer semantic HTML plus Unicode mathematical symbols. Use sub and sup elements and HTML entities such as &lt; and &gt;. Do not put raw TeX inside that HTML presentation.
+7. Never paste escaped or truncated chat output into the README. Check the complete expression, opening and closing fences, braces, subscripts, superscripts, and relation symbols.
 
-## Forbidden shortcuts
+### Required verification for every README edit
 
-- No `sorry`, `admit`, `implemented_by` escape hatches, or user-defined axioms.
-- No theorem may be marked verified solely because a PDF compiles, a CAS simplifies an expression, or a numerical integral looks convergent.
-- No use of an unproved asymptotic equivalence to infer convergence of an improper integral.
-- No exchange of limits and improper integrals without a proved theorem and explicit hypotheses.
-- No claim that a foliation effect is physical expansion without distinguishing intrinsic slice geometry, extrinsic curvature, spacetime curvature, topology, and Einstein constraints.
-- No claim of an Einstein-equation solution until the metric, Einstein tensor, stress-energy tensor, conservation equations, and stated energy conditions have been checked.
-
-## Lean commands
-
-Run all Lake commands from `./lean/`:
+Run these commands from the repository root:
 
 ```sh
-lake update
-lake exe cache get
-lake build
+python scripts/check_markdown_math.py README.md
+python -m unittest discover -s tests -p "test_*.py" -v
+python scripts/check_markdown_math.py --all-markdown
 ```
 
-The CI workflow must use the same pinned toolchain and build the complete project.
+All commands must pass before the edit is considered ready. The GitHub Actions workflow Check GitHub Markdown mathematics must also pass on the commit. It contains a dedicated README check and a repository-wide Markdown check.
+
+Finally, inspect the rendered repository home page at:
+
+https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model
+
+Do not claim the rendered page was visually verified unless it was actually inspected. A passing source checker and CI run verify the enforced markup rules; they do not prove what a user's browser displays.
+
+### Scope and honesty
+
+- Make only the requested README change; do not rewrite research claims while fixing formatting.
+- Do not silently weaken, skip, or delete a failing check to make CI green.
+- If the rendered result cannot be inspected, say so plainly and do not call the visual-rendering issue fixed.
+- Preserve existing mathematical notation conventions unless this file is deliberately revised and its tests are updated in the same change.
