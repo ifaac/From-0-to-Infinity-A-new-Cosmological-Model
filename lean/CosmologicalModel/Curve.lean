@@ -20,10 +20,10 @@ namespace CosmologicalModel.Curve
 def u (a x : ℝ) : ℝ := a * x ^ 2
 
 /-- The radicand defining the proposed curve, expressed through u. -/
-def radicand (u : ℝ) : ℝ := u - 1 / u
+noncomputable def radicand (u : ℝ) : ℝ := u - 1 / u
 
 /-- The squared derivative obtained by differentiating the curve on u > 1. -/
-def slopeSq (a u : ℝ) : ℝ :=
+noncomputable def slopeSq (a u : ℝ) : ℝ :=
   a * (u ^ 2 + 1) ^ 2 / (u ^ 2 * (u ^ 2 - 1))
 
 /-- The numerator in the exact identity slopeSq - 1. -/
@@ -53,7 +53,7 @@ theorem slopeSq_sub_one (a u : ℝ)
       slopeNumerator a u / (u ^ 2 * (u ^ 2 - 1)) := by
   unfold slopeSq slopeNumerator
   field_simp [hden]
-  <;> ring
+  <;> ring_nf
 
 /--
 For a >= 1 and u > 1, the squared slope is strictly greater than one.
