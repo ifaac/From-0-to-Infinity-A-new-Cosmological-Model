@@ -1,0 +1,23 @@
+# Lean / Lake
+.lake/
+*.olean
+*.ilean
+*.c
+*.trace
+lake-manifest.json
+
+# LaTeX build products
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
