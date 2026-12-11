@@ -1,6 +1,6 @@
 # From Zero to Infinity: A New Cosmological Model
 
-> **Current status (11 December 2026):** The research begins with the proposed curve and its finite/infinite proper-length behavior. The algebraic Lean foundation is in place, but the latest pinned CI run passed the forbidden-placeholder scan and failed during **lake build** in **slopeSq_sub_one**. The derivative theorem, improper-integral theorems, three-dimensional spatial geometry, and Einstein-field-equation model are not yet fully formalized.
+> **Current status (11 December 2026):** The pinned Lean project has completed a full successful build on commit `05a603511d2e9f70b1da54c0ca006644373fd7e3`, including the curve's chain-rule derivative, squared-slope identity, and spacelike inequality. The current `main` revision adds a separate theorem proving the compact positive-branch derivative formula; its exact-commit CI run is pending. The improper-integral theorems, three-dimensional spatial geometry, and Einstein-field-equation model remain unformalized in Lean.
 
 **Status (11 December 2026):** The target
 
@@ -21,7 +21,7 @@ The project separates four levels of claim:
 3. Construction of a four-dimensional spacetime metric whose slices realize the proposed spatial geometry.
 4. Verification that the metric satisfies Einstein's field equations with a well-defined stress-energy tensor, conservation laws, and explicitly assessed energy conditions.
 
-The current [Lean project](lean/) is pinned to Lean 4.36.0 and Mathlib 4.36.0. The [formalization ledger](lean/FORMALIZATION_STATUS.md) records the current claim-by-claim status. The first paper, [DOC-0001 — The Proposed Spacelike Curve](docs/0001-proposed-spacelike-curve.pdf), has a committed [TeX source](docs/0001-proposed-spacelike-curve.tex). Its Lean derivative and spacelikeness proofs are under verification; the latest full-build result must pass before these are labelled Lean-verified. The paper does not claim that the improper-length integrals, three-dimensional volume, or Einstein equations have already been formalized.
+The current [Lean project](lean/) is pinned to Lean 4.36.0 and Mathlib 4.36.0. The [formalization ledger](lean/FORMALIZATION_STATUS.md) records the current claim-by-claim status. The first paper, [DOC-0001 — The Proposed Spacelike Curve](docs/0001-proposed-spacelike-curve.pdf), has a committed [TeX source](docs/0001-proposed-spacelike-curve.tex). A complete pinned build has passed for the existing curve derivative, squared-slope, and spacelikeness declarations. The current revision additionally proves the compact positive-branch derivative formula; that added theorem must pass CI for the exact current commit before DOC-0001 is promoted from PARTIAL. The paper does not claim that the improper-length integrals, three-dimensional volume, or Einstein equations have already been formalized.
 
 ## Current mathematical front: the proposed curve
 
