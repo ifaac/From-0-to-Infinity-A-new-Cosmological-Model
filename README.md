@@ -121,7 +121,7 @@ For $`a=1`$, the lower-endpoint singularity is integrable. At infinity,
 Consequently, the total proper length is finite:
 
 ```math
-L(1)<\infty.
+L(1)\lt\infty.
 ```
 
 For $`a>1`$, the length density has the positive limit
