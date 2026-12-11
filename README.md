@@ -21,7 +21,7 @@ The project separates four levels of claim:
 3. Construction of a four-dimensional spacetime metric whose slices realize the proposed spatial geometry.
 4. Verification that the metric satisfies Einstein's field equations with a well-defined stress-energy tensor, conservation laws, and explicitly assessed energy conditions.
 
-The current [Lean project](lean/) is pinned to Lean 4.36.0 and Mathlib 4.36.0. The [formalization ledger](lean/FORMALIZATION_STATUS.md) records the current claim-by-claim status. The latest [Lean CI run 48857526182](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48857526182) passed dependency resolution and the forbidden-placeholder/user-axiom scan, but **lake build** failed in **CosmologicalModel.Curve.slopeSq_sub_one**. Therefore, no complete curve result is currently labelled Lean-verified by this repository.
+The current [Lean project](lean/) is pinned to Lean 4.36.0 and Mathlib 4.36.0. The [formalization ledger](lean/FORMALIZATION_STATUS.md) records the current claim-by-claim status. The first paper, [DOC-0001 — The Proposed Spacelike Curve](docs/0001-proposed-spacelike-curve.pdf), has a committed [TeX source](docs/0001-proposed-spacelike-curve.tex). Its Lean derivative and spacelikeness proofs are under verification; the latest full-build result must pass before these are labelled Lean-verified. The paper does not claim that the improper-length integrals, three-dimensional volume, or Einstein equations have already been formalized.
 
 ## Current mathematical front: the proposed curve
 
@@ -185,11 +185,18 @@ For the cosmological model, this standard additionally includes the metric defin
 
 No **sorry**, **admit**, or user-defined axioms are permitted in accepted Lean proofs. Numerical and symbolic-computation checks are supporting evidence, not substitutes for proof. Conditional assumptions must remain explicit.
 
+## First mathematical paper
+
+- [DOC-0001 — The Proposed Spacelike Curve (PDF)](docs/0001-proposed-spacelike-curve.pdf)
+- [Editable TeX source](docs/0001-proposed-spacelike-curve.tex)
+
+The paper formalizes the local differential geometry of the proposed curve. The finite/infinite improper-length classification is a separate proof target and is not described as Lean-verified here.
+
 ## Formalization and source files
 
 - [Lean project](lean/) — pinned Lean and Mathlib project.
-- [Curve foundation](lean/CosmologicalModel/Curve.lean) — initial definitions and algebraic theorems.
+- [Curve foundation](lean/CosmologicalModel/Curve.lean) — curve definitions and derivative/spacelikeness theorems.
 - [Formalization status and claim inventory](lean/FORMALIZATION_STATUS.md) — theorem-by-theorem verification status.
-- [Document intake policy](docs/README.md) — policy for preserving source PDFs and TeX files.
+- [Document inventory](docs/README.md) — source PDFs and editable TeX.
 
 The curve is the first mathematical object to formalize. The Einstein cosmological model will be developed only after the geometric and analytic claims on which it depends have been stated precisely.
