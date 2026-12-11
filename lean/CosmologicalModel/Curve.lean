@@ -22,6 +22,63 @@ def u (a x : ℝ) : ℝ := a * x ^ 2
 /-- The radicand defining the proposed curve, expressed through u. -/
 noncomputable def radicand (u : ℝ) : ℝ := u - 1 / u
 
+
+/-- The original curve, written using the dimensionless variable u = a*x^2. -/
+noncomputable def curve (a x : ℝ) : ℝ := Real.sqrt (radicand (u a x))
+
+/-- The simplified derivative expression on the interior of the domain. -/
+noncomputable def curveDerivative (a x : ℝ) : ℝ :=
+  a * x * ((u a x) ^ 2 + 1) /
+    ((u a x) ^ 2 * Real.sqrt (radicand (u a x)))
+
+/-- The radicand has derivative 1 + u^(-2) away from zero. -/
+theorem radicand_hasDerivAt {z : ℝ} (hz : z ≠ 0) :
+    HasDerivAt radicand (1 + z ^ (-2 : ℤ)) z := by
+  have hinv : HasDerivAt (fun x : ℝ => x⁻¹) (-z ^ (-2 : ℤ)) z :=
+    (hasDerivAt_id z).inv hz
+  have h := (hasDerivAt_id z).sub hinv
+  convert h using 1 <;> simp [radicand, one_div, zpow_neg] <;> ring
+
+/-- The original curve is differentiable at every interior point u = a*x^2 > 1. -/
+theorem curve_hasDerivAt {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
+    HasDerivAt (curve a) (curveDerivative a x) x := by
+  have hUpos : 0 < u a x := by
+    unfold u
+    positivity
+  have hU : HasDerivAt (u a) (2 * a * x) x := by
+    unfold u
+    convert (hasDerivAt_pow 2 x).const_mul a using 1 <;> ring
+  have hRad :
+      HasDerivAt (fun z : ℝ => radicand (u a z))
+        ((1 + (u a x) ^ (-2 : ℤ)) * (2 * a * x)) x :=
+    (radicand_hasDerivAt hUpos.ne).comp x hU
+  have hRadpos : 0 < radicand (u a x) := radicand_pos hu
+  have hsqrt := HasDerivAt.sqrt hRad hRadpos
+  change HasDerivAt (fun z : ℝ => Real.sqrt (radicand (u a z)))
+    (curveDerivative a x) x
+  convert hsqrt using 1
+  unfold curveDerivative
+  have hsqrtpos : 0 < Real.sqrt (radicand (u a x)) :=
+    Real.sqrt_pos.2 hRadpos
+  field_simp [hUpos.ne, hsqrtpos.ne]
+  <;> ring
+
+/-- Squaring the curve derivative gives the squared slope used in the length element. -/
+theorem curveDerivative_sq {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
+    curveDerivative a x ^ 2 = slopeSq a (u a x) := by
+  have hUpos : 0 < u a x := by
+    unfold u
+    positivity
+  have hRadpos : 0 < radicand (u a x) := radicand_pos hu
+  have hRad : radicand (u a x) ≠ 0 := ne_of_gt hRadpos
+  have hsqrt : Real.sqrt (radicand (u a x)) ≠ 0 :=
+    (Real.sqrt_pos.2 hRadpos).ne'
+  unfold curveDerivative slopeSq
+  have hux : a * x ^ 2 = u a x := rfl
+  rw [← hux]
+  field_simp [hUpos.ne, hRad, hsqrt]
+  <;> ring
+
 /-- The squared derivative obtained by differentiating the curve on u > 1. -/
 noncomputable def slopeSq (a u : ℝ) : ℝ :=
   a * (u ^ 2 + 1) ^ 2 / (u ^ 2 * (u ^ 2 - 1))
