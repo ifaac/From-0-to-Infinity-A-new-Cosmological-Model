@@ -50,10 +50,11 @@ theorem radicand_at_boundary : radicand 1 = 0 := by
 /-- The radicand has derivative 1 + u^(-2) away from zero. -/
 theorem radicand_hasDerivAt {z : ℝ} (hz : z ≠ 0) :
     HasDerivAt radicand (1 + z⁻¹ ^ 2) z := by
-  have hinv : HasDerivAt (fun x : ℝ => x⁻¹) (-1 / z ^ 2) z := by
-    simpa [id, one_div] using (hasDerivAt_id z).inv hz
-  have h := (hasDerivAt_id z).sub hinv
-  convert h using 1 <;> simp [radicand, one_div] <;> field_simp [hz] <;> ring_nf
+  change HasDerivAt (id - fun x : ℝ => x⁻¹) (1 + z⁻¹ ^ 2) z
+  convert (hasDerivAt_id z).sub ((hasDerivAt_id z).inv hz) using 1
+  · rfl
+  · field_simp [hz]
+    <;> ring
 
 /-- The original curve is differentiable at every interior point u = a*x^2 > 1. -/
 theorem curve_hasDerivAt {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
@@ -88,16 +89,16 @@ theorem curveDerivative_sq {a x : ℝ} (ha : 0 < a) (hu : 1 < u a x) :
     unfold radicand
     field_simp [ne_of_gt hUpos]
     <;> ring
-  have hU2 : 1 < (u a x) ^ 2 := by nlinarith [hu]
   have hU2sub : (u a x) ^ 2 - 1 ≠ 0 := by
-    have hpos : 0 < (u a x) ^ 2 - 1 := by linarith
+    have hpos : 0 < (u a x) ^ 2 - 1 := by nlinarith [hu]
     exact ne_of_gt hpos
   have hsquare := Real.sq_sqrt (le_of_lt hRadpos)
   unfold curveDerivative slopeSq
-  simp only [div_pow, mul_pow, hsquare, hRad]
+  rw [div_pow, mul_pow, hsquare, hRad]
   field_simp [ne_of_gt ha, ne_of_gt hUpos, hU2sub]
-  unfold u
-  <;> ring
+  have hux : a * x ^ 2 = u a x := rfl
+  rw [← hux]
+  <;> ring_nf
 
 /--
 The exact algebraic identity for the squared slope minus one.
