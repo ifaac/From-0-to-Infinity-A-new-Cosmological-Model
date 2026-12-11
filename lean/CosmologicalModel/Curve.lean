@@ -132,7 +132,6 @@ theorem curveDerivative_simplified {a x : ℝ}
         a * x * Real.sqrt (U ^ 2 - 1) := by
     nlinarith [hsq]
   unfold curveDerivative
-  dsimp [U]
   apply (div_eq_div_iff
     (mul_ne_zero (pow_ne_zero 2 (ne_of_gt hUpos))
       (ne_of_gt (Real.sqrt_pos.2 hRadpos)))
