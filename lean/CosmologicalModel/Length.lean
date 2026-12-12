@@ -337,7 +337,9 @@ theorem properLengthDensity_one_integrableOn :
     have hbound := properLengthDensity_one_le_tail_majorant hx.le
     have hpow : x ^ (-2 : ℝ) = x⁻¹ ^ 2 := by
       rw [Real.rpow_neg_eq_inv_rpow, Real.rpow_two]
-    have hmajor_nonneg : 0 ≤ 3 * x ^ (-2 : ℝ) := by positivity
+    have hmajor_nonneg : 0 ≤ 3 * x ^ (-2 : ℝ) := by
+      rw [hpow]
+      positivity
     have hmajor_eq : 3 * x ^ (-2 : ℝ) = 3 / x ^ 2 := by
       rw [hpow]
       ring
