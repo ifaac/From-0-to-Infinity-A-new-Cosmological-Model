@@ -482,4 +482,52 @@ theorem radialGramDeterminant_pos {a u r : ℝ}
   rw [radialGramDeterminant_factorization]
   exact radialGramDeterminantFactored_pos ha hu hdom
 
+
+
+/--
+The radial two-coordinate metric block is positive definite: its quadratic
+form is strictly positive on every nonzero radial tangent vector.
+-/
+theorem radialBlockQuadraticForm_pos {a u r x y : ℝ}
+    (ha : 1 ≤ a) (hu : 0 < u) (hdom : 1 < a * u ^ 2)
+    (hxy : x ≠ 0 ∨ y ≠ 0) :
+    0 <
+      (heightU a u r ^ 2 - 1) * x ^ 2
+        + 2 * heightU a u r * heightR a u r * x * y
+        + (u ^ 2 + heightR a u r ^ 2) * y ^ 2 := by
+  let c : ℝ := u ^ 2 + heightR a u r ^ 2
+  have hc : 0 < c := by
+    dsimp [c]
+    positivity
+  have hdet := radialGramDeterminant_pos ha hu hdom
+  have hcomp :
+      (heightU a u r ^ 2 - 1) * x ^ 2
+        + 2 * heightU a u r * heightR a u r * x * y
+        + c * y ^ 2
+      =
+      c * (y + (heightU a u r * heightR a u r / c) * x) ^ 2
+        + (radialGramDeterminant a u r / c) * x ^ 2 := by
+    dsimp [c]
+    unfold radialGramDeterminant
+    field_simp [ne_of_gt hc]
+    <;> ring
+  change 0 <
+    (heightU a u r ^ 2 - 1) * x ^ 2
+      + 2 * heightU a u r * heightR a u r * x * y
+      + c * y ^ 2
+  by_cases hx : x = 0
+  · have hy : y ≠ 0 := hxy.resolve_left hx
+    have hy2 : 0 < y ^ 2 := sq_pos_of_ne_zero hy
+    rw [hcomp, hx]
+    simpa using mul_pos hc hy2
+  · have hx2 : 0 < x ^ 2 := sq_pos_of_ne_zero hx
+    have hdetDiv : 0 < radialGramDeterminant a u r / c :=
+      div_pos hdet hc
+    have hsquare :
+        0 ≤ c * (y + (heightU a u r * heightR a u r / c) * x) ^ 2 :=
+      mul_nonneg hc.le (sq_nonneg _)
+    have hpositive := mul_pos hdetDiv hx2
+    rw [hcomp]
+    exact add_pos_of_nonneg_of_pos hsquare hpositive
+
 end CosmologicalModel.CurveGeneratedHyperbolic
