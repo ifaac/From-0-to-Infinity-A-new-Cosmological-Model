@@ -1,6 +1,6 @@
 # From Zero to Infinity: A New Cosmological Model
 
-> **Current status (12 December 2026):** The pinned Lean project passes its complete build and forbidden-placeholder scan on commit b25699e62912250bdd867ac5ebf29d58b6adb267 (CI run #48899546188). DOC-0001's curve domain, derivative, equivalent square-root form, squared-slope identity, and spacelike character are formalized. The separate length module now proves divergence of every interior proper-length tail when a is greater than one. The finite-length case a = 1, three-dimensional spatial geometry, and the Einstein-field-equation model remain open.
+> **Current status (12 December 2026):** The pinned Lean project passes its complete build and forbidden-placeholder scan on commit 3df04b293c0d222107f2e802ab83015bdc6e435d (CI run #48903813229). The one-dimensional proper-length classification is now fully formalized: total length is finite for a = 1, while every unbounded interior tail diverges for a > 1. Three-dimensional spatial geometry and the Einstein-field-equation model remain open.
 
 **Status (12 December 2026):** The target
 
@@ -139,7 +139,7 @@ so
 L(a)=\infty.
 ```
 
-This is the predicted finite-to-infinite transition for the one-dimensional proper length of the curve as the parameter passes from a equal to one to values greater than one. The divergence regime for a greater than one is now Lean-verified: `properLength_integral_tendsto_atTop` proves that, from any positive interior starting point, the truncated proper-length integral tends to positive infinity as its upper endpoint tends to infinity. Its proof establishes continuity and interval integrability on compact interior intervals, then compares the integral with the positive constant sqrt(a minus one). The finite-length claim for a = 1 remains an analytic target; both the lower-endpoint integrability and the large-x tail estimate still need formal proof.
+This is the predicted finite-to-infinite transition for the one-dimensional proper length of the curve as the parameter passes from a equal to one to values greater than one. The divergence regime for a greater than one is now Lean-verified: `properLength_integral_tendsto_atTop` proves that, from any positive interior starting point, the truncated proper-length integral tends to positive infinity as its upper endpoint tends to infinity. Its proof establishes continuity and interval integrability on compact interior intervals, then compares the integral with the positive constant sqrt(a minus one). The finite-length case at a = 1 is also Lean-verified: `properLengthDensity_one_integrableOn` proves integrability of the density over the entire open branch. Its proof uses the endpoint bound by the inverse square root of x minus one and the tail bound by 3 over x squared.
 
 ## What this does—and does not—establish
 
@@ -191,6 +191,8 @@ No **sorry**, **admit**, or user-defined axioms are permitted in accepted Lean p
 - [Editable TeX source](docs/0001-proposed-spacelike-curve.tex)
 - [DOC-0002 — Divergence of the Proper-Length Tail (PDF)](docs/0002-divergence-of-proper-length-tail.pdf)
 - [DOC-0002 editable TeX source](docs/0002-divergence-of-proper-length-tail.tex)
+- [DOC-0003 — Finite Proper Length at the Critical Parameter a = 1 (PDF)](docs/0003-finite-proper-length-at-a-one.pdf)
+- [DOC-0003 editable TeX source](docs/0003-finite-proper-length-at-a-one.tex)
 
 The paper formalizes the local differential geometry of the proposed curve. The finite/infinite improper-length classification is a separate proof target and is not described as Lean-verified here.
 
@@ -198,7 +200,7 @@ The paper formalizes the local differential geometry of the proposed curve. The 
 
 - [Lean project](lean/) — pinned Lean and Mathlib project.
 - [Curve foundation](lean/CosmologicalModel/Curve.lean) — curve definitions and derivative/spacelikeness theorems.
-- [Proper-length analysis](lean/CosmologicalModel/Length.lean) — induced density, pointwise lower bound, interior continuity, and Lean-verified divergence of interior tails for a greater than one.
+- [Proper-length analysis](lean/CosmologicalModel/Length.lean) — induced density, Lean-verified divergence for a greater than one, and Lean-verified finite integrability at a = 1 using endpoint and tail majorants.
 - [Formalization status and claim inventory](lean/FORMALIZATION_STATUS.md) — theorem-by-theorem verification status.
 - [Document inventory](docs/README.md) — source PDFs and editable TeX.
 
