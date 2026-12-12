@@ -6,7 +6,7 @@
 
 The required volume classification is:
 ```math
-0 < V(0) < \infty, \qquad V(t)=\infty\quad\text{for every }t>0.
+0 \lt V(0) \lt \infty, \qquad V(t)=\infty\quad\text{for every }t>0.
 ```
 
 The initial volume is **finite and strictly positive**, not zero. The full three-dimensional integral statements remain PARTIAL until their exact definitions, hypotheses, and proofs are formalized in Lean.
