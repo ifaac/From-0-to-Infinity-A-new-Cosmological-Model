@@ -1,9 +1,9 @@
 import CosmologicalModel.Length
 
 /-!
-# Candidate three-dimensional spatial-volume density
+# LEGACY: Superseded torus-based spatial-volume candidate
 
-This module starts a deliberately limited geometric extension of the curve.
+This legacy module is retained only as a historical torus-based alternative and is not imported by the active model aggregate. The active model uses the spherical Minkowski embedding instead. The original torus module starts a deliberately limited geometric extension of the curve.
 It takes the curve's proper-length direction and pairs it with a flat
 two-torus whose squared scale is a - 1. The resulting diagonal spatial
 metric has formal volume density (a - 1) times the curve's proper-length

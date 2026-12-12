@@ -1,6 +1,6 @@
 # From Zero to Infinity: A New Cosmological Model
 
-> **Current status (12 December 2026):** The pinned Lean project passes its complete build and forbidden-placeholder scan on source commit d64ecd37ffcaef7439bb08a494e0ec9a25f5da45 (CI run #48911120353; 18,262 build jobs). This includes the one-dimensional proper-length classification, the earlier candidate torus-coordinate metric and spacetime matrix, and the spherical Minkowski branch's local radial induced-metric identity and coordinate-speed positivity. The spherical branch's global primitives and three-dimensional volume classification remain analytic, and its critical volume is finite but positive rather than zero. A global Lorentzian manifold, curvature, Einstein tensor, stress-energy source, and Einstein-field-equation solution remain open.
+> **Current status (12 December 2026):** The active model is the spherical Minkowski hypersurface generated from the original curve. The pinned Lean project passes its complete build and forbidden-placeholder scan on source commit d64ecd37ffcaef7439bb08a494e0ec9a25f5da45 (CI run #48911120353; 18,262 build jobs), verifying the spherical branch's local radial induced-metric identity and coordinate-speed positivity along with the one-dimensional proper-length classification. Its global primitives and three-dimensional volume classification remain analytic. The critical spherical volume is finite and positive, not zero; the original zero-volume initial condition remains open. The earlier torus-based candidate has been retired from the active model.
 
 **Status (12 December 2026):** The target
 
@@ -150,79 +150,7 @@ A three-dimensional volume requires a specified spatial metric, including its tr
 Likewise, a non-uniform limit of total lengths or volumes on a noncompact domain does not by itself prove a change of spatial topology or the physical creation of new spatial points. These are separate mathematical and physical questions and will be treated separately.
 
 
-## Candidate spatial-coordinate model
-
-The next geometric step is now represented by an explicit candidate in a product coordinate chart. Use the common open radial branch x greater than one and two periodic angular coordinates for a flat two-torus. Set the time-dependent parameter to one plus time. The candidate spatial line element is
-
-```math
-h_t
-=
-\sigma_{1+t}(x)^2\,dx^2
-+
-t\,(d\theta^2+d\phi^2),
-\qquad
-t\geq0,
-\quad x>1,
-```
-
-where the proper-length density is the one already defined and proved in the length module. In the radial and two angular coordinate directions, its metric matrix is diagonal:
-
-```math
-\operatorname{diag}
-\left(
-\sigma_{1+t}(x)^2,\ t,\ t
-\right).
-```
-
-The determinant-derived coordinate density is
-
-```math
-\sqrt{\det h_t}
-=
-t\,\sigma_{1+t}(x).
-```
-
-The two torus angles each have period 2 pi, so the fixed angular-coordinate area factor is 4 pi squared. For a finite radial cutoff R, the coordinate volume is therefore
-
-```math
-V_R(t)
-=
-4\pi^2
-\int_1^R
-t\,\sigma_{1+t}(x)\,dx.
-```
-
-The Lean project proves the following statements for this candidate:
-
-- At time zero, the transverse coefficients vanish, the spatial matrix is positive semidefinite with zero determinant, and every finite-cutoff coordinate volume is exactly zero.
-- At every positive time, the spatial matrix is positive definite at every radial point x greater than one.
-- At every positive time, the finite-cutoff coordinate volume tends to positive infinity as R tends to infinity. The comparison theorem gives the lower bound by 4 pi squared times time to the power three halves times R minus one.
-
-This is now a **Lean-verified coordinate-volume construction**, not yet a globally formalized Riemannian manifold. In particular, the Lean module has not yet constructed the quotient atlas and global measure of the two-torus or proved that the coordinate cutoff limit is the global Riemannian volume. Those remain explicit formalization targets. The degeneracy at time zero is intentional in this candidate and must be treated as an initial singular slice, not as a regular positive-definite spatial metric.
-
-
-
-## Candidate four-dimensional coordinate metric
-
-The candidate spatial coordinate metric admits a simple synchronous-time extension on the positive-time region:
-
-```math
-g
-=
--dt^2
-+
-\sigma_{1+t}(x)^2\,dx^2
-+
-t\,(d\theta^2+d\phi^2),
-\qquad t>0,\quad x>1.
-```
-
-In the time, radial, and two angular directions its matrix is diagonal. The Lean module `CosmologicalModel.Spacetime` proves that the matrix is symmetric, has one negative and three positive diagonal entries throughout this region, and has nonzero determinant there. It also proves that the determinant vanishes at the zero-time boundary.
-
-This establishes the **local coordinate signature pattern** for the candidate. It does not yet construct a global Lorentzian manifold or prove smooth extension to the degenerate initial boundary. No connection, curvature, Einstein tensor, stress-energy tensor, or Einstein-field-equation solution has yet been derived.
-
-
-## Spherical Minkowski branch
+## Current spatial hypersurface: spherical Minkowski construction
 
 The current geometric direction is a rotational spacelike hypersurface in flat three-plus-one-dimensional Minkowski space. Its spherical cross-sections are parametrized by a radius, while the meridian retains exactly the proper-length element of the original curve:
 
@@ -290,23 +218,18 @@ No **sorry**, **admit**, or user-defined axioms are permitted in accepted Lean p
 - [DOC-0002 editable TeX source](docs/0002-divergence-of-proper-length-tail.tex)
 - [DOC-0003 — Finite Proper Length at the Critical Parameter a = 1 (PDF)](docs/0003-finite-proper-length-at-a-one.pdf)
 - [DOC-0003 editable TeX source](docs/0003-finite-proper-length-at-a-one.tex)
-- [DOC-0004 — Candidate Spatial Coordinate Metric and Zero-to-Infinite Cutoff Volume (PDF)](docs/0004-candidate-spatial-coordinate-volume.pdf)
-- [DOC-0004 editable TeX source](docs/0004-candidate-spatial-coordinate-volume.tex)
-- [DOC-0005 — Candidate Spacetime Coordinate Metric: Signature and Degenerate Boundary (PDF)](docs/0005-candidate-spacetime-coordinate-metric.pdf)
-- [DOC-0005 editable TeX source](docs/0005-candidate-spacetime-coordinate-metric.tex)
 - [DOC-0006 — Spherical Minkowski Hypersurface Generated by the Curve (PDF)](docs/0006-spherical-minkowski-hypersurface.pdf)
 - [DOC-0006 editable TeX source](docs/0006-spherical-minkowski-hypersurface.tex)
 
-DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 establish the divergent and finite regimes of the one-dimensional proper length. DOC-0004 proves the candidate spatial coordinate-volume transition, while retaining the distinction between coordinate volume and a global Riemannian measure. DOC-0005 proves the local four-dimensional coordinate-metric signature and determinant properties, without claiming a global spacetime or Einstein-field-equation solution.
+DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 establish the divergent and finite regimes of the one-dimensional proper length. DOC-0006 develops the active spherical Minkowski hypersurface. DOC-0004 and DOC-0005 are retained only as historical records of the superseded torus alternative.
 
 ## Formalization and source files
 
 - [Lean project](lean/) — pinned Lean and Mathlib project.
 - [Curve foundation](lean/CosmologicalModel/Curve.lean) — curve definitions and derivative/spacelikeness theorems.
 - [Proper-length analysis](lean/CosmologicalModel/Length.lean) — induced density, Lean-verified divergence for a greater than one, and Lean-verified finite integrability at a = 1 using endpoint and tail majorants.
-- [Candidate spatial-volume geometry](lean/CosmologicalModel/SpatialVolume.lean) — earlier torus-coordinate alternative, with local determinant and truncated coordinate-volume statements.
 - [Spherical Minkowski embedding](lean/CosmologicalModel/SphericalEmbedding.lean) — local radial speed identity and coordinate-speed positivity; global primitives and spherical volume estimates remain open.
 - [Formalization status and claim inventory](lean/FORMALIZATION_STATUS.md) — theorem-by-theorem verification status.
 - [Document inventory](docs/README.md) — source PDFs and editable TeX.
 
-The curve and the earlier torus-based coordinate-volume geometry are formalized at their stated scopes. A new spherical Minkowski branch is now the leading geometric candidate: its local radial embedding identity is Lean-checked, while its global volume classification remains analytic and pending Lean formalization. The critical spherical volume is finite and positive, not zero, so the original zero-volume initial condition remains open. The remaining work includes global differential geometry and the physical field-equation analysis.
+The curve and its one-dimensional length classification are formalized. The spherical Minkowski construction is the active spatial geometry: its local radial embedding identity is Lean-verified, while its global volume classification remains analytic and pending Lean formalization. The critical spherical volume is finite and positive, not zero, so the original zero-volume initial condition remains open. The remaining work includes global differential geometry and the physical field-equation analysis.

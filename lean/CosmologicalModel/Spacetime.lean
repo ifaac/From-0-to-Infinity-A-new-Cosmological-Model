@@ -1,10 +1,9 @@
 import CosmologicalModel.SpatialVolume
 
 /-!
-# Candidate four-dimensional coordinate metric
+# LEGACY: Superseded torus-based four-dimensional coordinate metric
 
-This module adds the simplest synchronous-time extension of the candidate
-spatial metric. It formalizes only the local coordinate matrix, its
+This legacy module records a torus-based synchronous-time extension and is not imported by the active model aggregate. It is retained for historical comparison only. The active spatial construction is the spherical Minkowski embedding. It formalizes only the local coordinate matrix, its
 determinant, and its diagonal Lorentzian sign pattern for positive time.
 It does not calculate the connection, curvature, Einstein tensor, or a
 stress-energy tensor.

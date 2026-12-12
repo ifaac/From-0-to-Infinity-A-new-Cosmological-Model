@@ -20,6 +20,7 @@ A successful build proves only declarations imported by the project. It does not
 - **NUMERICAL** — supported by reproducible computation, not a general proof.
 - **OPEN** — an unresolved target, conjecture, or physical interpretation.
 - **FORMALIZED** — every established mathematical claim in the document meets the acceptance standard.
+- **SUPERSEDED** — retained as a historical record, but no longer part of the active model.
 
 ## Document inventory
 
@@ -28,8 +29,8 @@ A successful build proves only declarations imported by the project. It does not
 | DOC-0001 | [0001-proposed-spacelike-curve.pdf](../docs/0001-proposed-spacelike-curve.pdf) | [0001-proposed-spacelike-curve.tex](../docs/0001-proposed-spacelike-curve.tex) | `CosmologicalModel/Curve.lean` | FORMALIZED |
 | DOC-0002 | [0002-divergence-of-proper-length-tail.pdf](../docs/0002-divergence-of-proper-length-tail.pdf) | [0002-divergence-of-proper-length-tail.tex](../docs/0002-divergence-of-proper-length-tail.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 | DOC-0003 | [0003-finite-proper-length-at-a-one.pdf](../docs/0003-finite-proper-length-at-a-one.pdf) | [0003-finite-proper-length-at-a-one.tex](../docs/0003-finite-proper-length-at-a-one.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
-| DOC-0004 | [0004-candidate-spatial-coordinate-volume.pdf](../docs/0004-candidate-spatial-coordinate-volume.pdf) | [0004-candidate-spatial-coordinate-volume.tex](../docs/0004-candidate-spatial-coordinate-volume.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean`, `CosmologicalModel/SpatialVolume.lean` | PARTIAL |
-| DOC-0005 | [0005-candidate-spacetime-coordinate-metric.pdf](../docs/0005-candidate-spacetime-coordinate-metric.pdf) | [0005-candidate-spacetime-coordinate-metric.tex](../docs/0005-candidate-spacetime-coordinate-metric.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean`, `CosmologicalModel/SpatialVolume.lean`, `CosmologicalModel/Spacetime.lean` | PARTIAL |
+| DOC-0004 | [0004-candidate-spatial-coordinate-volume.pdf](../docs/0004-candidate-spatial-coordinate-volume.pdf) | [0004-candidate-spatial-coordinate-volume.tex](../docs/0004-candidate-spatial-coordinate-volume.tex) | Legacy torus module | SUPERSEDED |
+| DOC-0005 | [0005-candidate-spacetime-coordinate-metric.pdf](../docs/0005-candidate-spacetime-coordinate-metric.pdf) | [0005-candidate-spacetime-coordinate-metric.tex](../docs/0005-candidate-spacetime-coordinate-metric.tex) | Legacy torus/spacetime modules | SUPERSEDED |
 | DOC-0006 | [0006-spherical-minkowski-hypersurface.pdf](../docs/0006-spherical-minkowski-hypersurface.pdf) | [0006-spherical-minkowski-hypersurface.tex](../docs/0006-spherical-minkowski-hypersurface.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean`, `CosmologicalModel/SphericalEmbedding.lean` | PARTIAL |
 
 ## DOC-0001 claim inventory
@@ -92,7 +93,7 @@ DOC-0003 establishes the finite proper length of the critical curve at a = 1. It
 
 
 
-## DOC-0004 claim inventory
+## DOC-0004 historical claim inventory (superseded torus alternative)
 
 DOC-0004 records a candidate spatial metric in a product coordinate chart and proves its determinant and finite-cutoff coordinate-volume behavior. It is marked PARTIAL because the Lean project does not yet construct the global torus quotient atlas or a global Riemannian volume measure. The constant 4 pi squared is defined as a positive coordinate-area factor; its identification with an iterated angular integral is stated as the usual coordinate calculation, not claimed as a Lean theorem.
 
@@ -109,7 +110,7 @@ DOC-0004 records a candidate spatial metric in a product coordinate chart and pr
 
 
 
-## DOC-0005 claim inventory
+## DOC-0005 historical claim inventory (superseded torus alternative)
 
 DOC-0005 formalizes a candidate four-dimensional diagonal coordinate matrix and its pointwise sign pattern. It is marked PARTIAL because no global Lorentzian manifold, tensor-field smoothness, connection, curvature, or Einstein-field-equation result is proved.
 
@@ -139,24 +140,20 @@ DOC-0006 describes a spherical rotational hypersurface in flat Minkowski space. 
 | SPHERE-006 | The embedding can be translated by a finite constant so that its image lies strictly inside the future light cone. | Pending | OPEN |
 | SPHERE-007 | The hypersurface family extends to a globally defined cosmological spacetime satisfying Einstein's equations with an admissible source. | Pending | OPEN |
 
-## Cosmological construction
+## Active spherical Minkowski construction
 
-| Claim ID | Claim | Status |
-|---|---|---|
-| SPACE-001 | A three-dimensional spatial metric and its global proper-volume form on a defined manifold. | PARTIAL |
-| SPACE-001a | In product coordinates, the diagonal metric matrix is formed from the curve's proper-length density and two equal transverse coefficients; its determinant is the radial coefficient times the square of the transverse coefficient. The matrix is positive definite at every positive time on the common branch and degenerate at the initial time. | `spatialMetricDiagonal`, `spatialMetricMatrix`, `spatialMetricMatrix_det`, `spatialMetricMatrix_posDef`, `spatialMetricMatrix_one_posSemidef`, `spatialMetricMatrix_one_det_eq_zero`, `spatialMetricVolumeDensity_eq_spatialVolumeDensity`, `spatialMetricAtTime_posDef`, `spatialMetricAtTime_zero_det_eq_zero` | FORMALIZED |
-| SPACE-001b | A global smooth manifold atlas for the torus product and a globally defined Riemannian volume measure, rather than only the product-coordinate matrix and coordinate density. | Pending | OPEN |
-| SPACE-002 | A global spatial-volume function defined as the Riemannian volume of each complete spatial slice. | PARTIAL |
-| SPACE-002a | For the candidate coordinate model with parameter one plus time and the fixed torus coordinate-area factor, every finite-cutoff volume is zero at time zero and the truncated coordinate volumes tend to positive infinity as the radial cutoff tends to infinity at every positive time. | `parameterAtTime`, `torusCoordinateArea`, `truncatedSpatialVolumeAtTime`, `truncatedSpatialVolumeAtTime_zero`, `truncatedSpatialVolumeAtTime_tendsto_atTop` | FORMALIZED |
-| SPACE-002b | Identification of the coordinate-cutoff limit with the global Riemannian volume measure on a rigorously defined complete spatial manifold. | Pending | OPEN |
-| GR-001 | A four-dimensional Lorentzian metric extending the spatial slices as a global smooth tensor field, with a justified initial-boundary interpretation. | PARTIAL |
-| GR-001a | The candidate diagonal coordinate matrix is symmetric, has one negative and three positive diagonal entries at every positive time on x > 1, and is nondegenerate there. Its determinant vanishes at zero time. | `spacetimeMetricMatrix`, `spacetimeMetricMatrix_sign_pattern`, `spacetimeMetricMatrix_det`, `spacetimeMetricMatrix_det_ne_zero`, `spacetimeMetricMatrix_zero_det_eq_zero`, `spacetimeMetricMatrix_isSymm` | FORMALIZED |
-| GR-001b | A global Lorentzian manifold, smooth tensor-field construction, and admissible extension from the degenerate initial slice. | Pending | OPEN |
-| GR-002 | Einstein tensor and the required stress-energy tensor for that spacetime metric. | OPEN |
-| GR-003 | Stress-energy conservation, regularity, and the relevant energy conditions. | OPEN |
-| INITIAL-001 | A defined degenerate zero-volume initial slice is formally represented by the candidate coordinate metric; its admissible extension as initial data for a spacetime solution remains open. | PARTIAL |
-| INITIAL-001a | At zero time, the candidate spatial matrix is positive semidefinite with zero determinant, and every finite-cutoff coordinate volume is zero. | `spatialMetricMatrix_one_posSemidef`, `spatialMetricAtTime_zero_det_eq_zero`, `truncatedSpatialVolumeAtTime_zero` | FORMALIZED |
-| INITIAL-001b | Existence of a mathematically admissible Lorentzian extension from the degenerate initial slice. | Pending | OPEN |
+The torus-based product-coordinate ansatz recorded in DOC-0004 and DOC-0005 is superseded and is not imported by the active Lean aggregate. The active spatial geometry is rotational, with spherical cross-sections and the original curve's proper-length density along the meridian.
+
+| Claim ID | Claim | Lean declaration | Status |
+|---|---|---|---|
+| SPHERE-001 | The prescribed radial and time-coordinate speeds induce exactly the original curve's squared proper-length density in the Minkowski radial directions. | `sphericalTimeSpeed`, `sphericalRadiusSpeed`, `inducedRadialCoefficient`, `sphericalEmbedding_inducedRadialMetric` | FORMALIZED |
+| SPHERE-002 | The chosen time-coordinate speed and radial-coordinate speed are positive for a at least one and x positive. | `sphericalTimeSpeed_pos`, `sphericalRadiusSpeed_pos` | FORMALIZED |
+| SPHERE-003 | The global radial and time-coordinate primitives exist with the prescribed one-sided endpoint normalization and define a global rotational embedding. | Pending | OPEN |
+| SPHERE-004 | At the critical parameter, the spherical radius is unbounded while the meridian length and three-dimensional spherical volume are finite; the volume is strictly positive. | Analytic argument in DOC-0006 | PARTIAL |
+| SPHERE-005 | For every parameter greater than one, the spherical volume integral diverges. | Analytic argument in DOC-0006 | PARTIAL |
+| SPHERE-006 | A finite time translation places the embedded surface strictly inside the future light cone. | Analytic argument in DOC-0006 | PARTIAL |
+| SPHERE-007 | The hypersurface family extends to a globally defined cosmological spacetime satisfying Einstein's equations with an admissible source. | Pending | OPEN |
+| INITIAL-001 | The stronger initial condition of zero three-dimensional volume is attained while retaining the unbounded critical-radius and finite-distance end. | Pending; DOC-0006 currently proves a finite positive critical volume | OPEN |
 
 ## Verification record
 
@@ -164,7 +161,7 @@ DOC-0006 describes a spherical rotational hypersurface in flat Minkowski space. 
 - Mathlib revision: `v4.36.0`
 - Verified source commit: `d64ecd37ffcaef7439bb08a494e0ec9a25f5da45`
 - GitHub Actions run: [#48911120353 — successful full build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48911120353)
-- The run passed the forbidden-placeholder scan and `lake build` for all 18,262 build jobs. In addition to the one-dimensional length classification, candidate torus-coordinate metric and candidate spacetime coordinate matrix, it verifies the spherical Minkowski branch's local radial induced-metric identity and positivity of its prescribed time/radius coordinate speeds. The global spherical primitives, future-light-cone placement, and weighted three-dimensional volume classification remain analytic rather than Lean-verified.
+- The run passed the forbidden-placeholder scan and `lake build` for all 18,262 build jobs. It verifies the one-dimensional proper-length classification and the spherical Minkowski branch's local radial induced-metric identity and positivity of its prescribed time/radius coordinate speeds. The global spherical primitives, future-light-cone placement, and weighted three-dimensional volume classification remain analytic rather than Lean-verified. The torus-only modules have since been removed from the active aggregate import.
 
 The verification record is tied to the exact source commit above. Subsequent metadata-only changes may produce a newer repository commit; the proof sources themselves must continue to pass the same pinned build and placeholder scan.
 
