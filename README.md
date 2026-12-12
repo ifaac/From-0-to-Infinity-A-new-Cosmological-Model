@@ -245,8 +245,10 @@ No **sorry**, **admit**, or user-defined axioms are permitted in accepted Lean p
 - [DOC-0002 editable TeX source](docs/0002-divergence-of-proper-length-tail.tex)
 - [DOC-0003 — Finite Proper Length at the Critical Parameter a = 1 (PDF)](docs/0003-finite-proper-length-at-a-one.pdf)
 - [DOC-0003 editable TeX source](docs/0003-finite-proper-length-at-a-one.tex)
+- [DOC-0004 — Candidate Spatial Coordinate Metric and Zero-to-Infinite Cutoff Volume (PDF)](docs/0004-candidate-spatial-coordinate-volume.pdf)
+- [DOC-0004 editable TeX source](docs/0004-candidate-spatial-coordinate-volume.tex)
 
-The paper formalizes the local differential geometry of the proposed curve. The finite/infinite improper-length classification is a separate proof target and is not described as Lean-verified here.
+DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 establish the divergent and finite regimes of the one-dimensional proper length. DOC-0004 presents the Lean-verified candidate coordinate metric and truncated-volume transition while explicitly leaving the global torus atlas, global Riemannian volume measure, and Einstein-field-equation model open.
 
 ## Formalization and source files
 
