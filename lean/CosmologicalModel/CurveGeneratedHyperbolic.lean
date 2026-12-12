@@ -530,4 +530,128 @@ theorem radialBlockQuadraticForm_pos {a u r x y : ℝ}
     rw [hcomp]
     exact add_pos_of_nonneg_of_pos hsquare hpositive
 
+/-- The profile derivative agrees with the derivative of the original curve. -/
+theorem profileDerivative_eq_curveDerivative {a u : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    profileDerivative a u = CosmologicalModel.Curve.curveDerivative a u := by
+  have hrad := curveProfile_radicand_pos ha hu hdom
+  have hsqrtpos : 0 < Real.sqrt (a * u ^ 2 - 1 / (a * u ^ 2)) :=
+    Real.sqrt_pos.2 hrad
+  unfold profileDerivative curveProfile CosmologicalModel.Curve.curveDerivative
+    CosmologicalModel.Curve.u CosmologicalModel.Curve.radicand
+  field_simp [ne_of_gt ha, ne_of_gt hu, ne_of_gt hsqrtpos]
+  <;> ring
+
+/-- At the critical parameter, the profile slope is strictly greater than one. -/
+theorem profileDerivative_one_gt_one {u : ℝ} (hu : 1 < u) :
+    1 < profileDerivative 1 u := by
+  have hu0 : 0 < u := by linarith
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  have h := slopeExcess_pos (a := 1) (u := u) (by norm_num) hu0 hdom
+  unfold slopeExcess at h
+  rw [Real.sqrt_one] at h
+  linarith
+
+/-- The critical Gaussian profile slope excess is dominated by the original length density. -/
+theorem slopeExcess_one_le_properLengthDensity {u : ℝ}
+    (hu : 1 < u) :
+    slopeExcess 1 u ≤
+      CosmologicalModel.Length.properLengthDensity 1 u := by
+  have hu0 : 0 < u := by linarith
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  have hp := profileDerivative_one_gt_one hu
+  have heq := profileDerivative_eq_curveDerivative
+    (a := 1) (u := u) (by norm_num) hu0 hdom
+  have harg : 0 < profileDerivative 1 u ^ 2 - 1 := by nlinarith
+  have hSigmaSq :
+      CosmologicalModel.Length.properLengthDensity 1 u ^ 2 =
+        profileDerivative 1 u ^ 2 - 1 := by
+    unfold CosmologicalModel.Length.properLengthDensity
+    rw [← heq]
+    exact Real.sq_sqrt (le_of_lt harg)
+  have hkpos : 0 < profileDerivative 1 u - 1 := by linarith
+  have hmajor : 0 ≤ CosmologicalModel.Length.properLengthDensity 1 u :=
+    Real.sqrt_nonneg _
+  have hsq :
+      (profileDerivative 1 u - 1) ^ 2 ≤
+        CosmologicalModel.Length.properLengthDensity 1 u ^ 2 := by
+    rw [hSigmaSq]
+    nlinarith [hp]
+  have hle :=
+    (sq_le_sq₀ (le_of_lt hkpos) hmajor).1 hsq
+  simpa [slopeExcess] using hle
+
+/-- The square root of the critical slope excess is also dominated by the length density. -/
+theorem sqrt_slopeExcess_one_le_properLengthDensity {u : ℝ}
+    (hu : 1 < u) :
+    Real.sqrt (slopeExcess 1 u) ≤
+      CosmologicalModel.Length.properLengthDensity 1 u := by
+  have hu0 : 0 < u := by linarith
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  have hp := profileDerivative_one_gt_one hu
+  have heq := profileDerivative_eq_curveDerivative
+    (a := 1) (u := u) (by norm_num) hu0 hdom
+  have harg : 0 < profileDerivative 1 u ^ 2 - 1 := by nlinarith
+  have hSigmaSq :
+      CosmologicalModel.Length.properLengthDensity 1 u ^ 2 =
+        profileDerivative 1 u ^ 2 - 1 := by
+    unfold CosmologicalModel.Length.properLengthDensity
+    rw [← heq]
+    exact Real.sq_sqrt (le_of_lt harg)
+  have hkpos : 0 < slopeExcess 1 u := slopeExcess_pos
+    (a := 1) (u := u) (by norm_num) hu0 hdom
+  have hkbound :
+      slopeExcess 1 u ≤
+        CosmologicalModel.Length.properLengthDensity 1 u ^ 2 := by
+    unfold slopeExcess
+    rw [Real.sqrt_one, hSigmaSq]
+    nlinarith [hp]
+  have hsq :
+      Real.sqrt (slopeExcess 1 u) ^ 2 ≤
+        CosmologicalModel.Length.properLengthDensity 1 u ^ 2 := by
+    rw [Real.sq_sqrt (le_of_lt hkpos)]
+    exact hkbound
+  exact (sq_le_sq₀ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)).1 hsq
+
+/-- The critical profile slope excess is integrable on the full open branch. -/
+theorem slopeExcess_one_integrableOn :
+    MeasureTheory.IntegrableOn (slopeExcess 1) (Set.Ioi 1)
+      MeasureTheory.volume := by
+  have hsigma :=
+    CosmologicalModel.Length.properLengthDensity_one_integrableOn
+  have hmeas : Measurable (slopeExcess 1) := by
+    unfold slopeExcess profileDerivative curveProfile
+    fun_prop
+  refine hsigma.mono' hmeas.aestronglyMeasurable ?_
+  filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with u hu
+  have hbound := slopeExcess_one_le_properLengthDensity hu
+  have hu1 : 1 < u := by simpa [Set.mem_Ioi] using hu
+  have hu0 : 0 < u := lt_trans (by norm_num) hu1
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  have hk : 0 ≤ slopeExcess 1 u := le_of_lt (slopeExcess_pos
+    (a := 1) (u := u) (by norm_num) hu0 hdom)
+  have hs : 0 ≤ CosmologicalModel.Length.properLengthDensity 1 u :=
+    Real.sqrt_nonneg _
+  simpa only [Real.norm_eq_abs, abs_of_nonneg hk, abs_of_nonneg hs] using hbound
+
+/-- The square root of the critical profile slope excess is integrable. -/
+theorem sqrt_slopeExcess_one_integrableOn :
+    MeasureTheory.IntegrableOn (fun u => Real.sqrt (slopeExcess 1 u))
+      (Set.Ioi 1) MeasureTheory.volume := by
+  have hsigma :=
+    CosmologicalModel.Length.properLengthDensity_one_integrableOn
+  have hkmeas : Measurable (slopeExcess 1) := by
+    unfold slopeExcess profileDerivative curveProfile
+    fun_prop
+  have hmeas : Measurable (fun u => Real.sqrt (slopeExcess 1 u)) :=
+    Real.continuous_sqrt.measurable.comp hkmeas
+  refine hsigma.mono' hmeas.aestronglyMeasurable ?_
+  filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with u hu
+  have hbound := sqrt_slopeExcess_one_le_properLengthDensity hu
+  have hk : 0 ≤ Real.sqrt (slopeExcess 1 u) := Real.sqrt_nonneg _
+  have hs : 0 ≤ CosmologicalModel.Length.properLengthDensity 1 u :=
+    Real.sqrt_nonneg _
+  simpa only [Real.norm_eq_abs, abs_of_nonneg hk, abs_of_nonneg hs] using hbound
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
