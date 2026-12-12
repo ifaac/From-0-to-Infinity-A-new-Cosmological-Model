@@ -201,6 +201,7 @@ The paper formalizes the local differential geometry of the proposed curve. The 
 - [Lean project](lean/) — pinned Lean and Mathlib project.
 - [Curve foundation](lean/CosmologicalModel/Curve.lean) — curve definitions and derivative/spacelikeness theorems.
 - [Proper-length analysis](lean/CosmologicalModel/Length.lean) — induced density, Lean-verified divergence for a greater than one, and Lean-verified finite integrability at a = 1 using endpoint and tail majorants.
+- [Candidate spatial-volume density](lean/CosmologicalModel/SpatialVolume.lean) — initial torus-product density, zero at a = 1, positive lower bound and continuity for a > 1; full metric determinant and volume integral remain open.
 - [Formalization status and claim inventory](lean/FORMALIZATION_STATUS.md) — theorem-by-theorem verification status.
 - [Document inventory](docs/README.md) — source PDFs and editable TeX.
 
