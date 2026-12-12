@@ -93,7 +93,7 @@ theorem radialGramDeterminant_factorization {a u c r : ℝ}
     radialGramDeterminant a u c r =
       radialGramDeterminantFactored a u c r := by
   unfold radialGramDeterminant radialGramDeterminantFactored heightU heightR
-    asymptoticProfile taperWeight radialIncrement taperArgument
+    taperWeight radialIncrement taperArgument
   rw [Real.sq_sqrt ha]
   ring
 

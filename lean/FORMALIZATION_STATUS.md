@@ -110,10 +110,12 @@ DOC-0006 is the active geometric construction again. It defines a rotational spa
 
 ## DOC-0007 provisional claim inventory — curve-generated hyperbolic taper
 
-DOC-0007 is a new candidate and does not replace the DOC-0006 spherical baseline. It embeds the original curve as the central meridian of a hypersurface in flat Minkowski space of dimension n+2. The transverse section is hyperbolic, with a curve-dependent taper
-\[
+DOC-0007 is a new candidate and does not replace the DOC-0006 spherical baseline. It embeds the original curve as the central meridian of a hypersurface in flat Minkowski space of dimension n+2. The transverse section is hyperbolic, with a curve-dependent taper:
+
+```math
 F_a(u,r)=\sqrt a\,u-\bigl(\sqrt a\,u-f_a(u)\bigr)\operatorname{sech}^2(\sqrt5\,u r).
-\]
+```
+
 The current TeX/PDF is explicitly a provisional analytic draft. Only the definitions, centre-section identity, and algebraic radial-determinant factorization are initially represented in Lean. The spacelikeness and improper-volume arguments remain PARTIAL.
 
 | Claim ID | Claim | Lean declaration / evidence | Status |
