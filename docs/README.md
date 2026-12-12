@@ -72,4 +72,4 @@ Do not replace an original PDF silently. New revisions receive a new version rec
 - **v1.0 — 12 December 2026:** First release. The product-coordinate metric determinant and the zero-to-infinite truncated coordinate-volume classification are Lean-verified. Global manifold and spacetime claims remain open.
 
 
-DOC-0004 and DOC-0005 record the retired torus alternative; they are not part of the current spherical Minkowski model.
+DOC-0004 records the retired torus alternative; it is not part of the current spherical Minkowski model.

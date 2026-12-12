@@ -30,7 +30,6 @@ A successful build proves only declarations imported by the project. It does not
 | DOC-0002 | [0002-divergence-of-proper-length-tail.pdf](../docs/0002-divergence-of-proper-length-tail.pdf) | [0002-divergence-of-proper-length-tail.tex](../docs/0002-divergence-of-proper-length-tail.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 | DOC-0003 | [0003-finite-proper-length-at-a-one.pdf](../docs/0003-finite-proper-length-at-a-one.pdf) | [0003-finite-proper-length-at-a-one.tex](../docs/0003-finite-proper-length-at-a-one.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 | DOC-0004 | [0004-candidate-spatial-coordinate-volume.pdf](../docs/0004-candidate-spatial-coordinate-volume.pdf) | [0004-candidate-spatial-coordinate-volume.tex](../docs/0004-candidate-spatial-coordinate-volume.tex) | Legacy torus module | SUPERSEDED |
-| DOC-0005 | [0005-candidate-spacetime-coordinate-metric.pdf](../docs/0005-candidate-spacetime-coordinate-metric.pdf) | [0005-candidate-spacetime-coordinate-metric.tex](../docs/0005-candidate-spacetime-coordinate-metric.tex) | Legacy torus/spacetime modules | SUPERSEDED |
 | DOC-0006 | [0006-spherical-minkowski-hypersurface.pdf](../docs/0006-spherical-minkowski-hypersurface.pdf) | [0006-spherical-minkowski-hypersurface.tex](../docs/0006-spherical-minkowski-hypersurface.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean`, `CosmologicalModel/SphericalEmbedding.lean` | PARTIAL |
 
 ## DOC-0001 claim inventory
@@ -142,7 +141,7 @@ DOC-0006 describes a spherical rotational hypersurface in flat Minkowski space. 
 
 ## Active spherical Minkowski construction
 
-The torus-based product-coordinate ansatz recorded in DOC-0004 and DOC-0005 is superseded and is not imported by the active Lean aggregate. The active spatial geometry is rotational, with spherical cross-sections and the original curve's proper-length density along the meridian.
+The torus-based product-coordinate ansatz recorded in DOC-0004 is superseded and is not imported by the active Lean aggregate. The active spatial geometry is rotational, with spherical cross-sections and the original curve's proper-length density along the meridian.
 
 | Claim ID | Claim | Lean declaration | Status |
 |---|---|---|---|
