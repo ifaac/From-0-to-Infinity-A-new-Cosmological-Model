@@ -139,6 +139,7 @@ theorem profileGap_rationalized {a u : ℝ}
         (asymptoticProfile a u ^ 2 - curveProfile a u ^ 2) /
           (asymptoticProfile a u + curveProfile a u) := by
             field_simp [ne_of_gt hsum]
+            <;> ring
     _ = (1 / (a * u ^ 2)) /
           (asymptoticProfile a u + curveProfile a u) := by rw [hdiff]
     _ = 1 / (a * u ^ 2 *
@@ -186,6 +187,7 @@ theorem slopeExcess_pos {a u : ℝ}
         a * (a * u ^ 2 - 1 / (a * u ^ 2)) =
         3 / u ^ 2 + 1 / (a ^ 2 * u ^ 6) := by
     field_simp [ne_of_gt ha, ne_of_gt hu]
+    <;> ring
   have hfSq : curveProfile a u ^ 2 =
       a * u ^ 2 - 1 / (a * u ^ 2) := by
     unfold curveProfile
