@@ -3,11 +3,13 @@ import CosmologicalModel.Curve
 /-!
 # Proper-length density
 
-This module begins the separate improper-length analysis. It defines the
-induced proper-length density of the spacelike curve and proves a uniform
-positive lower bound when a > 1. The lower bound is a pointwise statement;
-divergence of the improper integral is a separate theorem and is not claimed
-here.
+This module formalizes the induced proper-length density of the spacelike
+curve and its full one-dimensional finite/infinite classification. For a > 1,
+the truncated integral from any interior point tends to positive infinity.
+For a = 1, endpoint and tail comparison estimates prove integrability over
+the entire open positive branch. These are one-dimensional curve results;
+they do not yet define a three-dimensional spatial volume or an Einstein
+equation solution.
 -/
 
 namespace CosmologicalModel.Length
