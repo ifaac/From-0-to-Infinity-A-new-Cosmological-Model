@@ -129,7 +129,7 @@ The current TeX/PDF is explicitly a provisional analytic draft. Lean contains th
 | TAPER-007 | The immersion is globally injective and regular, and the induced metric extends smoothly across the hyperbolic centre. | Coordinate reconstruction and smooth-centre argument; Lean proof pending | PARTIAL |
 | TAPER-008 | Curvature invariants, geodesic completeness, and any global spacetime foliation have been fully classified. | Not yet developed | OPEN |
 
-The Gaussian tail (e^{-(ur)^2}) dominates the exponential growth of every fixed finite-dimensional hyperbolic section. This removes the dimension cutoff present in the earlier squared-sech taper experiment. The critical meridian still has finite intrinsic length and escapes to ambient infinity, so the induced metric has a finite-distance asymptotic end; this is not an artificial transverse truncation. No curvature singularity or global spacetime foliation is asserted.
+The Gaussian tail decays faster than the exponential growth of every fixed finite-dimensional hyperbolic section. This removes the dimension cutoff present in the earlier squared-sech taper experiment. The critical meridian still has finite intrinsic length and escapes to ambient infinity, so the induced metric has a finite-distance asymptotic end; this is not an artificial transverse truncation. No curvature singularity or global spacetime foliation is asserted.
 
 ## PDF acceptance gate
 
