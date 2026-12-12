@@ -226,21 +226,21 @@ This establishes the **local coordinate signature pattern** for the candidate. I
 
 The current geometric direction is a rotational spacelike hypersurface in flat three-plus-one-dimensional Minkowski space. Its spherical cross-sections are parametrized by a radius, while the meridian retains exactly the proper-length element of the original curve:
 
-\`\`\`math
+```math
 d\ell_a^2
 =
 \sigma_a(x)^2\,dx^2
 +
 R_a(x)^2\,d\Omega^2.
-\`\`\`
+```
 
 An explicit choice is:
 
-\`\`\`math
+```math
 q_a(x)=\frac1x+(a-1)x^2,\qquad
 R_a'(x)=\sqrt{\sigma_a(x)^2+q_a(x)^2},\qquad
 T_a'(x)=q_a(x).
-\`\`\`
+```
 
 The radial Minkowski contribution is therefore exactly the original squared proper-length density. At the critical parameter, the spherical radius grows at least logarithmically in the curve parameter, while the meridian has finite proper length; the spherical volume is finite and strictly positive. For parameter values strictly above one, the radial length and spherical volume diverge. This is a Milne-like spherical hypersurface, not an exact hyperboloid and not an Einstein-equation solution.
 
