@@ -225,17 +225,15 @@ theorem curveProfile_hasDerivAt {a u : ℝ}
       HasDerivAt (fun z : ℝ => a * z ^ 2 - 1 / (a * z ^ 2))
         (2 * a * u + 2 / (a * u ^ 3)) u := by
     convert hbase.sub hinv using 1 <;>
-      simp only [one_div] <;>
       field_simp [ne_of_gt ha, ne_of_gt hu] <;> ring
   have hsqrt := HasDerivAt.sqrt hrad (ne_of_gt hradpos)
   change HasDerivAt
     (fun z : ℝ => Real.sqrt (a * z ^ 2 - 1 / (a * z ^ 2)))
     (profileDerivative a u) u
   convert hsqrt using 1
-  · rfl
-  · unfold profileDerivative
-    field_simp [ne_of_gt ha, ne_of_gt hu, ne_of_gt hradpos]
-    <;> ring
+  unfold profileDerivative curveProfile
+  field_simp [ne_of_gt ha, ne_of_gt hu, ne_of_gt hradpos]
+  <;> ring
 
 /-- The gap between the asymptotic line and the original profile is differentiable. -/
 theorem profileGap_hasDerivAt {a u : ℝ}
@@ -244,13 +242,12 @@ theorem profileGap_hasDerivAt {a u : ℝ}
   have hlinear :
       HasDerivAt (asymptoticProfile a) (Real.sqrt a) u := by
     change HasDerivAt (fun z : ℝ => Real.sqrt a * z) (Real.sqrt a) u
-    convert (hasDerivAt_id u).const_mul (Real.sqrt a) using 1 <;> ring
+    convert (hasDerivAt_id u).const_mul (Real.sqrt a) using 1 <;> rfl
   have hcurve := curveProfile_hasDerivAt ha hu hdom
   unfold profileGap
   convert hlinear.sub hcurve using 1
-  · rfl
-  · unfold slopeExcess
-    ring
+  unfold slopeExcess
+  ring
 
 /-- At zero hyperbolic radius, the proposed surface recovers the original curve. -/
 theorem surfaceHeight_center (a u : ℝ) :
