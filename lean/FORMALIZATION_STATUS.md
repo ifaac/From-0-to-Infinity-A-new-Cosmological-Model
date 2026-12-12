@@ -27,6 +27,7 @@ A successful build proves only declarations imported by the project. It does not
 |---|---|---|---|---|
 | DOC-0001 | [0001-proposed-spacelike-curve.pdf](../docs/0001-proposed-spacelike-curve.pdf) | [0001-proposed-spacelike-curve.tex](../docs/0001-proposed-spacelike-curve.tex) | `CosmologicalModel/Curve.lean` | FORMALIZED |
 | DOC-0002 | [0002-divergence-of-proper-length-tail.pdf](../docs/0002-divergence-of-proper-length-tail.pdf) | [0002-divergence-of-proper-length-tail.tex](../docs/0002-divergence-of-proper-length-tail.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
+| DOC-0003 | [0003-finite-proper-length-at-a-one.pdf](../docs/0003-finite-proper-length-at-a-one.pdf) | [0003-finite-proper-length-at-a-one.tex](../docs/0003-finite-proper-length-at-a-one.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 
 ## DOC-0001 claim inventory
 
@@ -55,10 +56,10 @@ The length module is part of the imported Lean project, but its results are not 
 | LENGTH-002 | For a greater than one and u greater than one, the squared-slope excess is strictly greater than a minus one. | `slopeSq_sub_one_gt_a_sub_one` | FORMALIZED |
 | LENGTH-003 | For a greater than one, the proper-length density is everywhere greater than the square root of a minus one on the interior domain. | `properLengthDensity_gt_const` | FORMALIZED |
 | LENGTH-004 | For every a greater than one and every positive interior starting point, the truncated proper-length integral tends to positive infinity as its upper endpoint tends to infinity. This proves divergence of the full nonnegative curve length. | `properLength_integral_tendsto_atTop` | FORMALIZED |
-| LENGTH-005 | The full improper-length integral is finite when a equals one, including the lower endpoint. | Pending | OPEN |
-| LENGTH-006 | The lower-endpoint integrability estimate and the large-x tail estimate needed to prove finite total length when a equals one. | Pending | OPEN |
+| LENGTH-005 | At a equals one, the proper-length density is integrable over the entire open positive branch (1, infinity), so the total one-dimensional proper length is finite. | `properLengthDensity_one_integrableOn` | FORMALIZED |
+| LENGTH-006 | The endpoint and tail comparison estimates establish integrable majorants near x = 1 and as x tends to infinity. | `properLengthDensity_one_le_endpoint_majorant`, `properLengthDensity_one_le_tail_majorant` | FORMALIZED |
 
-The pointwise lower bound in LENGTH-003 is not, by itself, the theorem that the improper integral diverges. LENGTH-004 now supplies the missing measure/integration argument: it proves that every interior tail has truncated integrals tending to positive infinity, with continuity on compact subintervals used to establish interval integrability. This settles the a greater than one divergence regime. The finite result when a equals one remains open and requires both a lower-endpoint integrability proof and a tail integrability proof.
+The pointwise lower bound in LENGTH-003 is not, by itself, the theorem that the improper integral diverges. LENGTH-004 supplies the measure/integration argument for a greater than one: every interior tail has truncated integrals tending to positive infinity. For a = 1, LENGTH-005 proves integrability on the full open branch (1, infinity). Its proof uses the endpoint majorant in LENGTH-006 near x = 1 and the inverse-square majorant for x at least 2. Thus the one-dimensional finite/infinite proper-length classification is now fully formalized. This remains a one-dimensional curve result, not a three-dimensional spatial-volume or Einstein-equation result.
 
 
 ## DOC-0002 claim inventory
@@ -72,6 +73,19 @@ DOC-0002 is limited to the divergence of the proper-length contribution on every
 | TAIL-003 | The density is continuous on every closed interval contained in the interior domain. | `properLengthDensity_continuousOn` | FORMALIZED |
 | TAIL-004 | On each such compact interval, the proper-length integral is bounded below by the constant-density integral. | `properLength_integral_lower_bound` | FORMALIZED |
 | TAIL-005 | From every positive interior starting point, the truncated proper-length integral tends to positive infinity as its upper endpoint tends to infinity. | `properLength_integral_tendsto_atTop` | FORMALIZED |
+
+
+
+## DOC-0003 claim inventory
+
+DOC-0003 establishes the finite proper length of the critical curve at a = 1. Its statement is an integrability result for the induced one-dimensional density over the full open branch (1, infinity). The graph illustrates the endpoint and tail majorants; the proof uses the corresponding Lean inequalities and integrability theorem.
+
+| Claim ID | Claim | Lean declaration | Status |
+|---|---|---|---|
+| FINITE-001 | At a = 1, the square of the proper-length density equals (3 x^4 + 1) divided by x^4 (x^4 - 1) on x > 1. | `properLengthDensity_one_sq` | FORMALIZED |
+| FINITE-002 | Near x = 1, the density is bounded above by the inverse square root of x - 1. | `properLengthDensity_one_le_endpoint_majorant` | FORMALIZED |
+| FINITE-003 | For x at least 2, the density is bounded above by 3 / x^2. | `properLengthDensity_one_le_tail_majorant` | FORMALIZED |
+| FINITE-004 | The density is integrable over the entire open branch (1, infinity). | `properLengthDensity_one_integrableOn` | FORMALIZED |
 
 
 ## Cosmological construction
@@ -89,9 +103,9 @@ DOC-0002 is limited to the divergence of the proper-length contribution on every
 
 - Lean toolchain: `leanprover/lean4:v4.36.0`
 - Mathlib revision: `v4.36.0`
-- Verified source commit: `b25699e62912250bdd867ac5ebf29d58b6adb267`
-- GitHub Actions run: [#48899546188 — successful full build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48899546188)
-- The run passed the forbidden-placeholder scan and `lake build` for all 18,256 build jobs. In particular, `CosmologicalModel.Length` and the aggregate `CosmologicalModel` target built successfully.
+- Verified source commit: `3df04b293c0d222107f2e802ab83015bdc6e435d`
+- GitHub Actions run: [#48903813229 — successful full build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48903813229)
+- The run passed the forbidden-placeholder scan and `lake build` for all 18,256 build jobs. In particular, `CosmologicalModel.Length` and the aggregate `CosmologicalModel` target built successfully, including both the a > 1 divergence theorem and the a = 1 integrability theorem.
 
 The verification record is tied to the exact source commit above. Subsequent metadata-only changes may produce a newer repository commit; the proof sources themselves must continue to pass the same pinned build and placeholder scan.
 
