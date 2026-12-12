@@ -255,7 +255,7 @@ theorem taperWeight_hasDerivAt_r (u r : ℝ) :
     HasDerivAt (taperWeight u)
       (-2 * u ^ 2 * r * taperWeight u r) r := by
   have hlinear : HasDerivAt (fun s : ℝ => u * s) u r := by
-    convert (hasDerivAt_id r).const_mul u using 1 <;> ring
+    convert (hasDerivAt_id r).const_mul u using 1 <;> rfl
   have hpow : HasDerivAt (fun s : ℝ => (u * s) ^ 2)
       (2 * (u * r) * u) r := by
     convert hlinear.pow 2 using 1 <;> ring
@@ -271,7 +271,9 @@ theorem taperWeight_hasDerivAt_u (u r : ℝ) :
     HasDerivAt (fun s : ℝ => taperWeight s r)
       (-2 * u * r ^ 2 * taperWeight u r) u := by
   have hlinear : HasDerivAt (fun s : ℝ => s * r) r u := by
-    convert (hasDerivAt_id u).mul_const r using 1 <;> ring
+    convert (hasDerivAt_id u).mul_const r using 1
+    ext s
+    ring
   have hpow : HasDerivAt (fun s : ℝ => (s * r) ^ 2)
       (2 * (u * r) * r) u := by
     convert hlinear.pow 2 using 1 <;> ring
@@ -297,10 +299,8 @@ theorem surfaceHeight_hasDerivAt_r {a u r : ℝ} :
     (fun s : ℝ => asymptoticProfile a u - profileGap a u * taperWeight u s)
     (heightR a u r) r
   convert hheight using 1
-  · rfl
-  · unfold heightR taperArgument
-    simp [taperWeight, taperArgument]
-    <;> ring
+  unfold heightR taperArgument
+  ring
 
 /-- The actual partial derivative of the immersion height in the meridian direction. -/
 theorem surfaceHeight_hasDerivAt_u {a u r : ℝ}
@@ -310,7 +310,7 @@ theorem surfaceHeight_hasDerivAt_u {a u r : ℝ}
   have hlinear :
       HasDerivAt (asymptoticProfile a) (Real.sqrt a) u := by
     change HasDerivAt (fun s : ℝ => Real.sqrt a * s) (Real.sqrt a) u
-    convert (hasDerivAt_id u).const_mul (Real.sqrt a) using 1 <;> ring
+    convert (hasDerivAt_id u).const_mul (Real.sqrt a) using 1 <;> rfl
   have hgap := profileGap_hasDerivAt ha hu hdom
   have hweight := taperWeight_hasDerivAt_u u r
   have hproduct := hgap.mul hweight
