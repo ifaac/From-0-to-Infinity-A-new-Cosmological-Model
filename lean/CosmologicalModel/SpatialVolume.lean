@@ -80,7 +80,8 @@ noncomputable def spatialMetricMatrix (a x : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :
 theorem spatialMetricMatrix_det (a x : ℝ) :
     (spatialMetricMatrix a x).det =
       properLengthDensity a x ^ 2 * (a - 1) ^ 2 := by
-  simp [spatialMetricMatrix, spatialMetricDiagonal, Matrix.det_diagonal]
+  rw [Matrix.det_diagonal, Fin.prod_univ_three]
+  simp [spatialMetricMatrix, spatialMetricDiagonal]
   <;> ring
 
 /-- On the interior branch for a > 1, the candidate coordinate metric is positive definite. -/
@@ -104,6 +105,7 @@ theorem spatialMetricMatrix_one_posSemidef (x : ℝ) :
   intro i
   by_cases hi : i = 0
   · simp [spatialMetricDiagonal, hi]
+    exact sq_nonneg _
   · simp [spatialMetricDiagonal, hi]
 
 /-- At a = 1 the coordinate metric has zero determinant, so it is degenerate. -/
@@ -158,6 +160,7 @@ theorem spatialVolume_integral_lower_bound {a R : ℝ}
     ((a - 1) * Real.sqrt (a - 1)) * (R - 1) =
         ∫ x in (1 : ℝ)..R, (a - 1) * Real.sqrt (a - 1) := by
           simp [mul_comm]
+          ring
     _ ≤ ∫ x in (1 : ℝ)..R, spatialVolumeDensity a x :=
       intervalIntegral.integral_mono_on h1R intervalIntegrable_const hInt
         (fun x hx => le_of_lt (spatialVolumeDensity_gt_const ha (hdom x hx)))
@@ -186,6 +189,7 @@ theorem truncatedSpatialVolume_tendsto_atTop {a : ℝ}
     linarith
   have hdom : ∀ x ∈ Set.Icc (1 : ℝ) R, 1 < u a x := by
     intro x hx
+    rcases hx with ⟨hx1, hxR⟩
     have hx2 : 1 ≤ x ^ 2 := by
       nlinarith [sq_nonneg (x - 1)]
     have ha0 : 0 < a := by linarith
