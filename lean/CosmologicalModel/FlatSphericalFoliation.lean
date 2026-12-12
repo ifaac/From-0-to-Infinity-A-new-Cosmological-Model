@@ -81,4 +81,163 @@ theorem radialSpacetimeMetricMatrix_det_neg
     sq_pos_of_ne_zero hJ
   linarith
 
+
+/-!
+## A fixed-domain reparameterization by u = a*x^2
+
+The original curve has a moving lower x-endpoint. The dimensionless variable
+u = a*x^2 puts every slice on the common domain u > 1. In this coordinate,
+the original curve is
+  x_a(u) = sqrt(u/a),   y(u) = sqrt(u - 1/u).
+Its meridian proper-length density per du is the square root of
+(y'(u)^2 - x_a'(u)^2), recorded below in a positive decomposition.
+-/
+
+/-- The square of the original meridian proper-length density after u = a*x^2. -/
+noncomputable def meridianDensitySq (a u : ℝ) : ℝ :=
+  (1 - 1 / a) / (4 * u) +
+    (3 * u ^ 2 + 1) / (4 * u ^ 3 * (u ^ 2 - 1))
+
+/-- The ambient Minkowski-time speed in the dimensionless radial coordinate. -/
+noncomputable def foliationTimeSpeed (u : ℝ) : ℝ := 1 / u
+
+/-- The ambient Minkowski-radius speed chosen to preserve the meridian length. -/
+noncomputable def foliationRadiusSpeed (a u : ℝ) : ℝ :=
+  Real.sqrt (meridianDensitySq a u + foliationTimeSpeed u ^ 2)
+
+/-- The Minkowski-time coordinate; it is strictly increasing on u > 0. -/
+noncomputable def foliationTimeCoordinate (u : ℝ) : ℝ := Real.log u
+
+/-- The spherical radius primitive, normalized to vanish at the common apex u = 1. -/
+noncomputable def foliationRadiusPrimitive (a u : ℝ) : ℝ :=
+  ∫ z in (1 : ℝ)..u, foliationRadiusSpeed a z
+
+/-- The reparameterized meridian density is strictly positive for a ≥ 1 and u > 1. -/
+theorem meridianDensitySq_pos {a u : ℝ}
+    (ha : 1 ≤ a) (hu : 1 < u) :
+    0 < meridianDensitySq a u := by
+  have ha0 : 0 < a := by linarith
+  have hu0 : 0 < u := by linarith
+  have hfirst : 0 ≤ (1 - 1 / a) / (4 * u) := by
+    apply div_nonneg
+    · have hle : 1 / a ≤ 1 :=
+        (div_le_iff₀ ha0).2 (by linarith)
+      linarith
+    · positivity
+  have hsecond : 0 <
+      (3 * u ^ 2 + 1) / (4 * u ^ 3 * (u ^ 2 - 1)) := by
+    apply div_pos
+    · positivity
+    · positivity
+  unfold meridianDensitySq
+  exact add_pos_of_nonneg_of_pos hfirst hsecond
+
+/--
+The dimensionless meridian density is exactly the original curve's
+proper-length density after the coordinate change u = a*x^2:
+  lambda(a,u)^2 = sigma_a(x)^2 / (4*a*u).
+-/
+theorem meridianDensitySq_eq_original
+    {a x : ℝ} (ha : 1 ≤ a) (hu : 1 < u a x) :
+    meridianDensitySq a (u a x) =
+      properLengthDensity a x ^ 2 / (4 * a * (u a x)) := by
+  have ha0 : 0 < a := by linarith
+  have hz0 : 0 < u a x := by linarith
+  have hz2 : 0 < (u a x) ^ 2 - 1 := by nlinarith
+  have hden : 0 < (u a x) ^ 2 * ((u a x) ^ 2 - 1) := by positivity
+  have hrad : 0 < curveDerivative a x ^ 2 - 1 := by
+    rw [curveDerivative_sq ha0 hu]
+    exact sub_pos.mpr (slopeSq_gt_one ha hu)
+  have hproper :
+      properLengthDensity a x ^ 2 = slopeSq a (u a x) - 1 := by
+    unfold properLengthDensity
+    rw [Real.sq_sqrt (le_of_lt hrad)]
+    exact curveDerivative_sq ha0 hu
+  have hslope := slopeSq_sub_one a (u a x) (ne_of_gt hden)
+  rw [meridianDensitySq_eq_expanded ha0 hu]
+  rw [hproper, hslope]
+  field_simp [ne_of_gt ha0, ne_of_gt hz0, ne_of_gt hz2]
+  <;> ring
+where
+  meridianDensitySq_eq_expanded (a : ℝ) (u : ℝ)
+      (ha : 0 < a) (hu : 1 < u) :
+      meridianDensitySq a u =
+        ((a - 1) * u ^ 4 + (2 * a + 1) * u ^ 2 + a) /
+          (4 * a * u ^ 3 * (u ^ 2 - 1)) := by
+    have hu0 : 0 < u := by linarith
+    have hu2 : 0 < u ^ 2 - 1 := by nlinarith
+    unfold meridianDensitySq
+    field_simp [ne_of_gt ha, ne_of_gt hu0, ne_of_gt hu2]
+    <;> ring
+
+/-- The reparameterized meridian density squared increases strictly with a. -/
+theorem meridianDensitySq_strictMono_parameter
+    {a₁ a₂ u : ℝ} (ha₁ : 1 ≤ a₁) (ha₂ : a₁ < a₂) (hu : 1 < u) :
+    meridianDensitySq a₁ u < meridianDensitySq a₂ u := by
+  have ha₁0 : 0 < a₁ := by linarith
+  have ha₂0 : 0 < a₂ := by linarith
+  have hu0 : 0 < u := by linarith
+  have hd₁ : 0 < 4 * u := by positivity
+  have hd₂ : 0 < 4 * u := by positivity
+  have hinv : 1 / a₂ < 1 / a₁ := by
+    apply (div_lt_div_iff₀ ha₂0 ha₁0).2
+    nlinarith
+  have hfirst :
+      (1 - 1 / a₁) / (4 * u) <
+        (1 - 1 / a₂) / (4 * u) := by
+    apply (div_lt_div_iff₀ hd₁ hd₂).2
+    nlinarith
+  unfold meridianDensitySq
+  exact add_lt_add_right hfirst _
+
+/-- The chosen Minkowski-time speed is positive on the common radial domain. -/
+theorem foliationTimeSpeed_pos {u : ℝ} (hu : 1 < u) :
+    0 < foliationTimeSpeed u := by
+  unfold foliationTimeSpeed
+  positivity
+
+/-- The chosen Minkowski-radius speed is positive for a ≥ 1 and u > 1. -/
+theorem foliationRadiusSpeed_pos {a u : ℝ}
+    (ha : 1 ≤ a) (hu : 1 < u) :
+    0 < foliationRadiusSpeed a u := by
+  unfold foliationRadiusSpeed
+  apply Real.sqrt_pos.2
+  have hm := meridianDensitySq_pos ha hu
+  have hq : 0 ≤ foliationTimeSpeed u ^ 2 := sq_nonneg _
+  exact add_pos_of_pos_of_nonneg hm hq
+
+/--
+The induced radial coefficient of each spherical slice is exactly the
+reparameterized original proper-length density.
+-/
+theorem foliationSlice_radial_identity {a u : ℝ}
+    (ha : 1 ≤ a) (hu : 1 < u) :
+    foliationRadiusSpeed a u ^ 2 -
+      foliationTimeSpeed u ^ 2 = meridianDensitySq a u := by
+  unfold foliationRadiusSpeed
+  have hrad :
+      0 ≤ meridianDensitySq a u + foliationTimeSpeed u ^ 2 :=
+    le_of_lt (add_pos_of_pos_of_nonneg
+      (meridianDensitySq_pos ha hu) (sq_nonneg _))
+  rw [Real.sq_sqrt hrad]
+  ring
+
+/-- The ambient Minkowski-time coordinate has the prescribed derivative. -/
+theorem foliationTimeCoordinate_hasDerivAt {u : ℝ} (hu : 0 < u) :
+    HasDerivAt foliationTimeCoordinate (1 / u) u := by
+  unfold foliationTimeCoordinate
+  simpa [one_div] using Real.hasDerivAt_log hu.ne'
+
+/-- The radius-speed profile is strictly increasing with the slice parameter. -/
+theorem foliationRadiusSpeed_strictMono_parameter
+    {a₁ a₂ u : ℝ} (ha₁ : 1 ≤ a₁) (ha₂ : a₁ < a₂) (hu : 1 < u) :
+    foliationRadiusSpeed a₁ u < foliationRadiusSpeed a₂ u := by
+  unfold foliationRadiusSpeed
+  apply Real.sqrt_lt_sqrt
+  · exact le_of_lt (add_pos_of_pos_of_nonneg
+      (meridianDensitySq_pos ha₁ hu) (sq_nonneg _))
+  · have h := meridianDensitySq_strictMono_parameter ha₁ ha₂ hu
+    linarith
+
+
 end CosmologicalModel.FlatSphericalFoliation
