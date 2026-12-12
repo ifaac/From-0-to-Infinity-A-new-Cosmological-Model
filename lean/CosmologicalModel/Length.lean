@@ -223,7 +223,7 @@ Near the lower endpoint, the density is dominated by the integrable
 inverse-square-root profile (x - 1)^(-1/2).
 -/
 theorem properLengthDensity_one_le_endpoint_majorant {x : ℝ}
-    (hx : 1 < x) (hx₂ : x ≤ 2) :
+    (hx : 1 < x) :
     properLengthDensity 1 x ≤ (x - 1) ^ (-1 / 2 : ℝ) := by
   have hxpos : 0 < x := by linarith
   have hsub : 0 < x - 1 := by linarith
@@ -323,9 +323,11 @@ theorem properLengthDensity_one_integrableOn :
   have hnear : MeasureTheory.IntegrableOn (properLengthDensity 1) (Set.Ioc 1 2) MeasureTheory.volume := by
     refine hnearMajor.mono' hmeas.aestronglyMeasurable ?_
     filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc] with x hx
-    have hbound := properLengthDensity_one_le_endpoint_majorant hx.1 hx.2
-    simpa only [Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ properLengthDensity 1 x),
-      abs_of_nonneg (by positivity : 0 ≤ (x - 1) ^ (-1 / 2 : ℝ))] using hbound
+    have hbound := properLengthDensity_one_le_endpoint_majorant hx.1
+    have hσ : 0 ≤ properLengthDensity 1 x := Real.sqrt_nonneg _
+    have hmajor : 0 ≤ (x - 1) ^ (-1 / 2 : ℝ) :=
+      Real.rpow_nonneg (by linarith [hx.1]) _
+    simpa only [Real.norm_eq_abs, abs_of_nonneg hσ, abs_of_nonneg hmajor] using hbound
   have htailMajor :
       MeasureTheory.IntegrableOn (fun x : ℝ => 3 * x ^ (-2 : ℝ)) (Set.Ioi 2) MeasureTheory.volume :=
     (integrableOn_Ioi_rpow_of_lt (by norm_num) (by norm_num)).const_mul 3
@@ -339,9 +341,9 @@ theorem properLengthDensity_one_integrableOn :
     have hmajor_eq : 3 * x ^ (-2 : ℝ) = 3 / x ^ 2 := by
       rw [hpow]
       ring
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ properLengthDensity 1 x),
-      Real.norm_eq_abs, abs_of_nonneg hmajor_nonneg, hmajor_eq]
-    exact hbound
+    have hσ : 0 ≤ properLengthDensity 1 x := Real.sqrt_nonneg _
+    simpa only [Real.norm_eq_abs, abs_of_nonneg hσ,
+      abs_of_nonneg hmajor_nonneg, hmajor_eq] using hbound
   have hUnion : Set.Ioc (1 : ℝ) 2 ∪ Set.Ioi 2 = Set.Ioi 1 := by
     ext x
     simp only [Set.mem_union, Set.mem_Ioc, Set.mem_Ioi]
