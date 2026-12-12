@@ -1,6 +1,6 @@
 # From Zero to Infinity: A New Cosmological Model
 
-> **Current status (12 December 2026):** The pinned Lean project passes its complete build and forbidden-placeholder scan on commit 9966a55465968f6d90182b9685e9da5616f83ba4 (CI run #48906945394). The one-dimensional proper-length classification is formalized. A candidate local three-dimensional coordinate metric is also formalized, including its determinant, initial degeneracy, positive-time definiteness, and zero-to-infinite truncated coordinate-volume behavior. The global torus manifold/volume measure and the Einstein-field-equation model remain open.
+> **Current status (12 December 2026):** The pinned Lean project passes its complete build and forbidden-placeholder scan on commit d92836a4b67f0383b9c486a7447e70e6bb625c2d (CI run #48908647324). The one-dimensional proper-length classification, candidate three-dimensional coordinate-volume transition, and candidate four-dimensional coordinate-metric signature/determinant are Lean-verified. A global Lorentzian manifold, curvature, Einstein tensor, stress-energy source, and Einstein-field-equation solution remain open.
 
 **Status (12 December 2026):** The target
 
@@ -201,9 +201,30 @@ The Lean project proves the following statements for this candidate:
 This is now a **Lean-verified coordinate-volume construction**, not yet a globally formalized Riemannian manifold. In particular, the Lean module has not yet constructed the quotient atlas and global measure of the two-torus or proved that the coordinate cutoff limit is the global Riemannian volume. Those remain explicit formalization targets. The degeneracy at time zero is intentional in this candidate and must be treated as an initial singular slice, not as a regular positive-definite spatial metric.
 
 
+
+## Candidate four-dimensional coordinate metric
+
+The candidate spatial coordinate metric admits a simple synchronous-time extension on the positive-time region:
+
+```math
+g
+=
+-dt^2
++
+\sigma_{1+t}(x)^2\,dx^2
++
+t\,(d\theta^2+d\phi^2),
+\qquad t>0,\quad x>1.
+```
+
+In the time, radial, and two angular directions its matrix is diagonal. The Lean module `CosmologicalModel.Spacetime` proves that the matrix is symmetric, has one negative and three positive diagonal entries throughout this region, and has nonzero determinant there. It also proves that the determinant vanishes at the zero-time boundary.
+
+This establishes the **local coordinate signature pattern** for the candidate. It does not yet construct a global Lorentzian manifold or prove smooth extension to the degenerate initial boundary. No connection, curvature, Einstein tensor, stress-energy tensor, or Einstein-field-equation solution has yet been derived.
+
+
 ## Einstein cosmological model: research programme
 
-The next stage is to construct a four-dimensional Lorentzian metric from the spatial geometry motivated by the curve, rather than importing a standard cosmology and identifying it with the proposed theory.
+The next stage is to promote this local coordinate metric to a globally defined smooth Lorentzian manifold, then calculate its connection and curvature and test whether a physically acceptable stress-energy tensor can support it.
 
 The model must then be checked in the following order:
 
@@ -247,8 +268,10 @@ No **sorry**, **admit**, or user-defined axioms are permitted in accepted Lean p
 - [DOC-0003 editable TeX source](docs/0003-finite-proper-length-at-a-one.tex)
 - [DOC-0004 — Candidate Spatial Coordinate Metric and Zero-to-Infinite Cutoff Volume (PDF)](docs/0004-candidate-spatial-coordinate-volume.pdf)
 - [DOC-0004 editable TeX source](docs/0004-candidate-spatial-coordinate-volume.tex)
+- [DOC-0005 — Candidate Spacetime Coordinate Metric: Signature and Degenerate Boundary (PDF)](docs/0005-candidate-spacetime-coordinate-metric.pdf)
+- [DOC-0005 editable TeX source](docs/0005-candidate-spacetime-coordinate-metric.tex)
 
-DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 establish the divergent and finite regimes of the one-dimensional proper length. DOC-0004 presents the Lean-verified candidate coordinate metric and truncated-volume transition while explicitly leaving the global torus atlas, global Riemannian volume measure, and Einstein-field-equation model open.
+DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 establish the divergent and finite regimes of the one-dimensional proper length. DOC-0004 proves the candidate spatial coordinate-volume transition, while retaining the distinction between coordinate volume and a global Riemannian measure. DOC-0005 proves the local four-dimensional coordinate-metric signature and determinant properties, without claiming a global spacetime or Einstein-field-equation solution.
 
 ## Formalization and source files
 
@@ -259,4 +282,4 @@ DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 e
 - [Formalization status and claim inventory](lean/FORMALIZATION_STATUS.md) — theorem-by-theorem verification status.
 - [Document inventory](docs/README.md) — source PDFs and editable TeX.
 
-The curve is the first mathematical object to formalize. The Einstein cosmological model will be developed only after the geometric and analytic claims on which it depends have been stated precisely.
+The curve and candidate coordinate-volume geometry are now formalized at the stated scopes. The remaining work is the global differential geometry and the physical field-equation analysis.
