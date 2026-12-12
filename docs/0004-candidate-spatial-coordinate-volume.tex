@@ -205,23 +205,6 @@ The radial density is continuous on every compact interval \([1,R]\) when \(t>0\
 Multiplication by the positive constant \(4\pi^2\) gives the displayed lower bound. Since its right-hand side tends to positive infinity as \(R\) tends to infinity, so do the truncated coordinate volumes.
 \end{proof}
 
-\section{The resulting coordinate-volume transition}
-
-The two regimes are therefore:
-\[
-  \boxed{
-  V_R(0)=0\quad\text{for every finite }R,
-  }
-\]
-and
-\[
-  \boxed{
-  \lim_{R\to\infty}V_R(t)=+\infty
-  \quad\text{for every }t>0.
-  }
-\]
-The infinite value at positive time is an improper-coordinate-volume statement: the volume grows without bound as the noncompact radial cutoff is removed. No finite radial cutoff has infinite volume.
-
 \section{Lean verification record}
 
 The exact declarations are included in
@@ -231,7 +214,8 @@ The exact declarations are included in
   \item \texttt{spatialMetricMatrix\_posDef} proves positive definiteness on the interior branch for \(a>1\);
   \item \texttt{spatialMetricMatrix\_one\_posSemidef} and \texttt{spatialMetricMatrix\_one\_det\_eq\_zero} prove initial degeneracy;
   \item \texttt{spatialMetricVolumeDensity\_eq\_spatialVolumeDensity} identifies the square-root determinant with the candidate density;
-  \item \texttt{spatialMetricAtTime\_posDef} and \texttt{spatialMetricAtTime\_zero\_det\_eq\_zero} formalize the time-dependent matrix properties;
+  \item \texttt{spatialMetricAtTime\_posDef} proves positive-time definiteness;
+  \item \texttt{spatialMetricAtTime\_zero\_det\_eq\_zero} proves zero-time degeneracy;
   \item \texttt{truncatedSpatialVolumeAtTime\_zero} proves zero finite-cutoff coordinate volume at the initial time;
   \item \texttt{truncatedSpatialVolumeAtTime\_tendsto\_atTop} proves divergence of the truncated coordinate volumes for every positive time.
 \end{itemize}
