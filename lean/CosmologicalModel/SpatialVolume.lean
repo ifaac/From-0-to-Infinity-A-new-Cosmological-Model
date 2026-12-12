@@ -80,8 +80,9 @@ noncomputable def spatialMetricMatrix (a x : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :
 theorem spatialMetricMatrix_det (a x : ℝ) :
     (spatialMetricMatrix a x).det =
       properLengthDensity a x ^ 2 * (a - 1) ^ 2 := by
+  unfold spatialMetricMatrix
   rw [Matrix.det_diagonal, Fin.prod_univ_three]
-  simp [spatialMetricMatrix, spatialMetricDiagonal]
+  simp [spatialMetricDiagonal]
   <;> ring
 
 /-- On the interior branch for a > 1, the candidate coordinate metric is positive definite. -/
