@@ -26,6 +26,15 @@ Do not replace an original PDF silently. New revisions receive a new version rec
 - Excluded: finite total length when a = 1, three-dimensional spatial volume, and Einstein-field-equation consistency.
 - Formal verification: [Lean CI run #48899546188](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48899546188) passed on source commit `b25699e62912250bdd867ac5ebf29d58b6adb267`.
 
+
+## DOC-0003 — Finite Proper Length at the Critical Parameter a = 1
+
+- PDF: [0003-finite-proper-length-at-a-one.pdf](0003-finite-proper-length-at-a-one.pdf)
+- TeX source: [0003-finite-proper-length-at-a-one.tex](0003-finite-proper-length-at-a-one.tex)
+- Lean module: [CosmologicalModel/Length.lean](../lean/CosmologicalModel/Length.lean)
+- Scope: exact density-square identity, endpoint and tail majorants, and integrability of the proper-length density over the full positive branch.
+- Formal verification: [Lean CI run #48903813229](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48903813229) passed on source commit `3df04b293c0d222107f2e802ab83015bdc6e435d`.
+
 ## DOC-0001 revision history
 
 - **v1.1 — 12 December 2026:** Added a plotted comparison of the positive branches for the illustrative parameter values a = 1 and a = 2. Open circles identify the excluded lower boundary points. The figure is illustrative and does not expand the paper's Lean-formalized mathematical scope.
@@ -34,3 +43,7 @@ Do not replace an original PDF silently. New revisions receive a new version rec
 ## DOC-0002 revision history
 
 - **v1.0 — 12 December 2026:** First release. The interior-tail divergence theorem is Lean-verified for every a > 1; the a = 1 finite-length case remains open.
+
+## DOC-0003 revision history
+
+- **v1.0 — 12 December 2026:** First release. The endpoint and tail estimates and integrability over the full critical branch a = 1 are Lean-verified.
