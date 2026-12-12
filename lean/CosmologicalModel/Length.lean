@@ -308,7 +308,7 @@ at x = 2, using an inverse-square-root majorant near the endpoint and an
 inverse-square majorant on the tail.
 -/
 theorem properLengthDensity_one_integrableOn :
-    MeasureTheory.MeasureTheory.IntegrableOn (properLengthDensity 1) (Set.Ioi 1) := by
+    MeasureTheory.IntegrableOn (properLengthDensity 1) (Set.Ioi 1) := by
   have hmeas : Measurable (properLengthDensity 1) := by
     unfold properLengthDensity curveDerivative radicand u
     fun_prop
