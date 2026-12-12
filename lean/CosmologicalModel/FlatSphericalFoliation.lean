@@ -153,7 +153,7 @@ theorem meridianDensitySq_eq_original
       properLengthDensity a x ^ 2 = slopeSq a (u a x) - 1 := by
     unfold properLengthDensity
     rw [Real.sq_sqrt (le_of_lt hrad)]
-    exact curveDerivative_sq ha0 hu
+    rw [curveDerivative_sq ha0 hu]
   have hslope := slopeSq_sub_one a (u a x) (ne_of_gt hden)
   rw [meridianDensitySq_eq_expanded a (u a x) ha0 hu]
   rw [hproper, hslope]
