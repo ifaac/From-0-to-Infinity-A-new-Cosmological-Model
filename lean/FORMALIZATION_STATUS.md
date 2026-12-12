@@ -93,6 +93,7 @@ DOC-0003 establishes the finite proper length of the critical curve at a = 1. It
 | Claim ID | Claim | Status |
 |---|---|---|
 | SPACE-001 | An explicit three-dimensional spatial metric and its proper-volume form. | OPEN |
+| SPACE-001a | The candidate torus-product scalar volume density, its vanishing at a = 1, its positive lower bound for a > 1, and its interior continuity. This does not yet prove that it is the determinant density of a globally defined Riemannian metric. | `SpatialVolume.spatialVolumeDensity`, `spatialVolumeDensity_one_eq_zero`, `spatialVolumeDensity_gt_const`, `spatialVolumeDensity_continuousOn` | FORMALIZED |
 | SPACE-002 | A rigorously defined family of spatial volumes (V(t)) with the proposed initial and later-time behavior. | OPEN |
 | GR-001 | A four-dimensional Lorentzian metric extending the spatial slices. | OPEN |
 | GR-002 | Einstein tensor and the required stress-energy tensor for that metric. | OPEN |
