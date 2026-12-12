@@ -17,7 +17,7 @@ open CosmologicalModel.Curve
 open CosmologicalModel.Length
 
 /-- The positive boost function used to keep the embedding inside the future light cone. -/
-def sphericalTimeSpeed (a x : ℝ) : ℝ := 1 / x + (a - 1) * x ^ 2
+noncomputable def sphericalTimeSpeed (a x : ℝ) : ℝ := 1 / x + (a - 1) * x ^ 2
 
 /-- Radial-coordinate speed of the spherical Minkowski embedding. -/
 noncomputable def sphericalRadiusSpeed (a x : ℝ) : ℝ :=
