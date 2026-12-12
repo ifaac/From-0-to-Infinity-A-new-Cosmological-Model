@@ -220,4 +220,75 @@ theorem truncatedSpatialVolume_tendsto_atTop {a : ℝ}
   have hcutoff := (le_of_lt hstrict).trans hcomp'
   simpa [truncatedSpatialVolume] using hcutoff
 
+
+/-!
+## A time parameter and the fixed torus area
+
+Set a(t) = 1 + t. The two-torus has angular coordinates of period 2*pi,
+so its coordinate area is 4*pi^2. The full coordinate volume on a finite
+radial cutoff is this fixed area times the radial integral above.
+-/
+
+/-- The time-dependent curve parameter, with the critical value at t = 0. -/
+def parameterAtTime (t : ℝ) : ℝ := 1 + t
+
+/-- The spatial metric matrix at time t. -/
+noncomputable def spatialMetricAtTime (t x : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  spatialMetricMatrix (parameterAtTime t) x
+
+/-- For every positive time and every point x > 1, the spatial metric is positive definite. -/
+theorem spatialMetricAtTime_posDef {t x : ℝ}
+    (ht : 0 < t) (hx : 1 < x) :
+    (spatialMetricAtTime t x).PosDef := by
+  have ha : 1 < parameterAtTime t := by
+    simp [parameterAtTime]
+    linarith
+  have hx2 : 1 < x ^ 2 := by nlinarith [sq_nonneg (x - 1)]
+  have ha0 : 0 < parameterAtTime t := by linarith
+  have hmul : parameterAtTime t ≤ parameterAtTime t * x ^ 2 := by
+    nlinarith [mul_nonneg (le_of_lt ha0) (sub_nonneg.mpr hx2.le)]
+  have hu : 1 < u (parameterAtTime t) x := by
+    change 1 < parameterAtTime t * x ^ 2
+    exact lt_of_lt_of_le ha hmul
+  exact spatialMetricMatrix_posDef ha hu
+
+/-- At time zero, the spatial metric is degenerate on every radial coordinate point. -/
+theorem spatialMetricAtTime_zero_det_eq_zero (x : ℝ) :
+    (spatialMetricAtTime 0 x).det = 0 := by
+  simpa [spatialMetricAtTime, parameterAtTime] using
+    spatialMetricMatrix_one_det_eq_zero x
+
+/-- The coordinate area of the flat two-torus with both angles of period 2*pi. -/
+noncomputable def torusCoordinateArea : ℝ := 4 * Real.pi ^ 2
+
+/-- The torus coordinate area is finite and strictly positive. -/
+theorem torusCoordinateArea_pos : 0 < torusCoordinateArea := by
+  unfold torusCoordinateArea
+  positivity
+
+/-- Three-dimensional coordinate volume on a finite radial cutoff. -/
+noncomputable def truncatedSpatialVolumeAtTime (t R : ℝ) : ℝ :=
+  torusCoordinateArea * truncatedSpatialVolume (parameterAtTime t) R
+
+/-- The finite-cutoff three-dimensional coordinate volume is zero at the initial time. -/
+theorem truncatedSpatialVolumeAtTime_zero (R : ℝ) :
+    truncatedSpatialVolumeAtTime 0 R = 0 := by
+  simp [truncatedSpatialVolumeAtTime, parameterAtTime,
+    truncatedSpatialVolume_one_eq_zero]
+
+/--
+For every positive time, the three-dimensional coordinate volumes on finite
+radial cutoffs tend to positive infinity as the cutoff tends to infinity.
+This is the precise improper-volume statement for the candidate spatial
+metric; the global manifold and spacetime field equations remain separate.
+-/
+theorem truncatedSpatialVolumeAtTime_tendsto_atTop {t : ℝ}
+    (ht : 0 < t) :
+    Filter.Tendsto (truncatedSpatialVolumeAtTime t) Filter.atTop Filter.atTop := by
+  unfold truncatedSpatialVolumeAtTime
+  apply Filter.Tendsto.const_mul_atTop torusCoordinateArea_pos
+  apply truncatedSpatialVolume_tendsto_atTop
+  simp [parameterAtTime]
+  linarith
+
 end CosmologicalModel.SpatialVolume
