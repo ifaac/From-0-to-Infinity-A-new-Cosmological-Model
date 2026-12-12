@@ -579,8 +579,11 @@ theorem slopeExcess_one_integrableOn :
   refine hsigma.mono' hmeas.aestronglyMeasurable ?_
   filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with u hu
   have hbound := slopeExcess_one_le_properLengthDensity hu
+  have hu1 : 1 < u := by simpa [Set.mem_Ioi] using hu
+  have hu0 : 0 < u := lt_trans (by norm_num) hu1
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
   have hk : 0 ≤ slopeExcess 1 u := le_of_lt (slopeExcess_pos
-    (a := 1) (u := u) (by norm_num) (by linarith) (by nlinarith))
+    (a := 1) (u := u) (by norm_num) hu0 hdom)
   have hs : 0 ≤ CosmologicalModel.Length.properLengthDensity 1 u :=
     Real.sqrt_nonneg _
   simpa only [Real.norm_eq_abs, abs_of_nonneg hk, abs_of_nonneg hs] using hbound
@@ -591,8 +594,11 @@ theorem sqrt_slopeExcess_one_integrableOn :
       (Set.Ioi 1) MeasureTheory.volume := by
   have hsigma :=
     CosmologicalModel.Length.properLengthDensity_one_integrableOn
-  have hmeas : Measurable (fun u => Real.sqrt (slopeExcess 1 u)) := by
+  have hkmeas : Measurable (slopeExcess 1) := by
+    unfold slopeExcess profileDerivative curveProfile
     fun_prop
+  have hmeas : Measurable (fun u => Real.sqrt (slopeExcess 1 u)) :=
+    Real.continuous_sqrt.measurable.comp hkmeas
   refine hsigma.mono' hmeas.aestronglyMeasurable ?_
   filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with u hu
   have hbound := sqrt_slopeExcess_one_le_properLengthDensity hu
