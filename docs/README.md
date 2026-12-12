@@ -51,8 +51,22 @@ Do not replace an original PDF silently. New revisions receive a new version rec
 - TeX source: [0006-spherical-minkowski-hypersurface.tex](0006-spherical-minkowski-hypersurface.tex)
 - Numerical profile data: [critical radius profile](spherical-profile-a1.dat), [supercritical radius profile](spherical-profile-a15.dat), [critical Minkowski meridian](spherical-minkowski-profile-a1.dat)
 - Lean module: [CosmologicalModel/SphericalEmbedding.lean](../lean/CosmologicalModel/SphericalEmbedding.lean)
-- Scope: rotational spacelike embedding in 3+1 Minkowski coordinates, exact preservation of the curve's radial proper-length element, unbounded critical radius, finite positive critical spherical volume, and divergent volume for a greater than one.
-- Status: PARTIAL. The local radial induced-metric identity and coordinate-speed positivity are Lean-verified in [CI run #48911120353](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48911120353), on source commit `d64ecd37ffcaef7439bb08a494e0ec9a25f5da45`. The global primitive functions, endpoint estimates, future-light-cone placement, and weighted volume integrals remain analytic and are pending formalization. The updated four-page PDF, including both profile plots, was built in [PDF workflow #48911145805](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48911145805). The critical spherical volume is positive, not zero.
+- Historical scope: single spherical Minkowski slice construction, exact radial proper-length identity, finite positive critical volume, and divergent volume above the critical parameter.
+- Status: **SUPERSEDED as the active spacetime model**. The slice-level calculations remain useful input, but DOC-0006 does not construct a global time-dependent foliation. It is retained as a historical precursor rather than deleted.
+- Earlier verification: [Lean CI run #48911120353](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48911120353) and [PDF workflow #48911145805](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48911145805).
+
+## Active Lean programme — Flat spherical foliation
+
+There is not yet a new paper PDF. The active target is a time-dependent spherical foliation of a region of flat Minkowski spacetime that preserves the original curve's radial proper-length element and satisfies
+[
+0<V(0)<\infty,\qquad V(t)=\infty\quad(t>0).
+]
+
+- Lean module: [FlatSphericalFoliation.lean](../lean/CosmologicalModel/FlatSphericalFoliation.lean)
+- Active aggregate: [CosmologicalModel.lean](../lean/CosmologicalModel.lean)
+- Current verified foundation: exact determinant identity for the time-radial metric block, `det(g_{AB})=-J^2), and equivalence between nondegeneracy and (J\ne0).
+- Verification: [Lean CI run #48920611922](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48920611922), successful on source commit `ccd7b4aa5beab3262ff2a078f4617e6bd0bc3569`.
+- Open: choose and define the full time/radius primitives; prove the family-specific Jacobian has one strict sign; prove global injectivity and foliation; formalize the finite-positive / infinite volume integrals.
 
 ## DOC-0001 revision history
 
