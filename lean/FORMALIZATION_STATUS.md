@@ -28,6 +28,7 @@ A successful build proves only declarations imported by the project. It does not
 | DOC-0001 | [0001-proposed-spacelike-curve.pdf](../docs/0001-proposed-spacelike-curve.pdf) | [0001-proposed-spacelike-curve.tex](../docs/0001-proposed-spacelike-curve.tex) | `CosmologicalModel/Curve.lean` | FORMALIZED |
 | DOC-0002 | [0002-divergence-of-proper-length-tail.pdf](../docs/0002-divergence-of-proper-length-tail.pdf) | [0002-divergence-of-proper-length-tail.tex](../docs/0002-divergence-of-proper-length-tail.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 | DOC-0003 | [0003-finite-proper-length-at-a-one.pdf](../docs/0003-finite-proper-length-at-a-one.pdf) | [0003-finite-proper-length-at-a-one.tex](../docs/0003-finite-proper-length-at-a-one.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
+| DOC-0004 | [0004-candidate-spatial-coordinate-volume.pdf](../docs/0004-candidate-spatial-coordinate-volume.pdf) | [0004-candidate-spatial-coordinate-volume.tex](../docs/0004-candidate-spatial-coordinate-volume.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean`, `CosmologicalModel/SpatialVolume.lean` | PARTIAL |
 
 ## DOC-0001 claim inventory
 
@@ -86,6 +87,23 @@ DOC-0003 establishes the finite proper length of the critical curve at a = 1. It
 | FINITE-002 | Near x = 1, the density is bounded above by the inverse square root of x - 1. | `properLengthDensity_one_le_endpoint_majorant` | FORMALIZED |
 | FINITE-003 | For x at least two, the density is bounded above by three divided by x squared. | `properLengthDensity_one_le_tail_majorant` | FORMALIZED |
 | FINITE-004 | The density is integrable over the entire open branch (1, infinity). | `properLengthDensity_one_integrableOn` | FORMALIZED |
+
+
+
+## DOC-0004 claim inventory
+
+DOC-0004 records a candidate spatial metric in a product coordinate chart and proves its determinant and finite-cutoff coordinate-volume behavior. It is marked PARTIAL because the Lean project does not yet construct the global torus quotient atlas or a global Riemannian volume measure. The constant 4 pi squared is defined as a positive coordinate-area factor; its identification with an iterated angular integral is stated as the usual coordinate calculation, not claimed as a Lean theorem.
+
+| Claim ID | Claim | Lean declaration | Status |
+|---|---|---|---|
+| COORD-001 | The candidate spatial matrix is diagonal, with the squared proper-length density in the radial direction and equal transverse coefficients. | `spatialMetricDiagonal`, `spatialMetricMatrix` | FORMALIZED |
+| COORD-002 | The coordinate determinant is the squared radial density times the square of the transverse coefficient. | `spatialMetricMatrix_det` | FORMALIZED |
+| COORD-003 | The coordinate matrix is positive definite at positive time on the common branch, and positive semidefinite with zero determinant at the initial time. | `spatialMetricAtTime_posDef`, `spatialMetricMatrix_one_posSemidef`, `spatialMetricAtTime_zero_det_eq_zero` | FORMALIZED |
+| COORD-004 | The square root of the determinant agrees with the candidate coordinate density when the parameter is at least one. | `spatialMetricVolumeDensity_eq_spatialVolumeDensity` | FORMALIZED |
+| COORD-005 | The time-dependent finite-cutoff coordinate volume is defined using the fixed positive torus coordinate-area factor. | `parameterAtTime`, `torusCoordinateArea`, `torusCoordinateArea_pos`, `truncatedSpatialVolumeAtTime` | FORMALIZED |
+| COORD-006 | Every finite-cutoff coordinate volume is zero at time zero. | `truncatedSpatialVolumeAtTime_zero` | FORMALIZED |
+| COORD-007 | At every positive time, the truncated coordinate volumes tend to positive infinity as the radial cutoff tends to infinity. | `truncatedSpatialVolumeAtTime_tendsto_atTop` | FORMALIZED |
+| COORD-008 | A global smooth torus quotient atlas and global Riemannian volume measure are constructed and identified with the coordinate calculation. | Pending | OPEN |
 
 
 ## Cosmological construction
