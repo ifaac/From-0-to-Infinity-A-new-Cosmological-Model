@@ -49,7 +49,7 @@ Do not replace an original PDF silently. New revisions receive a new version rec
 
 - PDF: [0006-spherical-minkowski-hypersurface.pdf](0006-spherical-minkowski-hypersurface.pdf)
 - TeX source: [0006-spherical-minkowski-hypersurface.tex](0006-spherical-minkowski-hypersurface.tex)
-- Numerical profile data: [critical profile](spherical-profile-a1.dat), [supercritical profile](spherical-profile-a15.dat)
+- Numerical profile data: [critical radius profile](spherical-profile-a1.dat), [supercritical radius profile](spherical-profile-a15.dat), [critical Minkowski meridian](spherical-minkowski-profile-a1.dat)
 - Lean module: [CosmologicalModel/SphericalEmbedding.lean](../lean/CosmologicalModel/SphericalEmbedding.lean)
 - Scope: rotational spacelike embedding in 3+1 Minkowski coordinates, exact preservation of the curve's radial proper-length element, unbounded critical radius, finite positive critical spherical volume, and divergent volume for a greater than one.
 - Status: PARTIAL. The local radial speed identity is Lean-checked; the global primitive functions, endpoint estimates, future-light-cone placement, and weighted volume integrals remain analytic and are pending formalization. The critical spherical volume is positive, not zero.

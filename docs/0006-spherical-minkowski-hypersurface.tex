@@ -234,4 +234,28 @@ The critical volume obtained here is finite and strictly positive, not zero. Thu
 Achieving a zero initial three-volume would require an additional degenerating transverse geometry or a different limiting construction. That modification must preserve the unbounded critical-radius and finite-meridian-length properties without using an undefined zero-times-infinity product.
 \end{remark}
 
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ width=0.82\textwidth,height=5.0cm,
+ grid=both,
+ xmin=0,xmax=4.2,ymin=0,ymax=5,
+ xlabel={Minkowski radius $R$},ylabel={Minkowski time $T$},
+ tick label style={font=\small},label style={font=\small},
+ legend style={font=\small,at={(0.02,0.98)},anchor=north west}
+]
+\addplot[thick] table[x=R,y=T]{docs/spherical-minkowski-profile-a1.dat};
+\addlegendentry{critical meridian}
+\addplot[dashed,domain=0:4.2,samples=2]{x};
+\addlegendentry{future light cone $T=R$}
+\addplot[dotted,domain=0:4.2,samples=2]{x+1};
+\addlegendentry{asymptote $T=R+1$}
+\end{axis}
+\end{tikzpicture}
+\caption{The critical meridian in the Minkowski radial-time plane. It remains inside the future light cone and approaches it asymptotically.}
+\label{fig:minkowski-meridian}
+\end{figure}
+
 \end{document}
