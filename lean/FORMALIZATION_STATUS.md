@@ -30,6 +30,7 @@ A successful build proves only declarations imported by the project. It does not
 | DOC-0003 | [0003-finite-proper-length-at-a-one.pdf](../docs/0003-finite-proper-length-at-a-one.pdf) | [0003-finite-proper-length-at-a-one.tex](../docs/0003-finite-proper-length-at-a-one.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 | DOC-0004 | [0004-candidate-spatial-coordinate-volume.pdf](../docs/0004-candidate-spatial-coordinate-volume.pdf) | [0004-candidate-spatial-coordinate-volume.tex](../docs/0004-candidate-spatial-coordinate-volume.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean`, `CosmologicalModel/SpatialVolume.lean` | PARTIAL |
 | DOC-0005 | [0005-candidate-spacetime-coordinate-metric.pdf](../docs/0005-candidate-spacetime-coordinate-metric.pdf) | [0005-candidate-spacetime-coordinate-metric.tex](../docs/0005-candidate-spacetime-coordinate-metric.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean`, `CosmologicalModel/SpatialVolume.lean`, `CosmologicalModel/Spacetime.lean` | PARTIAL |
+| DOC-0006 | [0006-spherical-minkowski-hypersurface.pdf](../docs/0006-spherical-minkowski-hypersurface.pdf) | [0006-spherical-minkowski-hypersurface.tex](../docs/0006-spherical-minkowski-hypersurface.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean`, `CosmologicalModel/SphericalEmbedding.lean` | PARTIAL |
 
 ## DOC-0001 claim inventory
 
@@ -123,6 +124,20 @@ DOC-0005 formalizes a candidate four-dimensional diagonal coordinate matrix and 
 | SPACETIME-007 | The Levi-Civita connection, curvature, and Einstein tensor are computed and formalized. | Pending | OPEN |
 | SPACETIME-008 | A stress-energy source satisfying the Einstein equations, covariant conservation, and specified energy conditions is established. | Pending | OPEN |
 
+
+## DOC-0006 claim inventory
+
+DOC-0006 describes a spherical rotational hypersurface in flat Minkowski space. Its local radial identity is Lean-checked, but the primitive functions, global embedding and weighted volume classification remain analytic.
+
+| Claim ID | Claim | Lean declaration | Status |
+|---|---|---|---|
+| SPHERE-001 | The prescribed radial and time-coordinate speeds induce exactly the original curve's squared proper-length density in the Minkowski radial directions. | `sphericalTimeSpeed`, `sphericalRadiusSpeed`, `inducedRadialCoefficient`, `sphericalEmbedding_inducedRadialMetric` | FORMALIZED |
+| SPHERE-002 | The chosen time-coordinate speed and radial-coordinate speed are positive on the common branch for a at least one and x positive. | `sphericalTimeSpeed_pos`, `sphericalRadiusSpeed_pos` | FORMALIZED |
+| SPHERE-003 | The global primitive functions (R_a,T_a) exist with the prescribed one-sided endpoint normalization and define a global rotational embedding. | Pending | OPEN |
+| SPHERE-004 | At a equals one, the spherical radius is unbounded while the meridian proper length is finite, and the three-dimensional spherical volume is finite and strictly positive. | Pending | OPEN |
+| SPHERE-005 | For every a greater than one, the spherical volume integral diverges. | Pending | OPEN |
+| SPHERE-006 | The embedding can be translated by a finite constant so that its image lies strictly inside the future light cone. | Pending | OPEN |
+| SPHERE-007 | The hypersurface family extends to a globally defined cosmological spacetime satisfying Einstein's equations with an admissible source. | Pending | OPEN |
 
 ## Cosmological construction
 
