@@ -125,6 +125,7 @@ theorem meridianDensitySq_pos {a u : ℝ}
         (div_le_iff₀ ha0).2 (by linarith)
       linarith
     · positivity
+  have hu2 : 0 < u ^ 2 - 1 := by nlinarith
   have hsecond : 0 <
       (3 * u ^ 2 + 1) / (4 * u ^ 3 * (u ^ 2 - 1)) := by
     apply div_pos
@@ -167,7 +168,7 @@ where
           (4 * a * u ^ 3 * (u ^ 2 - 1)) := by
     have hu0 : 0 < u := by linarith
     have hu2 : 0 < u ^ 2 - 1 := by nlinarith
-    unfold meridianDensitySq
+    unfold meridianDensitySq slopeNumerator
     field_simp [ne_of_gt ha, ne_of_gt hu0, ne_of_gt hu2]
     <;> ring
 
@@ -189,7 +190,7 @@ theorem meridianDensitySq_strictMono_parameter
     apply (div_lt_div_iff₀ hd₁ hd₂).2
     nlinarith
   unfold meridianDensitySq
-  exact add_lt_add_right hfirst _
+  nlinarith [hfirst]
 
 /-- The chosen Minkowski-time speed is positive on the common radial domain. -/
 theorem foliationTimeSpeed_pos {u : ℝ} (hu : 1 < u) :
