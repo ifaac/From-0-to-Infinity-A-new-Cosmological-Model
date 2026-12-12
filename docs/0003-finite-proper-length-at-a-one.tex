@@ -1,11 +1,12 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=1in]{geometry}
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.85in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
+\setlist[itemize]{nosep,leftmargin=2em}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 
@@ -183,7 +184,7 @@ Figure~\ref{fig:majorants} displays the density together with the two comparison
   \begin{tikzpicture}
     \begin{axis}[
       width=0.9\textwidth,
-      height=0.43\textwidth,
+      height=0.34\textwidth,
       xmin=1, xmax=7,
       ymin=0, ymax=5.5,
       xlabel={\(x\)},
@@ -235,6 +236,4 @@ The two critical regimes are now both formally established:
   \item At \(a=1\), the proper-length density is integrable over the full positive branch, so the total one-dimensional proper length is finite.
   \item For every \(a>1\), every unbounded interior tail has divergent proper length, as proved in DOC-0002.
 \end{itemize}
-This classification concerns the length of the one-dimensional curve only. An explicit three-dimensional spatial metric and volume form, a four-dimensional Lorentzian extension, and the Einstein-tensor and stress-energy consistency checks remain open stages of the cosmological project.
-
 \end{document}
