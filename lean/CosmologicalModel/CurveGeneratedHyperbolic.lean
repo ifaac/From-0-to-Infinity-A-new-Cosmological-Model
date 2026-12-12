@@ -71,6 +71,83 @@ noncomputable def radialGramDeterminantFactored (a u r : ℝ) : ℝ :=
           (radialIncrement a u r ^ 2
             - 4 * profileGap a u ^ 2 * taperArgument u r ^ 2))
 
+
+/-- The square-root radicand is positive on the interior branch. -/
+theorem curveProfile_radicand_pos {a u : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    0 < a * u ^ 2 - 1 / (a * u ^ 2) := by
+  have hp : 0 < a * u ^ 2 := mul_pos ha (sq_pos_of_pos hu)
+  have hsq : 1 < (a * u ^ 2) * (a * u ^ 2) := by
+    nlinarith [sq_nonneg (a * u ^ 2 - 1)]
+  have hinv : 1 / (a * u ^ 2) < a * u ^ 2 :=
+    (div_lt_iff₀ hp).2 hsq
+  linarith
+
+/-- The asymptotic profile is the square root of the corresponding squared radius. -/
+theorem asymptoticProfile_eq_sqrt_product {a u : ℝ}
+    (ha : 0 < a) (hu : 0 < u) :
+    asymptoticProfile a u = Real.sqrt (a * u ^ 2) := by
+  unfold asymptoticProfile
+  have hu' : Real.sqrt (u ^ 2) = u := by
+    rw [Real.sqrt_sq_eq_abs, abs_of_pos hu]
+  calc
+    Real.sqrt a * u = Real.sqrt a * Real.sqrt (u ^ 2) := by rw [hu']
+    _ = Real.sqrt (a * u ^ 2) := by
+      rw [← Real.sqrt_mul (le_of_lt ha)]
+
+/-- The profile gap is strictly positive on the interior branch. -/
+theorem profileGap_pos {a u : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    0 < profileGap a u := by
+  have hrad := curveProfile_radicand_pos ha hu hdom
+  have hradlt : a * u ^ 2 - 1 / (a * u ^ 2) < a * u ^ 2 := by
+    have hrecip : 0 < 1 / (a * u ^ 2) := by positivity
+    linarith
+  unfold profileGap
+  rw [asymptoticProfile_eq_sqrt_product ha hu]
+  unfold curveProfile
+  exact sub_pos.mpr (Real.sqrt_lt_sqrt (le_of_lt hrad) hradlt)
+
+/-- The slope of the original profile strictly exceeds its asymptotic slope. -/
+theorem slopeExcess_pos {a u : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    0 < slopeExcess a u := by
+  have hrad := curveProfile_radicand_pos ha hu hdom
+  have hfpos : 0 < curveProfile a u := Real.sqrt_pos.2 hrad
+  have hsqrtpos : 0 < Real.sqrt a := Real.sqrt_pos.2 ha
+  let N : ℝ := a * u + 1 / (a * u ^ 3)
+  have hNpos : 0 < N := by
+    dsimp [N]
+    positivity
+  have hcalc :
+      (a * u + 1 / (a * u ^ 3)) ^ 2 -
+        a * (a * u ^ 2 - 1 / (a * u ^ 2)) =
+        3 / u ^ 2 + 1 / (a ^ 2 * u ^ 6) := by
+    field_simp [ne_of_gt ha, ne_of_gt hu]
+    <;> ring
+  have hfSq : curveProfile a u ^ 2 =
+      a * u ^ 2 - 1 / (a * u ^ 2) := by
+    unfold curveProfile
+    exact Real.sq_sqrt (le_of_lt hrad)
+  have hNsq : a * curveProfile a u ^ 2 < N ^ 2 := by
+    rw [hfSq]
+    have hpositive : 0 < 3 / u ^ 2 + 1 / (a ^ 2 * u ^ 6) := by
+      positivity
+    dsimp [N]
+    linarith [hcalc]
+  have hquotpos : 0 < N / curveProfile a u := div_pos hNpos hfpos
+  have hsq :
+      (Real.sqrt a) ^ 2 < (N / curveProfile a u) ^ 2 := by
+    rw [Real.sq_sqrt (le_of_lt ha), div_pow]
+    apply (lt_div_iff₀ (sq_pos_of_pos hfpos)).2
+    exact hNsq
+  have hderiv :
+      Real.sqrt a < N / curveProfile a u :=
+    (sq_lt_sq₀ (le_of_lt hsqrtpos) (le_of_lt hquotpos)).1 hsq
+  unfold slopeExcess profileDerivative
+  change 0 < N / curveProfile a u - Real.sqrt a
+  exact sub_pos.mpr hderiv
+
 /-- At zero hyperbolic radius, the proposed surface recovers the original curve. -/
 theorem surfaceHeight_center (a u : ℝ) :
     surfaceHeight a u 0 = curveProfile a u := by
