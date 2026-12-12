@@ -242,4 +242,149 @@ theorem foliationRadiusSpeed_strictMono_parameter
     linarith
 
 
+
+/-!
+## Smooth radial coordinate at the spherical centre
+
+Use w = sqrt(a*x^2 - 1), so u = 1 + w^2 and
+x = sqrt((1+w^2)/a). Unlike u itself, w resolves the lower endpoint:
+the original meridian density per dw has a finite positive limit at w = 0.
+
+The following density is the continuous extension to w = 0 of
+sigma_a(x(w))^2 * (dx/dw)^2.
+-/
+
+/-- The square of the original meridian proper-length density in the w-coordinate. -/
+noncomputable def sphericalMeridianDensitySq (a w : ℝ) : ℝ :=
+  ((a - 1) * w ^ 2) / (a * (1 + w ^ 2)) +
+    (3 * (1 + w ^ 2) ^ 2 + 1) /
+      ((1 + w ^ 2) ^ 3 * (2 + w ^ 2))
+
+/-- The selected Minkowski-time speed in the smooth radial coordinate. -/
+noncomputable def sphericalFoliationTimeSpeed (w : ℝ) : ℝ :=
+  1 / (1 + w)
+
+/-- The Minkowski-time coordinate, strictly increasing for w ≥ 0. -/
+noncomputable def sphericalFoliationTime (w : ℝ) : ℝ :=
+  Real.log (1 + w)
+
+/-- The spherical radial speed, chosen to preserve the original meridian metric. -/
+noncomputable def sphericalFoliationRadiusSpeed (a w : ℝ) : ℝ :=
+  Real.sqrt (sphericalMeridianDensitySq a w +
+    sphericalFoliationTimeSpeed w ^ 2)
+
+/-- The radius primitive, normalized to vanish at the common centre w = 0. -/
+noncomputable def sphericalFoliationRadius (a w : ℝ) : ℝ :=
+  ∫ z in (0 : ℝ)..w, sphericalFoliationRadiusSpeed a z
+
+/-- The smooth meridian density squared is strictly positive for a ≥ 1. -/
+theorem sphericalMeridianDensitySq_pos {a w : ℝ}
+    (ha : 1 ≤ a) :
+    0 < sphericalMeridianDensitySq a w := by
+  have ha0 : 0 < a := by linarith
+  have hden1 : 0 < a * (1 + w ^ 2) := by positivity
+  have hden2 : 0 < (1 + w ^ 2) ^ 3 * (2 + w ^ 2) := by positivity
+  have hnum2 : 0 < 3 * (1 + w ^ 2) ^ 2 + 1 := by positivity
+  have hfirst : 0 ≤ ((a - 1) * w ^ 2) / (a * (1 + w ^ 2)) :=
+    div_nonneg (mul_nonneg (by linarith) (sq_nonneg _)) hden1.le
+  have hsecond :
+      0 < (3 * (1 + w ^ 2) ^ 2 + 1) /
+        ((1 + w ^ 2) ^ 3 * (2 + w ^ 2)) :=
+    div_pos hnum2 hden2
+  unfold sphericalMeridianDensitySq
+  exact add_pos_of_nonneg_of_pos hfirst hsecond
+
+/-- The smooth meridian density squared is strictly increasing with a for w ≠ 0. -/
+theorem sphericalMeridianDensitySq_strictMono_parameter
+    {a₁ a₂ w : ℝ} (ha₁ : 1 ≤ a₁) (ha₂ : a₁ < a₂) (hw : w ≠ 0) :
+    sphericalMeridianDensitySq a₁ w <
+      sphericalMeridianDensitySq a₂ w := by
+  have ha₁0 : 0 < a₁ := by linarith
+  have ha₂0 : 0 < a₂ := by linarith
+  have hden : 0 < 1 + w ^ 2 := by positivity
+  have hcoef : (a₁ - 1) / a₁ < (a₂ - 1) / a₂ := by
+    have hinv : 1 / a₂ < 1 / a₁ := by
+      apply (div_lt_div_iff₀ ha₂0 ha₁0).2
+      nlinarith
+    have h₁ : (a₁ - 1) / a₁ = 1 - 1 / a₁ := by
+      field_simp [ne_of_gt ha₁0]
+      <;> ring
+    have h₂ : (a₂ - 1) / a₂ = 1 - 1 / a₂ := by
+      field_simp [ne_of_gt ha₂0]
+      <;> ring
+    rw [h₁, h₂]
+    linarith
+  have hw2 : 0 < w ^ 2 := sq_pos_of_ne_zero hw
+  have hfactor : 0 < w ^ 2 / (1 + w ^ 2) := div_pos hw2 hden
+  have hterm :
+      ((a₁ - 1) / a₁) * (w ^ 2 / (1 + w ^ 2)) <
+        ((a₂ - 1) / a₂) * (w ^ 2 / (1 + w ^ 2)) :=
+    mul_lt_mul_of_pos_right hcoef hfactor
+  have halgebra₁ :
+      ((a₁ - 1) * w ^ 2) / (a₁ * (1 + w ^ 2)) =
+        ((a₁ - 1) / a₁) * (w ^ 2 / (1 + w ^ 2)) := by
+    field_simp [ne_of_gt ha₁0, ne_of_gt hden]
+  have halgebra₂ :
+      ((a₂ - 1) * w ^ 2) / (a₂ * (1 + w ^ 2)) =
+        ((a₂ - 1) / a₂) * (w ^ 2 / (1 + w ^ 2)) := by
+    field_simp [ne_of_gt ha₂0, ne_of_gt hden]
+  unfold sphericalMeridianDensitySq
+  rw [halgebra₁, halgebra₂]
+  exact add_lt_add_right hterm _
+
+/-- The meridian density in w is four w squared times the density in u = 1 + w squared. -/
+theorem sphericalMeridianDensitySq_eq_u_density
+    {a w : ℝ} (ha : 1 ≤ a) (hw : w ≠ 0) :
+    sphericalMeridianDensitySq a w =
+      4 * w ^ 2 * meridianDensitySq a (1 + w ^ 2) := by
+  have ha0 : 0 < a := by linarith
+  have hu0 : 0 < 1 + w ^ 2 := by positivity
+  have hu2 : 0 < (1 + w ^ 2) ^ 2 - 1 := by
+    have hw2 : 0 < w ^ 2 := sq_pos_of_ne_zero hw
+    nlinarith
+  unfold sphericalMeridianDensitySq meridianDensitySq
+  field_simp [ne_of_gt ha0, ne_of_gt hu0, ne_of_gt hu2]
+  <;> ring
+
+/-- The selected time speed is positive on the whole half-line w ≥ 0. -/
+theorem sphericalFoliationTimeSpeed_pos {w : ℝ} (hw : 0 ≤ w) :
+    0 < sphericalFoliationTimeSpeed w := by
+  unfold sphericalFoliationTimeSpeed
+  positivity
+
+/-- The spherical radius speed is positive for a ≥ 1. -/
+theorem sphericalFoliationRadiusSpeed_pos {a w : ℝ}
+    (ha : 1 ≤ a) :
+    0 < sphericalFoliationRadiusSpeed a w := by
+  unfold sphericalFoliationRadiusSpeed
+  apply Real.sqrt_pos.2
+  have hm := sphericalMeridianDensitySq_pos ha
+  have ht : 0 ≤ sphericalFoliationTimeSpeed w ^ 2 := sq_nonneg _
+  exact add_pos_of_pos_of_nonneg hm ht
+
+/-- The induced radial coefficient is exactly the original meridian density squared. -/
+theorem sphericalFoliationSlice_radial_identity {a w : ℝ} :
+    sphericalFoliationRadiusSpeed a w ^ 2 -
+      sphericalFoliationTimeSpeed w ^ 2 =
+        sphericalMeridianDensitySq a w := by
+  unfold sphericalFoliationRadiusSpeed
+  have hrad :
+      0 ≤ sphericalMeridianDensitySq a w +
+        sphericalFoliationTimeSpeed w ^ 2 := by
+    have ht : 0 ≤ sphericalFoliationTimeSpeed w ^ 2 := sq_nonneg _
+    by_cases h : 0 ≤ sphericalMeridianDensitySq a w
+    · exact add_nonneg h ht
+    · positivity
+  rw [Real.sq_sqrt hrad]
+  ring
+
+/-- The time coordinate has positive derivative on the half-line w ≥ 0. -/
+theorem sphericalFoliationTime_hasDerivAt {w : ℝ} (hw : 0 ≤ w) :
+    HasDerivAt sphericalFoliationTime (1 / (1 + w)) w := by
+  unfold sphericalFoliationTime
+  have harg : 1 + w ≠ 0 := by linarith
+  convert (Real.hasDerivAt_log harg).comp w
+    ((hasDerivAt_id w).const_add 1) using 1 <;> simp <;> ring
+
+
 end CosmologicalModel.FlatSphericalFoliation
