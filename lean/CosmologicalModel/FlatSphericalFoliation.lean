@@ -263,11 +263,11 @@ noncomputable def sphericalMeridianDensitySq (a w : ℝ) : ℝ :=
 
 /-- The selected Minkowski-time speed in the smooth radial coordinate. -/
 noncomputable def sphericalFoliationTimeSpeed (w : ℝ) : ℝ :=
-  1 / (1 + w)
+  1 / (1 + w) ^ 2
 
-/-- The Minkowski-time coordinate, strictly increasing for w ≥ 0. -/
+/-- A bounded, strictly increasing Minkowski-time coordinate. -/
 noncomputable def sphericalFoliationTime (w : ℝ) : ℝ :=
-  Real.log (1 + w)
+  w / (1 + w)
 
 /-- The spherical radial speed, chosen to preserve the original meridian metric. -/
 noncomputable def sphericalFoliationRadiusSpeed (a w : ℝ) : ℝ :=
@@ -378,13 +378,15 @@ theorem sphericalFoliationSlice_radial_identity {a w : ℝ}
   rw [Real.sq_sqrt hrad]
   ring
 
-/-- The time coordinate has positive derivative on the half-line w ≥ 0. -/
+/-- The time coordinate has derivative equal to the selected positive time speed. -/
 theorem sphericalFoliationTime_hasDerivAt {w : ℝ} (hw : 0 ≤ w) :
-    HasDerivAt sphericalFoliationTime (1 / (1 + w)) w := by
-  unfold sphericalFoliationTime
-  have harg : 1 + w ≠ 0 := by linarith
-  convert (Real.hasDerivAt_log harg).comp w
-    ((hasDerivAt_id w).const_add 1) using 1 <;> simp <;> ring
+    HasDerivAt sphericalFoliationTime (sphericalFoliationTimeSpeed w) w := by
+  have hnum : HasDerivAt (fun z : ℝ => z) 1 w := hasDerivAt_id w
+  have hden : HasDerivAt (fun z : ℝ => z + 1) 1 w :=
+    (hasDerivAt_id w).const_add 1
+  have hquot := hnum.div hden (by linarith)
+  convert hquot using 1 <;> simp [sphericalFoliationTime,
+    sphericalFoliationTimeSpeed] <;> ring
 
 
 end CosmologicalModel.FlatSphericalFoliation
