@@ -257,7 +257,7 @@ theorem taperWeight_hasDerivAt_r (u r : ℝ) :
     HasDerivAt (taperWeight u)
       (-2 * u ^ 2 * r * taperWeight u r) r := by
   have hlinear : HasDerivAt (fun s : ℝ => u * s) u r := by
-    convert (hasDerivAt_id r).const_mul u using 1 <;> rfl
+    simpa [id] using (hasDerivAt_id r).const_mul u
   have hpow : HasDerivAt (fun s : ℝ => (u * s) ^ 2)
       (2 * (u * r) * u) r := by
     convert hlinear.pow 2 using 1 <;> ring
@@ -273,9 +273,7 @@ theorem taperWeight_hasDerivAt_u (u r : ℝ) :
     HasDerivAt (fun s : ℝ => taperWeight s r)
       (-2 * u * r ^ 2 * taperWeight u r) u := by
   have hlinear : HasDerivAt (fun s : ℝ => s * r) r u := by
-    convert (hasDerivAt_id u).mul_const r using 1
-    ext s
-    ring
+    simpa [id] using (hasDerivAt_id u).mul_const r
   have hpow : HasDerivAt (fun s : ℝ => (s * r) ^ 2)
       (2 * (u * r) * r) u := by
     convert hlinear.pow 2 using 1 <;> ring
@@ -318,9 +316,11 @@ theorem surfaceHeight_hasDerivAt_u {a u r : ℝ}
   have hproduct := hgap.mul hweight
   have hheight := hlinear.sub hproduct
   convert hheight using 1
-  unfold heightU radialIncrement slopeExcess taperArgument
-  field_simp [ne_of_gt hu]
-  <;> ring
+  · ext s
+    rfl
+  · unfold heightU radialIncrement slopeExcess taperArgument
+    field_simp [ne_of_gt hu]
+    <;> ring
 
 /-- At zero hyperbolic radius, the proposed surface recovers the original curve. -/
 theorem surfaceHeight_center (a u : ℝ) :
