@@ -224,13 +224,27 @@ This establishes the **local coordinate signature pattern** for the candidate. I
 
 ## Spherical Minkowski branch
 
-The current geometric direction is a rotational spacelike hypersurface in flat (3+1)-dimensional Minkowski space. Its spherical cross-sections are parametrized by a radius (R_a(x)), while the meridian retains exactly the proper-length element of the original curve:
-[
- dell_a^2=sigma_a(x)^2dx^2+R_a(x)^2dOmega^2.
-]
-An explicit choice is (q_a(x)=1/x+(a-1)x^2), (R_a'=sqrt{sigma_a^2+q_a^2}), and (T_a'=q_a). The radial Minkowski contribution is therefore exactly (sigma_a^2dx^2). At (a=1), (R_1(x)) grows at least as (log x), while the meridian has finite proper length; the spherical volume is finite and strictly positive. For (a>1), the radial length and spherical volume diverge. This is a Milne-like spherical hypersurface, not an exact hyperboloid and not an Einstein-equation solution.
+The current geometric direction is a rotational spacelike hypersurface in flat three-plus-one-dimensional Minkowski space. Its spherical cross-sections are parametrized by a radius, while the meridian retains exactly the proper-length element of the original curve:
 
-The local radial identity and positivity of the prescribed coordinate speeds are checked in [SphericalEmbedding.lean](lean/CosmologicalModel/SphericalEmbedding.lean). The primitive functions, full endpoint analysis, and volume integrals remain to be formalized. See [DOC-0006](docs/0006-spherical-minkowski-hypersurface.pdf) and its [editable TeX source](docs/0006-spherical-minkowski-hypersurface.tex). This branch presently gives (0<V(1)<infty); it does **not** yet satisfy the stronger target (V(0)=0).
+\`\`\`math
+d\ell_a^2
+=
+\sigma_a(x)^2\,dx^2
++
+R_a(x)^2\,d\Omega^2.
+\`\`\`
+
+An explicit choice is:
+
+\`\`\`math
+q_a(x)=\frac1x+(a-1)x^2,\qquad
+R_a'(x)=\sqrt{\sigma_a(x)^2+q_a(x)^2},\qquad
+T_a'(x)=q_a(x).
+\`\`\`
+
+The radial Minkowski contribution is therefore exactly the original squared proper-length density. At the critical parameter \(a=1\), the spherical radius grows at least as \(\log x\), while the meridian has finite proper length; the spherical volume is finite and strictly positive. For \(a>1\), the radial length and spherical volume diverge. This is a Milne-like spherical hypersurface, not an exact hyperboloid and not an Einstein-equation solution.
+
+The local radial identity and positivity of the prescribed coordinate speeds are checked in [SphericalEmbedding.lean](lean/CosmologicalModel/SphericalEmbedding.lean). The primitive functions, full endpoint analysis, and volume integrals remain to be formalized. See [DOC-0006](docs/0006-spherical-minkowski-hypersurface.pdf) and its [editable TeX source](docs/0006-spherical-minkowski-hypersurface.tex). This branch presently gives a finite positive critical volume; it does **not** yet satisfy the stronger target \(V(0)=0\).
 
 ## Einstein cosmological model: research programme
 
