@@ -30,7 +30,7 @@ A successful build proves only declarations imported by the project. It does not
 | DOC-0002 | [0002-divergence-of-proper-length-tail.pdf](../docs/0002-divergence-of-proper-length-tail.pdf) | [0002-divergence-of-proper-length-tail.tex](../docs/0002-divergence-of-proper-length-tail.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 | DOC-0003 | [0003-finite-proper-length-at-a-one.pdf](../docs/0003-finite-proper-length-at-a-one.pdf) | [0003-finite-proper-length-at-a-one.tex](../docs/0003-finite-proper-length-at-a-one.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 | DOC-0004 | [0004-candidate-spatial-coordinate-volume.pdf](../docs/0004-candidate-spatial-coordinate-volume.pdf) | [0004-candidate-spatial-coordinate-volume.tex](../docs/0004-candidate-spatial-coordinate-volume.tex) | Legacy torus module | SUPERSEDED |
-| DOC-0006 | [0006-spherical-minkowski-hypersurface.pdf](../docs/0006-spherical-minkowski-hypersurface.pdf) | [0006-spherical-minkowski-hypersurface.tex](../docs/0006-spherical-minkowski-hypersurface.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean`, `CosmologicalModel/SphericalEmbedding.lean` | PARTIAL |
+| DOC-0006 | [0006-spherical-minkowski-hypersurface.pdf](../docs/0006-spherical-minkowski-hypersurface.pdf) | [0006-spherical-minkowski-hypersurface.tex](../docs/0006-spherical-minkowski-hypersurface.tex) | `CosmologicalModel/SphericalEmbedding.lean` | SUPERSEDED (single-slice precursor) |
 
 ## DOC-0001 claim inventory
 
@@ -125,42 +125,57 @@ DOC-0005 formalizes a candidate four-dimensional diagonal coordinate matrix and 
 | SPACETIME-008 | A stress-energy source satisfying the Einstein equations, covariant conservation, and specified energy conditions is established. | Pending | OPEN |
 
 
-## DOC-0006 claim inventory
+## DOC-0006 historical claim inventory (superseded single-slice precursor)
 
-DOC-0006 describes a spherical rotational hypersurface in flat Minkowski space. Its local radial identity is Lean-checked, but the primitive functions, global embedding and weighted volume classification remain analytic.
-
-| Claim ID | Claim | Lean declaration | Status |
-|---|---|---|---|
-| SPHERE-001 | The prescribed radial and time-coordinate speeds induce exactly the original curve's squared proper-length density in the Minkowski radial directions. | `sphericalTimeSpeed`, `sphericalRadiusSpeed`, `inducedRadialCoefficient`, `sphericalEmbedding_inducedRadialMetric` | FORMALIZED |
-| SPHERE-002 | The chosen time-coordinate speed and radial-coordinate speed are positive on the common branch for a at least one and x positive. | `sphericalTimeSpeed_pos`, `sphericalRadiusSpeed_pos` | FORMALIZED |
-| SPHERE-003 | The global radial and time-coordinate primitives exist with the prescribed one-sided endpoint normalization and define a global rotational embedding. | Pending | OPEN |
-| SPHERE-004 | At a equals one, the spherical radius is unbounded while the meridian proper length is finite, and the three-dimensional spherical volume is finite and strictly positive. | Pending | OPEN |
-| SPHERE-005 | For every a greater than one, the spherical volume integral diverges. | Pending | OPEN |
-| SPHERE-006 | The embedding can be translated by a finite constant so that its image lies strictly inside the future light cone. | Pending | OPEN |
-| SPHERE-007 | The hypersurface family extends to a globally defined cosmological spacetime satisfying Einstein's equations with an admissible source. | Pending | OPEN |
-
-## Active spherical Minkowski construction
-
-The torus-based product-coordinate ansatz recorded in DOC-0004 is superseded and is not imported by the active Lean aggregate. The active spatial geometry is rotational, with spherical cross-sections and the original curve's proper-length density along the meridian.
+DOC-0006 records a useful spherical slice construction whose meridian preserves the original curve's proper-length density. It obtains finite positive spherical volume at the critical parameter and infinite volume for every parameter above one. It does not construct a time-dependent four-dimensional foliation. The paper and its sources are retained for historical comparison and as analytic input; DOC-0006 is no longer the active spacetime model.
 
 | Claim ID | Claim | Lean declaration | Status |
 |---|---|---|---|
-| SPHERE-001 | The prescribed radial and time-coordinate speeds induce exactly the original curve's squared proper-length density in the Minkowski radial directions. | `sphericalTimeSpeed`, `sphericalRadiusSpeed`, `inducedRadialCoefficient`, `sphericalEmbedding_inducedRadialMetric` | FORMALIZED |
-| SPHERE-002 | The chosen time-coordinate speed and radial-coordinate speed are positive for a at least one and x positive. | `sphericalTimeSpeed_pos`, `sphericalRadiusSpeed_pos` | FORMALIZED |
-| SPHERE-003 | The global radial and time-coordinate primitives exist with the prescribed one-sided endpoint normalization and define a global rotational embedding. | Pending | OPEN |
-| SPHERE-004 | At the critical parameter, the spherical radius is unbounded while the meridian length and three-dimensional spherical volume are finite; the volume is strictly positive. | Analytic argument in DOC-0006 | PARTIAL |
-| SPHERE-005 | For every parameter greater than one, the spherical volume integral diverges. | Analytic argument in DOC-0006 | PARTIAL |
-| SPHERE-006 | A finite time translation places the embedded surface strictly inside the future light cone. | Analytic argument in DOC-0006 | PARTIAL |
-| SPHERE-007 | The hypersurface family extends to a globally defined cosmological spacetime satisfying Einstein's equations with an admissible source. | Pending | OPEN |
-| INITIAL-001 | The stronger initial condition of zero three-dimensional volume is attained while retaining the unbounded critical-radius and finite-distance end. | Pending; DOC-0006 currently proves a finite positive critical volume | OPEN |
+| SPHERE-001 | The prescribed radial and time-coordinate speeds induce exactly the original curve's squared proper-length density in the Minkowski radial directions. | `sphericalEmbedding_inducedRadialMetric` | FORMALIZED |
+| SPHERE-002 | The chosen time-coordinate speed and radial-coordinate speed are positive on the common branch. | `sphericalTimeSpeed_pos`, `sphericalRadiusSpeed_pos` | FORMALIZED |
+| SPHERE-003 | The global radial and time-coordinate primitives define the full rotational slice. | Not formalized | OPEN |
+| SPHERE-004 | The critical spherical slice has finite positive volume. | Analytic argument in DOC-0006 | PARTIAL |
+| SPHERE-005 | Every supercritical spherical slice has infinite volume. | Analytic argument in DOC-0006 | PARTIAL |
+| SPHERE-006 | The full family forms a non-intersecting spacetime foliation. | Not established by DOC-0006 | OPEN |
+
+## Active programme: flat spherical foliation
+
+The active target is a one-parameter family of spherical spacelike hypersurfaces embedded as a foliation of a region of flat (3+1)-dimensional Minkowski spacetime. The curve parameter is shifted so that (a(t)=1+t). The required spatial-volume classification is
+
+[
+0<V(0)<\infty,\qquad V(t)=\infty\quad(t>0).
+]
+
+Zero initial volume is **not** the target.
+
+For a radial coordinate map ((t,x)\mapsto(T(t,x),R(t,x))), let
+[
+J=T_tR_x-T_xR_t.
+]
+The exact time-radial block of the pulled-back Minkowski metric has determinant (-J^2). This is a local algebraic identity; the particular family must still be shown to have (J\ne0) everywhere and to be globally injective.
+
+| Claim ID | Claim | Lean declaration | Status |
+|---|---|---|---|
+| FLAT-001 | The time-radial pullback metric block has determinant equal to minus the square of the radial Jacobian. | `radialSpacetimeMetricMatrix_det` | FORMALIZED |
+| FLAT-002 | Nondegeneracy of the time-radial block is equivalent to a nonzero radial Jacobian. | `radialSpacetimeMetricMatrix_det_ne_zero_iff` | FORMALIZED |
+| FLAT-003 | A nonzero radial Jacobian makes the radial block have negative determinant and Lorentzian sign split. | `radialSpacetimeMetricMatrix_det_neg` | FORMALIZED |
+| FLAT-004 | The spatial radial coefficient of the selected spherical slices is exactly the original curve's squared proper-length density. | `chosen_slice_radial_coefficient` | FORMALIZED |
+| FLAT-005 | The proposed time/radius primitives are globally defined and sufficiently regular on a common radial domain. | Pending | OPEN |
+| FLAT-006 | The family-specific Jacobian has one strict sign throughout the spacetime domain. | Pending | OPEN |
+| FLAT-007 | The slice family is globally injective, non-intersecting, and foliates a well-defined Minkowski region. | Pending | OPEN |
+| FLAT-008 | The initial slice has finite positive volume and every positive-time slice has infinite volume, with the volume integral fully formalized in Lean. | Analytic slice estimates in DOC-0006; Lean integral proof pending | PARTIAL |
+| FLAT-009 | The resulting four-dimensional metric is globally the pullback of Minkowski space and its Riemann tensor vanishes. | Conditional on FLAT-005–007; tensor proof pending | OPEN |
+| FLAT-010 | The metric and its vacuum source satisfy the Einstein equations on the foliated region. | Follows geometrically if the flat pullback is established; not yet formalized | OPEN |
+
+The DOC-0006 slice estimates are a starting point for FLAT-008, not a substitute for proving the volume theorem in Lean. The generic determinant identity does not prove FLAT-006 or FLAT-007.
 
 ## Verification record
 
 - Lean toolchain: `leanprover/lean4:v4.36.0`
 - Mathlib revision: `v4.36.0`
-- Verified source commit: `d64ecd37ffcaef7439bb08a494e0ec9a25f5da45`
-- GitHub Actions run: [#48911120353 — successful full build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48911120353)
-- The run passed the forbidden-placeholder scan and `lake build` for all 18,262 build jobs. It verifies the one-dimensional proper-length classification and the spherical Minkowski branch's local radial induced-metric identity and positivity of its prescribed time/radius coordinate speeds. The global spherical primitives, future-light-cone placement, and weighted three-dimensional volume classification remain analytic rather than Lean-verified. The torus-only modules have since been removed from the active aggregate import.
+- Verified source commit: `ccd7b4aa5beab3262ff2a078f4617e6bd0bc3569`
+- GitHub Actions run: [#48920611922 — successful full build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48920611922)
+- The run passed the forbidden-placeholder scan and the complete pinned `lake build`. It verifies the one-dimensional curve-length results, the earlier spherical slice's local radial identity, and the new generic time-radial determinant/Jacobian identities. It does not prove that the proposed family-specific Jacobian is nonzero, that the slices form a global foliation, or that the spherical volume integrals are Lean-verified.
 
 The verification record is tied to the exact source commit above. Subsequent metadata-only changes may produce a newer repository commit; the proof sources themselves must continue to pass the same pinned build and placeholder scan.
 
