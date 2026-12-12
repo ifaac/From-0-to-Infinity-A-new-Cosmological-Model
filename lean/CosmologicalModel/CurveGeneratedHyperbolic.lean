@@ -312,16 +312,15 @@ theorem surfaceHeight_hasDerivAt_u {a u r : ℝ}
   have hlinear :
       HasDerivAt (asymptoticProfile a) (Real.sqrt a) u := by
     change HasDerivAt (fun s : ℝ => Real.sqrt a * s) (Real.sqrt a) u
-    convert (hasDerivAt_id u).const_mul (Real.sqrt a) using 1 <;> rfl
+    convert (hasDerivAt_id u).const_mul (Real.sqrt a) using 1 <;> simp
   have hgap := profileGap_hasDerivAt ha hu hdom
   have hweight := taperWeight_hasDerivAt_u u r
   have hproduct := hgap.mul hweight
   have hheight := hlinear.sub hproduct
   convert hheight using 1
-  · rfl
-  · unfold heightU radialIncrement slopeExcess taperArgument
-    field_simp [ne_of_gt hu]
-    <;> ring
+  unfold heightU radialIncrement slopeExcess taperArgument
+  field_simp [ne_of_gt hu]
+  <;> ring
 
 /-- At zero hyperbolic radius, the proposed surface recovers the original curve. -/
 theorem surfaceHeight_center (a u : ℝ) :
