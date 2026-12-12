@@ -242,9 +242,9 @@ R_a'(x)=\sqrt{\sigma_a(x)^2+q_a(x)^2},\qquad
 T_a'(x)=q_a(x).
 \`\`\`
 
-The radial Minkowski contribution is therefore exactly the original squared proper-length density. At the critical parameter \(a=1\), the spherical radius grows at least as \(\log x\), while the meridian has finite proper length; the spherical volume is finite and strictly positive. For \(a>1\), the radial length and spherical volume diverge. This is a Milne-like spherical hypersurface, not an exact hyperboloid and not an Einstein-equation solution.
+The radial Minkowski contribution is therefore exactly the original squared proper-length density. At the critical parameter, the spherical radius grows at least logarithmically in the curve parameter, while the meridian has finite proper length; the spherical volume is finite and strictly positive. For parameter values strictly above one, the radial length and spherical volume diverge. This is a Milne-like spherical hypersurface, not an exact hyperboloid and not an Einstein-equation solution.
 
-The local radial identity and positivity of the prescribed coordinate speeds are checked in [SphericalEmbedding.lean](lean/CosmologicalModel/SphericalEmbedding.lean). The primitive functions, full endpoint analysis, and volume integrals remain to be formalized. See [DOC-0006](docs/0006-spherical-minkowski-hypersurface.pdf) and its [editable TeX source](docs/0006-spherical-minkowski-hypersurface.tex). This branch presently gives a finite positive critical volume; it does **not** yet satisfy the stronger target \(V(0)=0\).
+The local radial identity and positivity of the prescribed coordinate speeds are checked in [SphericalEmbedding.lean](lean/CosmologicalModel/SphericalEmbedding.lean). The primitive functions, full endpoint analysis, and volume integrals remain to be formalized. See [DOC-0006](docs/0006-spherical-minkowski-hypersurface.pdf) and its [editable TeX source](docs/0006-spherical-minkowski-hypersurface.tex). This branch presently gives a finite positive critical volume; it does **not** yet satisfy the stronger requirement of zero volume at the initial time.
 
 ## Einstein cosmological model: research programme
 
