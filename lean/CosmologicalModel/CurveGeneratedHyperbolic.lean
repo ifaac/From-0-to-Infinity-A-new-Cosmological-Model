@@ -516,7 +516,7 @@ theorem radialBlockQuadraticForm_pos {a u r x y : ℝ}
       + 2 * heightU a u r * heightR a u r * x * y
       + c * y ^ 2
   by_cases hx : x = 0
-  · have hy : y ≠ 0 := hxy.resolve_left hx
+  · have hy : y ≠ 0 := hxy.resolve_left (by simpa [hx])
     have hy2 : 0 < y ^ 2 := sq_pos_of_ne_zero hy
     rw [hcomp, hx]
     simpa using mul_pos hc hy2
