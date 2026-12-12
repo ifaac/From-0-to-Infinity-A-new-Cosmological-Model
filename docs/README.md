@@ -58,9 +58,10 @@ Do not replace an original PDF silently. New revisions receive a new version rec
 ## Active Lean programme — Flat spherical foliation
 
 There is not yet a new paper PDF. The active target is a time-dependent spherical foliation of a region of flat Minkowski spacetime that preserves the original curve's radial proper-length element and satisfies
-[
-0<V(0)<\infty,\qquad V(t)=\infty\quad(t>0).
-]
+
+```math
+0\lt V(0)\lt\infty,\qquad V(t)=\infty\quad(t>0).
+```
 
 - Lean module: [FlatSphericalFoliation.lean](../lean/CosmologicalModel/FlatSphericalFoliation.lean)
 - Active aggregate: [CosmologicalModel.lean](../lean/CosmologicalModel.lean)
