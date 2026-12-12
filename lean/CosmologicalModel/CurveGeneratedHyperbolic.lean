@@ -397,8 +397,11 @@ theorem profileGap_mul_taperWeight_lt_slope {a u r : ℝ}
   have hupper : 1 / (a * u ^ 2 * (Real.sqrt a * u))
       < Real.sqrt a / u := by
     apply (div_lt_iff₀ hden).2
-    rw [← hproduct]
-    exact hpower
+    calc
+      1 < a ^ 2 * u ^ 2 := hpower
+      _ = (a * u ^ 2 * (Real.sqrt a * u)) * (Real.sqrt a / u) :=
+        hproduct.symm
+      _ = (Real.sqrt a / u) * (a * u ^ 2 * (Real.sqrt a * u)) := by ring
   have hmul : profileGap a u * taperWeight u r ≤ profileGap a u := by
     calc
       profileGap a u * taperWeight u r
