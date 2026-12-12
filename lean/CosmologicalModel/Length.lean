@@ -247,7 +247,8 @@ theorem properLengthDensity_one_le_endpoint_majorant {x : ℝ}
     nlinarith
   have hroot :
       (x - 1) ^ (-1 / 2 : ℝ) = (Real.sqrt (x - 1))⁻¹ := by
-    rw [Real.rpow_neg (le_of_lt hsub), ← Real.sqrt_eq_rpow]
+    rw [show (-1 / 2 : ℝ) = -(1 / 2 : ℝ) by norm_num,
+      Real.rpow_neg (le_of_lt hsub), ← Real.sqrt_eq_rpow]
   have hpow :
       ((x - 1) ^ (-1 / 2 : ℝ)) ^ 2 = (x - 1)⁻¹ := by
     rw [hroot, inv_pow, Real.sq_sqrt (le_of_lt hsub)]
@@ -321,7 +322,7 @@ theorem properLengthDensity_one_integrableOn :
       hnearMajorShift
   have hnear : MeasureTheory.IntegrableOn (properLengthDensity 1) (Set.Ioc 1 2) MeasureTheory.volume := by
     refine hnearMajor.mono' hmeas.aestronglyMeasurable ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
+    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc] with x hx
     have hbound := properLengthDensity_one_le_endpoint_majorant hx.1 hx.2
     simpa only [Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ properLengthDensity 1 x),
       abs_of_nonneg (by positivity : 0 ≤ (x - 1) ^ (-1 / 2 : ℝ))] using hbound
@@ -330,7 +331,7 @@ theorem properLengthDensity_one_integrableOn :
     (integrableOn_Ioi_rpow_of_lt (by norm_num) (by norm_num)).const_mul 3
   have htail : MeasureTheory.IntegrableOn (properLengthDensity 1) (Set.Ioi 2) MeasureTheory.volume := by
     refine htailMajor.mono' hmeas.aestronglyMeasurable ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
+    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with x hx
     have hbound := properLengthDensity_one_le_tail_majorant hx.le
     have hpow : x ^ (-2 : ℝ) = x⁻¹ ^ 2 := by
       rw [Real.rpow_neg_eq_inv_rpow, Real.rpow_two]
