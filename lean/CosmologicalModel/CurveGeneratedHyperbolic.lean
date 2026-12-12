@@ -224,8 +224,11 @@ theorem curveProfile_hasDerivAt {a u : ℝ}
   have hrad :
       HasDerivAt (fun z : ℝ => a * z ^ 2 - 1 / (a * z ^ 2))
         (2 * a * u + 2 / (a * u ^ 3)) u := by
-    convert hbase.sub hinv using 1 <;>
-      field_simp [ne_of_gt ha, ne_of_gt hu] <;> ring
+    convert hbase.sub hinv using 1
+    · ext z
+      simp [one_div]
+    · field_simp [ne_of_gt ha, ne_of_gt hu]
+      <;> ring
   have hsqrt := HasDerivAt.sqrt hrad (ne_of_gt hradpos)
   change HasDerivAt
     (fun z : ℝ => Real.sqrt (a * z ^ 2 - 1 / (a * z ^ 2)))
@@ -242,7 +245,7 @@ theorem profileGap_hasDerivAt {a u : ℝ}
   have hlinear :
       HasDerivAt (asymptoticProfile a) (Real.sqrt a) u := by
     change HasDerivAt (fun z : ℝ => Real.sqrt a * z) (Real.sqrt a) u
-    convert (hasDerivAt_id u).const_mul (Real.sqrt a) using 1 <;> rfl
+    convert (hasDerivAt_id u).const_mul (Real.sqrt a) using 1 <;> simp
   have hcurve := curveProfile_hasDerivAt ha hu hdom
   unfold profileGap
   convert hlinear.sub hcurve using 1
