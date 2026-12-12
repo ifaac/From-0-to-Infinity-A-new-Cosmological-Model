@@ -252,9 +252,8 @@ theorem properLengthDensity_one_le_endpoint_majorant {x : ℝ}
           = (x - 1) ^ ((-1 / 2 : ℝ) * 2) := by
             rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hsub)]
       _ = (x - 1) ^ (-1 : ℝ) := by
-        congr 1
-        push_cast
-        ring
+        rw [Real.rpow_neg (le_of_lt hsub), ← Real.sqrt_eq_rpow, inv_pow,
+          Real.sq_sqrt (le_of_lt hsub)]
       _ = (x - 1)⁻¹ := by rw [Real.rpow_neg_one]
   have hsq : properLengthDensity 1 x ^ 2 ≤
       ((x - 1) ^ (-1 / 2 : ℝ)) ^ 2 := by
@@ -308,7 +307,7 @@ at x = 2, using an inverse-square-root majorant near the endpoint and an
 inverse-square majorant on the tail.
 -/
 theorem properLengthDensity_one_integrableOn :
-    MeasureTheory.IntegrableOn (properLengthDensity 1) (Set.Ioi 1) := by
+    MeasureTheory.IntegrableOn (properLengthDensity 1) (Set.Ioi 1) MeasureTheory.volume := by
   have hmeas : Measurable (properLengthDensity 1) := by
     unfold properLengthDensity curveDerivative radicand u
     fun_prop
@@ -317,23 +316,23 @@ theorem properLengthDensity_one_integrableOn :
     intervalIntegral.intervalIntegrable_rpow' (by norm_num)
   have hnearMajorShift :
       IntervalIntegrable (fun x : ℝ => (x - 1) ^ (-1 / 2 : ℝ))
-        MeasureTheory.volume 1 2 :=
+        MeasureTheory.volume 1 2 := by
     convert hnearMajorBase.comp_sub_right 1 using 1 <;> norm_num
   have hnearMajor :
       MeasureTheory.IntegrableOn (fun x : ℝ => (x - 1) ^ (-1 / 2 : ℝ))
-        (Set.Ioc 1 2) := by
+        (Set.Ioc 1 2) MeasureTheory.volume := by
     exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num)).1
       hnearMajorShift
-  have hnear : MeasureTheory.IntegrableOn (properLengthDensity 1) (Set.Ioc 1 2) := by
+  have hnear : MeasureTheory.IntegrableOn (properLengthDensity 1) (Set.Ioc 1 2) MeasureTheory.volume := by
     refine hnearMajor.mono' hmeas.aestronglyMeasurable ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
     have hbound := properLengthDensity_one_le_endpoint_majorant hx.1 hx.2
     simpa only [Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ properLengthDensity 1 x),
       abs_of_nonneg (by positivity : 0 ≤ (x - 1) ^ (-1 / 2 : ℝ))] using hbound
   have htailMajor :
-      MeasureTheory.IntegrableOn (fun x : ℝ => 3 * x ^ (-2 : ℝ)) (Set.Ioi 2) :=
+      MeasureTheory.IntegrableOn (fun x : ℝ => 3 * x ^ (-2 : ℝ)) (Set.Ioi 2) MeasureTheory.volume :=
     (integrableOn_Ioi_rpow_of_lt (by norm_num) (by norm_num)).const_mul 3
-  have htail : MeasureTheory.IntegrableOn (properLengthDensity 1) (Set.Ioi 2) := by
+  have htail : MeasureTheory.IntegrableOn (properLengthDensity 1) (Set.Ioi 2) MeasureTheory.volume := by
     refine htailMajor.mono' hmeas.aestronglyMeasurable ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
     have hbound := properLengthDensity_one_le_tail_majorant hx.le
