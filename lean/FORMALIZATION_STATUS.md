@@ -82,9 +82,9 @@ DOC-0003 establishes the finite proper length of the critical curve at a = 1. It
 
 | Claim ID | Claim | Lean declaration | Status |
 |---|---|---|---|
-| FINITE-001 | At a = 1, the square of the proper-length density equals (3 x^4 + 1) divided by x^4 (x^4 - 1) on x > 1. | `properLengthDensity_one_sq` | FORMALIZED |
+| FINITE-001 | At a = 1, the squared density is the rational expression with numerator three times x to the fourth power plus one and denominator x to the fourth power times x to the fourth power minus one, on the positive branch. | `properLengthDensity_one_sq` | FORMALIZED |
 | FINITE-002 | Near x = 1, the density is bounded above by the inverse square root of x - 1. | `properLengthDensity_one_le_endpoint_majorant` | FORMALIZED |
-| FINITE-003 | For x at least 2, the density is bounded above by 3 / x^2. | `properLengthDensity_one_le_tail_majorant` | FORMALIZED |
+| FINITE-003 | For x at least two, the density is bounded above by three divided by x squared. | `properLengthDensity_one_le_tail_majorant` | FORMALIZED |
 | FINITE-004 | The density is integrable over the entire open branch (1, infinity). | `properLengthDensity_one_integrableOn` | FORMALIZED |
 
 
