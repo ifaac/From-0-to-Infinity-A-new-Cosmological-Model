@@ -261,6 +261,23 @@ noncomputable def sphericalMeridianDensitySq (a w : ℝ) : ℝ :=
     (3 * (1 + w ^ 2) ^ 2 + 1) /
       ((1 + w ^ 2) ^ 3 * (2 + w ^ 2))
 
+/-- The smooth meridian density squared is strictly positive for a ≥ 1. -/
+theorem sphericalMeridianDensitySq_pos {a w : ℝ}
+    (ha : 1 ≤ a) :
+    0 < sphericalMeridianDensitySq a w := by
+  have ha0 : 0 < a := by linarith
+  have hden1 : 0 < a * (1 + w ^ 2) := by positivity
+  have hden2 : 0 < (1 + w ^ 2) ^ 3 * (2 + w ^ 2) := by positivity
+  have hnum2 : 0 < 3 * (1 + w ^ 2) ^ 2 + 1 := by positivity
+  have hfirst : 0 ≤ ((a - 1) * w ^ 2) / (a * (1 + w ^ 2)) :=
+    div_nonneg (mul_nonneg (by linarith) (sq_nonneg _)) hden1.le
+  have hsecond :
+      0 < (3 * (1 + w ^ 2) ^ 2 + 1) /
+        ((1 + w ^ 2) ^ 3 * (2 + w ^ 2)) :=
+    div_pos hnum2 hden2
+  unfold sphericalMeridianDensitySq
+  exact add_pos_of_nonneg_of_pos hfirst hsecond
+
 /-- The ambient Minkowski time is the curve parameter shifted by one. -/
 noncomputable def sphericalFoliationTime (a : ℝ) : ℝ := a - 1
 
@@ -314,12 +331,18 @@ theorem sphericalFoliationRadiusSpeed_continuous {a : ℝ}
       (fun w : ℝ => ((a - 1) * w ^ 2) / (a * (1 + w ^ 2))) := by
     exact (continuous_const.mul (continuous_id.pow 2)).div
       (continuous_const.mul hbase) hden1
+  have hnum2 : Continuous (fun w : ℝ => 3 * (1 + w ^ 2) ^ 2 + 1) := by
+    change Continuous (fun w : ℝ => 3 * (1 + w ^ 2) ^ 2 + 1)
+    exact (continuous_const.mul (hbase.pow 2)).add continuous_const
+  have hden2cont : Continuous
+      (fun w : ℝ => (1 + w ^ 2) ^ 3 * (2 + w ^ 2)) := by
+    change Continuous (fun w : ℝ => (1 + w ^ 2) ^ 3 * (2 + w ^ 2))
+    exact (hbase.pow 3).mul htwo
   have hterm2 : Continuous
       (fun w : ℝ =>
         (3 * (1 + w ^ 2) ^ 2 + 1) /
           ((1 + w ^ 2) ^ 3 * (2 + w ^ 2))) := by
-    exact (continuous_const.add (continuous_const.mul (hbase.pow 2))).div
-      (hbase.pow 3 |>.mul htwo) hden2
+    exact hnum2.div hden2cont hden2
   have hsum : Continuous (sphericalMeridianDensitySq a) := by
     change Continuous (fun w : ℝ =>
       ((a - 1) * w ^ 2) / (a * (1 + w ^ 2)) +
@@ -367,7 +390,8 @@ theorem sphericalFoliationRadialMetric_det_neg {a w Rt : ℝ}
       (sphericalFoliationRadiusSpeed a w)).det < 0 := by
   apply radialSpacetimeMetricMatrix_det_neg
   rw [radialJacobian]
-  exact ne_of_gt (sphericalFoliationRadiusSpeed_pos ha)
+  simpa using
+    ne_of_gt (sphericalFoliationRadiusSpeed_pos (a := a) (w := w) ha)
 
 
 end CosmologicalModel.FlatSphericalFoliation
