@@ -133,7 +133,7 @@ DOC-0006 describes a spherical rotational hypersurface in flat Minkowski space. 
 |---|---|---|---|
 | SPHERE-001 | The prescribed radial and time-coordinate speeds induce exactly the original curve's squared proper-length density in the Minkowski radial directions. | `sphericalTimeSpeed`, `sphericalRadiusSpeed`, `inducedRadialCoefficient`, `sphericalEmbedding_inducedRadialMetric` | FORMALIZED |
 | SPHERE-002 | The chosen time-coordinate speed and radial-coordinate speed are positive on the common branch for a at least one and x positive. | `sphericalTimeSpeed_pos`, `sphericalRadiusSpeed_pos` | FORMALIZED |
-| SPHERE-003 | The global primitive functions (R_a,T_a) exist with the prescribed one-sided endpoint normalization and define a global rotational embedding. | Pending | OPEN |
+| SPHERE-003 | The global radial and time-coordinate primitives exist with the prescribed one-sided endpoint normalization and define a global rotational embedding. | Pending | OPEN |
 | SPHERE-004 | At a equals one, the spherical radius is unbounded while the meridian proper length is finite, and the three-dimensional spherical volume is finite and strictly positive. | Pending | OPEN |
 | SPHERE-005 | For every a greater than one, the spherical volume integral diverges. | Pending | OPEN |
 | SPHERE-006 | The embedding can be translated by a finite constant so that its image lies strictly inside the future light cone. | Pending | OPEN |
