@@ -149,7 +149,7 @@ Consequently, the three-dimensional coordinate volume on a finite radial cutoff 
   \qquad R\geq1.
   }
 \]
-The Lean development first formalizes the radial interval integral and then multiplies by the fixed positive angular-area factor.
+In Lean, \(4\pi^2\) is currently treated as a fixed positive coordinate-area factor: the constant is defined and its positivity is proved, but the quotient atlas and the iterated angular integral are not formalized. The radial interval integral is formalized and multiplied by this constant.
 
 \section{Zero coordinate volume at the initial time}
 
