@@ -5,7 +5,7 @@
 **Current target:**
 
 ```math
-0<V(0)<\infty,
+0\lt V(0)\lt\infty,
 \qquad
 V(t)=\infty\quad\text{for every }t>0.
 ```
@@ -163,7 +163,7 @@ R_{1+t}(x)^2\,d\Omega^2.
 The required volume classification is
 
 ```math
-0<V(0)<\infty,
+0\lt V(0)\lt\infty,
 \qquad
 V(t)=\infty\quad(t>0).
 ```
