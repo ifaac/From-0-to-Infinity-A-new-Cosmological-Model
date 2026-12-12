@@ -9,12 +9,13 @@ This module formalizes the exact pullback metric on the (t,x) block.
 
 The determinant identity isolates the decisive condition for a regular
 Lorentzian foliation: the radial Jacobian must be nonzero. This module does
-not yet prove that the particular DOC-0006 family has a globally nonzero
-Jacobian or that its slices form a global foliation.
+not yet prove that the particular dimensionless curve-generated family has
+a globally nonzero Jacobian or that its slices form a global foliation.
 -/
 
 namespace CosmologicalModel.FlatSphericalFoliation
 
+open CosmologicalModel.Curve
 open CosmologicalModel.Length
 open CosmologicalModel.SphericalEmbedding
 
@@ -154,7 +155,7 @@ theorem meridianDensitySq_eq_original
     rw [Real.sq_sqrt (le_of_lt hrad)]
     exact curveDerivative_sq ha0 hu
   have hslope := slopeSq_sub_one a (u a x) (ne_of_gt hden)
-  rw [meridianDensitySq_eq_expanded ha0 hu]
+  rw [meridianDensitySq_eq_expanded a (u a x) ha0 hu]
   rw [hproper, hslope]
   field_simp [ne_of_gt ha0, ne_of_gt hz0, ne_of_gt hz2]
   <;> ring
