@@ -1,6 +1,6 @@
 # From Zero to Infinity: A New Cosmological Model
 
-> **Research status (13 December 2026):** DOC-0006 remains the earlier spherical baseline. A new provisional candidate, DOC-0007, constructs curve-generated hyperbolic-tapered spacelike hypersurfaces in flat higher-dimensional Minkowski space. Its central meridian is the original curve; its initial analytical volume classification is finite for the critical member in section dimensions 1, 2, and 3, and infinite for every supercritical member. DOC-0007 is PARTIAL and is not yet Lean-certified. The earlier DOC-0006 baseline: a family of spherical spacelike hypersurfaces in flat 3+1-dimensional Minkowski space, generated from the original curve. Its local radial proper-length identity and coordinate-speed positivity are Lean-verified. The analytic DOC-0006 argument gives finite positive critical volume and infinite volume above the critical parameter, but the global radius and three-dimensional volume-integral claims are not yet fully formalized in Lean. The newer constant-Minkowski-time foliation experiment has been removed from the active model.
+> **Research status (13 December 2026):** DOC-0006 remains the earlier spherical baseline. A new provisional candidate, DOC-0007, constructs curve-generated hyperbolic-tapered spacelike hypersurfaces in flat higher-dimensional Minkowski space. Its central meridian is the original curve; the Gaussian taper gives finite positive critical induced measure for every finite hyperbolic section dimension and infinite measure for every supercritical parameter. DOC-0007 is PARTIAL and is not yet Lean-certified. The earlier DOC-0006 baseline: a family of spherical spacelike hypersurfaces in flat 3+1-dimensional Minkowski space, generated from the original curve. Its local radial proper-length identity and coordinate-speed positivity are Lean-verified. The analytic DOC-0006 argument gives finite positive critical volume and infinite volume above the critical parameter, but the global radius and three-dimensional volume-integral claims are not yet fully formalized in Lean. The newer constant-Minkowski-time foliation experiment has been removed from the active model.
 
 ## Current target
 
@@ -80,9 +80,9 @@ The new exploratory construction is recorded separately in [DOC-0007](docs/0007-
 
 For section dimension n, embed in flat Minkowski space of dimension n+2 using Milne coordinates and
 ```math
-F_a(u,r)=\sqrt a\,u-\left(\sqrt a\,u-y_a(u)\right)\operatorname{sech}^2(\sqrt5\,u r).
+F_a(u,r)=\sqrt a\,u-\left(\sqrt a\,u-y_a(u)\right)e^{-(ur)^2}.
 ```
-At r=0, this recovers the original curve exactly. The analytical draft gives a positive-definite induced metric and finite positive critical volume for n=1,2,3; for every a>1, the total induced volume diverges for every n≥1. With this fixed taper, critical volume also diverges for n≥4, so an all-dimensions extension remains open. The central-meridian length and full global volume arguments are not yet formalized in Lean.
+At r=0, this recovers the original curve exactly. The analytical Gaussian-taper argument gives a positive-definite induced metric and finite positive critical volume for every finite integer n≥1; for every a>1, the total induced volume diverges for every n≥1. The dimensional hierarchy is therefore not cut off by the fixed Gaussian taper. The central-meridian length and full global volume arguments are not yet formalized in Lean.
 
 ## General-relativistic research programme
 

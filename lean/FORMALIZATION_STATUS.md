@@ -108,29 +108,28 @@ DOC-0006 is the active geometric construction again. It defines a rotational spa
 | SPHERE-008 | The translated hypersurfaces lie strictly inside the future light cone under the stated asymptotic normalization. | Analytic argument in DOC-0006; Lean proof pending | PARTIAL |
 
 
-## DOC-0007 provisional claim inventory — curve-generated hyperbolic taper
+## DOC-0007 provisional claim inventory — curve-generated Gaussian hyperbolic taper
 
-DOC-0007 is a new candidate and does not replace the DOC-0006 spherical baseline. It embeds the original curve as the central meridian of a hypersurface in flat Minkowski space of dimension n+2. The transverse section is hyperbolic, with a curve-dependent taper:
+DOC-0007 is a new candidate and does not replace the DOC-0006 spherical baseline. It embeds the original curve as the central meridian of a hypersurface in flat Minkowski space of dimension n+2. The transverse Milne-hyperbolic directions are contracted by a Gaussian taper:
 
 ```math
-F_a(u,r)=\sqrt a\,u-\bigl(\sqrt a\,u-f_a(u)\bigr)\operatorname{sech}^2(\sqrt5\,u r).
+F_a(u,r)=\sqrt a\,u-\left(\sqrt a\,u-f_a(u)\right)e^{-(ur)^2}.
 ```
 
-The current TeX/PDF is explicitly a provisional analytic draft. Only the definitions, centre-section identity, and algebraic radial-determinant factorization are initially represented in Lean. The spacelikeness and improper-volume arguments remain PARTIAL.
+The current TeX/PDF is explicitly a provisional analytic draft. Lean contains the central-section identity and an exact algebraic factorization of the induced radial determinant. The derivative, global spacelikeness, and improper-volume arguments remain PARTIAL.
 
 | Claim ID | Claim | Lean declaration / evidence | Status |
 |---|---|---|---|
 | TAPER-001 | The embedded height recovers the original profile at hyperbolic radius zero. | `surfaceHeight_center` | FORMALIZED |
-| TAPER-002 | The radial Gram determinant has the stated exact algebraic factorization. | `radialGramDeterminant_factorization` | FORMALIZED |
-| TAPER-003 | The derivative formulas for the tapered profile are the actual partial derivatives of the immersion. | Analytic differentiation; Lean derivative proofs pending | PARTIAL |
-| TAPER-004 | The induced radial determinant is strictly positive for every a ≥ 1 and every interior point. | Analytic lower bound M(q) > 6; Lean proof pending | PARTIAL |
-| TAPER-005 | At a = 1, total induced volume is finite and positive for hyperbolic section dimensions n = 1, 2, 3. | Analytic domination argument in DOC-0007; Lean improper-integral proofs pending | PARTIAL |
-| TAPER-006 | For every a > 1, total induced volume is infinite for every n ≥ 1. | Analytic transverse-tail limit in DOC-0007; Lean proof pending | PARTIAL |
-| TAPER-007 | At a = 1, this fixed taper has infinite volume for n ≥ 4. | Analytic exponential-tail argument in DOC-0007; Lean proof pending | PARTIAL |
-| TAPER-008 | The immersion is globally injective and regular, and the induced metric extends smoothly across the hyperbolic centre. | Coordinate reconstruction and smooth-centre argument; Lean proof pending | PARTIAL |
-| TAPER-009 | Curvature invariants, completeness, and any global spacetime foliation have been fully classified. | Not yet developed | OPEN |
+| TAPER-002 | The radial Gram determinant has the exact Gaussian-taper factorization. | `radialGramDeterminant_factorization` | FORMALIZED |
+| TAPER-003 | The displayed formulas for the two partial derivatives of the tapered profile are the actual derivatives of the immersion. | Analytic differentiation; Lean derivative proofs pending | PARTIAL |
+| TAPER-004 | The induced radial determinant is strictly positive for every a ≥ 1 and every interior point. | Analytic estimate using the rationalized profile gap; Lean proof pending | PARTIAL |
+| TAPER-005 | At a = 1, total induced volume is finite and strictly positive for every finite integer section dimension n ≥ 1. | Gaussian domination argument in DOC-0007; Lean improper-integral proofs pending | PARTIAL |
+| TAPER-006 | For every a > 1, total induced volume is infinite for every finite integer section dimension n ≥ 1. | Positive transverse-tail limit in DOC-0007; Lean proof pending | PARTIAL |
+| TAPER-007 | The immersion is globally injective and regular, and the induced metric extends smoothly across the hyperbolic centre. | Coordinate reconstruction and smooth-centre argument; Lean proof pending | PARTIAL |
+| TAPER-008 | Curvature invariants, geodesic completeness, and any global spacetime foliation have been fully classified. | Not yet developed | OPEN |
 
-The fixed rate C = √5 is chosen so that C > n - 1 for n ≤ 3, while the determinant lower bound remains positive. This specific taper does not give finite critical volume for n ≥ 4. DOC-0007 therefore establishes only a finite-dimensional range, not an all-dimensions theorem.
+The Gaussian tail (e^{-(ur)^2}) dominates the exponential growth of every fixed finite-dimensional hyperbolic section. This removes the dimension cutoff present in the earlier squared-sech taper experiment. The critical meridian still has finite intrinsic length and escapes to ambient infinity, so the induced metric has a finite-distance asymptotic end; this is not an artificial transverse truncation. No curvature singularity or global spacetime foliation is asserted.
 
 ## PDF acceptance gate
 
