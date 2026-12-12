@@ -249,6 +249,77 @@ theorem profileGap_hasDerivAt {a u : ℝ}
   unfold slopeExcess
   ring
 
+/-- The Gaussian taper derivative with respect to hyperbolic radius. -/
+theorem taperWeight_hasDerivAt_r (u r : ℝ) :
+    HasDerivAt (taperWeight u)
+      (-2 * u ^ 2 * r * taperWeight u r) r := by
+  have hlinear : HasDerivAt (fun s : ℝ => u * s) u r := by
+    convert (hasDerivAt_id r).const_mul u using 1 <;> rfl
+  have hpow : HasDerivAt (fun s : ℝ => (u * s) ^ 2)
+      (2 * (u * r) * u) r := by
+    convert hlinear.pow 2 using 1 <;> ring
+  have hnegative : HasDerivAt (fun s : ℝ => -(u * s) ^ 2)
+      (- (2 * (u * r) * u)) r := hpow.neg
+  convert hnegative.exp using 1
+  · rfl
+  · simp [taperWeight, taperArgument]
+    <;> ring
+
+/-- The Gaussian taper derivative with respect to the meridian variable. -/
+theorem taperWeight_hasDerivAt_u (u r : ℝ) :
+    HasDerivAt (fun s : ℝ => taperWeight s r)
+      (-2 * u * r ^ 2 * taperWeight u r) u := by
+  have hlinear : HasDerivAt (fun s : ℝ => s * r) r u := by
+    convert (hasDerivAt_id u).mul_const r using 1
+    ext s
+    ring
+  have hpow : HasDerivAt (fun s : ℝ => (s * r) ^ 2)
+      (2 * (u * r) * r) u := by
+    convert hlinear.pow 2 using 1 <;> ring
+  have hnegative : HasDerivAt (fun s : ℝ => -(s * r) ^ 2)
+      (- (2 * (u * r) * r)) u := hpow.neg
+  convert hnegative.exp using 1
+  · rfl
+  · simp [taperWeight, taperArgument]
+    <;> ring
+
+/-- The actual partial derivative of the immersion height in the transverse direction. -/
+theorem surfaceHeight_hasDerivAt_r {a u r : ℝ} :
+    HasDerivAt (surfaceHeight a u) (heightR a u r) r := by
+  have hconstant :
+      HasDerivAt (fun s : ℝ => asymptoticProfile a u) 0 r :=
+    hasDerivAt_const r _
+  have hgap :
+      HasDerivAt (fun s : ℝ => profileGap a u) 0 r :=
+    hasDerivAt_const r _
+  have hproduct := hgap.mul (taperWeight_hasDerivAt_r u r)
+  have hheight := hconstant.sub hproduct
+  change HasDerivAt
+    (fun s : ℝ => asymptoticProfile a u - profileGap a u * taperWeight u s)
+    (heightR a u r) r
+  convert hheight using 1
+  unfold heightR taperArgument
+  ring
+
+/-- The actual partial derivative of the immersion height in the meridian direction. -/
+theorem surfaceHeight_hasDerivAt_u {a u r : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    HasDerivAt (fun s : ℝ => surfaceHeight a s r)
+      (heightU a u r) u := by
+  have hlinear :
+      HasDerivAt (asymptoticProfile a) (Real.sqrt a) u := by
+    change HasDerivAt (fun s : ℝ => Real.sqrt a * s) (Real.sqrt a) u
+    convert (hasDerivAt_id u).const_mul (Real.sqrt a) using 1 <;> rfl
+  have hgap := profileGap_hasDerivAt ha hu hdom
+  have hweight := taperWeight_hasDerivAt_u u r
+  have hproduct := hgap.mul hweight
+  have hheight := hlinear.sub hproduct
+  convert hheight using 1
+  · rfl
+  · unfold heightU radialIncrement slopeExcess taperArgument
+    field_simp [ne_of_gt hu]
+    <;> ring
+
 /-- At zero hyperbolic radius, the proposed surface recovers the original curve. -/
 theorem surfaceHeight_center (a u : ℝ) :
     surfaceHeight a u 0 = curveProfile a u := by
