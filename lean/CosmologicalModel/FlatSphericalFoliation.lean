@@ -473,10 +473,9 @@ theorem sphericalMeridianDensitySq_ge_parameter_bound
         (1 / 2 : ℝ) ≤
           (3 * (1 + w ^ 2) ^ 2 + 1) /
             ((1 + w ^ 2) ^ 3 * (2 + w ^ 2)) := by
-      simpa [v] using hsecond
+      convert (by simpa [v] using hsecond) using 1 <;> ring
     unfold sphericalMeridianDensitySq
-    exact le_trans hconst
-      (le_add_of_le_of_nonneg hsecond' hfirst_nonneg)
+    nlinarith [hsecond', hfirst_nonneg, hconst]
 
 /-- The meridian radius speed is bounded below by a positive constant
 depending only on a, whenever a > 1. -/
