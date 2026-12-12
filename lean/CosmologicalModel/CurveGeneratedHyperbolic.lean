@@ -499,7 +499,7 @@ theorem radialBlockQuadraticForm_pos {a u r x y : ℝ}
   have hc : 0 < c := by
     dsimp [c]
     positivity
-  have hdet := radialGramDeterminant_pos ha hu hdom
+  have hdet := radialGramDeterminant_pos (a := a) (u := u) (r := r) ha hu hdom
   have hcomp :
       (heightU a u r ^ 2 - 1) * x ^ 2
         + 2 * heightU a u r * heightR a u r * x * y
