@@ -1,0 +1,245 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\title{Finite Proper Length at the Critical Parameter \(a=1\)\\
+\large A Lean-Verified Integrability Proof}
+\author{Research manuscript\\Lean formalization: \texttt{CosmologicalModel.Length}}
+\date{12 December 2026}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that the positive-branch spacelike curve has finite total proper length at the critical parameter \(a=1\). Its induced length density has an inverse-square-root singularity at the excluded endpoint \(x=1\), but this singularity is integrable. At large \(x\), the density is bounded by an inverse-square function, which is integrable at infinity. Splitting the domain at \(x=2\) and applying comparison proves integrability on the entire open branch \((1,\infty)\). The density identity, both comparison estimates, and the final integrability theorem are formalized in Lean 4.36.0 with Mathlib 4.36.0. Together with the previously verified divergence theorem for \(a>1\), this completes the one-dimensional finite/infinite proper-length classification. No three-dimensional spatial-volume or Einstein-field-equation claim is made.
+\end{abstract}
+
+\section{The critical curve and its density}
+
+At \(a=1\), the positive branch is
+\[
+  y(x)=\sqrt{x^2-\frac{1}{x^2}},
+  \qquad x>1.
+\]
+Writing \(u=x^2\), the squared derivative identity for the curve gives
+\[
+  (y'(x))^2-1
+  =\frac{3u^2+1}{u^2(u^2-1)}.
+\]
+In terms of \(x\), the induced proper-length density is therefore
+\[
+  \sigma_1(x)
+  :=\sqrt{(y'(x))^2-1}
+  =\sqrt{\frac{3x^4+1}{x^4(x^4-1)}},
+  \qquad x>1.
+\]
+The total proper length is the improper integral
+\[
+  L(1)=\int_1^\infty \sigma_1(x)\,dx.
+\]
+The lower endpoint is excluded from the domain, and the density is unbounded as \(x\) approaches it. We must therefore establish integrability both near \(x=1\) and as \(x\) tends to infinity.
+
+\section{Exact density identity}
+
+\begin{lemma}[Squared density]
+For every \(x>1\),
+\[
+  \boxed{
+  \sigma_1(x)^2
+  =\frac{3x^4+1}{x^4(x^4-1)}.
+  }
+\]
+\end{lemma}
+
+\begin{proof}
+Substitute \(a=1\) and \(u=x^2\) into the exact squared-slope identity and subtract one. The denominator is positive because \(x>1\), so the induced density is the nonnegative square root of the displayed expression.
+\end{proof}
+
+\section{An integrable majorant at the lower endpoint}
+
+\begin{lemma}[Endpoint comparison]
+For every \(x>1\),
+\[
+  \boxed{
+  \sigma_1(x)\leq\frac{1}{\sqrt{x-1}}.
+  }
+\]
+\end{lemma}
+
+\begin{proof}
+For \(x>1\), all denominators below are positive. First,
+\[
+  3x^4+1\leq4x^4.
+\]
+Also,
+\[
+  x^4-1
+  =(x-1)(x+1)(x^2+1)^2/(x+1)?
+\]
+More directly, the difference factors as
+\[
+  x^4-1-4(x-1)
+  =(x-1)(x^3+x^2+x-3)\geq0,
+\]
+because \(x>1\) implies \(x^3+x^2+x-3>0\). Hence
+\[
+  4(x-1)\leq x^4-1.
+\]
+Combining the two inequalities gives
+\[
+\begin{aligned}
+  \sigma_1(x)^2
+  &=\frac{3x^4+1}{x^4(x^4-1)}\\
+  &\leq\frac{4x^4}{x^4\cdot4(x-1)}
+   =\frac{1}{x-1}.
+\end{aligned}
+\]
+Both sides are nonnegative, so taking square roots proves the claim.
+\end{proof}
+
+The comparison function is integrable at the endpoint:
+\[
+  \int_1^2\frac{dx}{\sqrt{x-1}}
+  =\int_0^1 t^{-1/2}\,dt
+  =2<\infty.
+\]
+Thus the singularity of \(\sigma_1\) at \(x=1\) does not make the total length infinite.
+
+\section{An integrable majorant at infinity}
+
+\begin{lemma}[Tail comparison]
+For every \(x\geq2\),
+\[
+  \boxed{
+  \sigma_1(x)\leq\frac{3}{x^2}.
+  }
+\]
+\end{lemma}
+
+\begin{proof}
+For \(x\geq2\), we have \(x^4\geq16\), and hence
+\[
+  x^4-1\geq\frac{x^4}{2},
+  \qquad
+  3x^4+1\leq4x^4.
+\]
+Consequently,
+\[
+\begin{aligned}
+  \sigma_1(x)^2
+  &=\frac{3x^4+1}{x^4(x^4-1)}\\
+  &\leq\frac{4x^4}{x^4(x^4/2)}
+   =\frac{8}{x^4}
+   \leq\frac{9}{x^4}.
+\end{aligned}
+\]
+Taking nonnegative square roots gives \(\sigma_1(x)\leq3/x^2\).
+\end{proof}
+
+The comparison function is integrable at infinity:
+\[
+  \int_2^\infty\frac{3}{x^2}\,dx
+  =\frac32<\infty.
+\]
+Therefore the density has an integrable tail.
+
+\section{Finite total proper length}
+
+\begin{theorem}[Finite length at the critical parameter]
+The proper-length density is integrable over the full positive branch:
+\[
+  \boxed{
+  \sigma_1\in L^1((1,\infty)).
+  }
+\]
+In particular,
+\[
+  \boxed{L(1)<\infty.}
+\]
+\end{theorem}
+
+\begin{proof}
+Split the open branch into
+\[
+  (1,\infty)=(1,2]\cup(2,\infty).
+\]
+On \((1,2]\), the endpoint comparison bounds the density by the integrable function \((x-1)^{-1/2}\). On \((2,\infty)\), the tail comparison bounds it by the integrable function \(3x^{-2}\). The density is measurable (indeed continuous on the open branch), so comparison on these two measurable sets proves integrability on their union. Its integral, which is the total proper length, is finite.
+\end{proof}
+
+\section{The endpoint and tail estimates in one graph}
+
+Figure~\ref{fig:majorants} displays the density together with the two comparison functions on the intervals where they are used. The left-hand comparison controls the integrable endpoint singularity; the right-hand comparison controls the unbounded tail. The graph is illustrative only: the inequalities and integrability statements are proved algebraically and in Lean.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.9\textwidth,
+      height=0.43\textwidth,
+      xmin=1, xmax=7,
+      ymin=0, ymax=5.5,
+      xlabel={\(x\)},
+      ylabel={Length density / majorant},
+      axis lines=left,
+      grid=both,
+      major grid style={gray!35},
+      minor grid style={gray!15},
+      minor tick num=1,
+      legend pos=north east,
+      legend cell align=left,
+      tick label style={font=\small},
+      label style={font=\small},
+    ]
+      \addplot[blue, very thick, domain=1.04:7, samples=300, smooth]
+        {sqrt((3*x^4+1)/(x^4*(x^4-1)))};
+      \addlegendentry{\(\sigma_1(x)\)}
+      \addplot[red!75!black, thick, dashed, domain=1.04:2, samples=160]
+        {1/sqrt(x-1)};
+      \addlegendentry{\((x-1)^{-1/2}\), \(1<x\leq2\)}
+      \addplot[black, thick, dashed, domain=2:7, samples=160]
+        {3/x^2};
+      \addlegendentry{\(3/x^2\), \(x\geq2\)}
+      \addplot[gray, densely dotted] coordinates {(2,0) (2,5.5)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{The critical density and its two integrable majorants. The plotted endpoint curve begins just to the right of \(x=1\) because the density is singular at the excluded endpoint.}
+  \label{fig:majorants}
+\end{figure}
+
+\section{Lean verification record}
+
+The exact statements and proofs are included in
+\texttt{lean/CosmologicalModel/Length.lean}:
+\begin{itemize}[leftmargin=2em]
+  \item \texttt{properLengthDensity\_one\_sq} proves the exact density-square identity;
+  \item \texttt{properLengthDensity\_one\_le\_endpoint\_majorant} proves the endpoint bound;
+  \item \texttt{properLengthDensity\_one\_le\_tail\_majorant} proves the tail bound;
+  \item \texttt{properLengthDensity\_one\_integrableOn} proves integrability over the whole open branch.
+\end{itemize}
+
+The complete pinned project passed the forbidden-placeholder scan and \texttt{lake build} on source commit
+\texttt{3df04b293c0d222107f2e802ab83015bdc6e435d}. GitHub Actions run \#48903813229 completed successfully with all 18,256 build jobs. No \texttt{sorry}, \texttt{admit}, or user-defined axiom was used.
+
+\section{The one-dimensional finite/infinite classification}
+
+The two critical regimes are now both formally established:
+\begin{itemize}[leftmargin=2em]
+  \item At \(a=1\), the proper-length density is integrable over the full positive branch, so the total one-dimensional proper length is finite.
+  \item For every \(a>1\), every unbounded interior tail has divergent proper length, as proved in DOC-0002.
+\end{itemize}
+This classification concerns the length of the one-dimensional curve only. An explicit three-dimensional spatial metric and volume form, a four-dimensional Lorentzian extension, and the Einstein-tensor and stress-energy consistency checks remain open stages of the cosmological project.
+
+\end{document}
