@@ -30,6 +30,7 @@ A successful build proves only declarations imported by the project. It does not
 | DOC-0002 | [0002-divergence-of-proper-length-tail.pdf](../docs/0002-divergence-of-proper-length-tail.pdf) | [0002-divergence-of-proper-length-tail.tex](../docs/0002-divergence-of-proper-length-tail.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 | DOC-0003 | [0003-finite-proper-length-at-a-one.pdf](../docs/0003-finite-proper-length-at-a-one.pdf) | [0003-finite-proper-length-at-a-one.tex](../docs/0003-finite-proper-length-at-a-one.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 | DOC-0006 | [0006-spherical-minkowski-hypersurface.pdf](../docs/0006-spherical-minkowski-hypersurface.pdf) | [0006-spherical-minkowski-hypersurface.tex](../docs/0006-spherical-minkowski-hypersurface.tex) | `CosmologicalModel/SphericalEmbedding.lean` | PARTIAL |
+| DOC-0007 | [0007-curve-generated-hyperbolic-taper.pdf](../docs/0007-curve-generated-hyperbolic-taper.pdf) | [0007-curve-generated-hyperbolic-taper.tex](../docs/0007-curve-generated-hyperbolic-taper.tex) | `CosmologicalModel/CurveGeneratedHyperbolic.lean` | PARTIAL |
 
 ## DOC-0001 claim inventory
 
@@ -105,6 +106,29 @@ DOC-0006 is the active geometric construction again. It defines a rotational spa
 | SPHERE-006 | Every supercritical slice has infinite three-dimensional volume. | Analytic argument in DOC-0006; weighted improper-integral proof pending | PARTIAL |
 | SPHERE-007 | The parameterized family is globally non-intersecting and foliates a specified Minkowski region. | Pending | OPEN |
 | SPHERE-008 | The translated hypersurfaces lie strictly inside the future light cone under the stated asymptotic normalization. | Analytic argument in DOC-0006; Lean proof pending | PARTIAL |
+
+
+## DOC-0007 provisional claim inventory — curve-generated hyperbolic taper
+
+DOC-0007 is a new candidate and does not replace the DOC-0006 spherical baseline. It embeds the original curve as the central meridian of a hypersurface in flat Minkowski space of dimension n+2. The transverse section is hyperbolic, with a curve-dependent taper
+\[
+F_a(u,r)=\sqrt a\,u-\bigl(\sqrt a\,u-f_a(u)\bigr)\operatorname{sech}^2(\sqrt5\,u r).
+\]
+The current TeX/PDF is explicitly a provisional analytic draft. Only the definitions, centre-section identity, and algebraic radial-determinant factorization are initially represented in Lean. The spacelikeness and improper-volume arguments remain PARTIAL.
+
+| Claim ID | Claim | Lean declaration / evidence | Status |
+|---|---|---|---|
+| TAPER-001 | The embedded height recovers the original profile at hyperbolic radius zero. | `surfaceHeight_center` | FORMALIZED |
+| TAPER-002 | The radial Gram determinant has the stated exact algebraic factorization. | `radialGramDeterminant_factorization` | FORMALIZED |
+| TAPER-003 | The derivative formulas for the tapered profile are the actual partial derivatives of the immersion. | Analytic differentiation; Lean derivative proofs pending | PARTIAL |
+| TAPER-004 | The induced radial determinant is strictly positive for every a ≥ 1 and every interior point. | Analytic lower bound M(q) > 6; Lean proof pending | PARTIAL |
+| TAPER-005 | At a = 1, total induced volume is finite and positive for hyperbolic section dimensions n = 1, 2, 3. | Analytic domination argument in DOC-0007; Lean improper-integral proofs pending | PARTIAL |
+| TAPER-006 | For every a > 1, total induced volume is infinite for every n ≥ 1. | Analytic transverse-tail limit in DOC-0007; Lean proof pending | PARTIAL |
+| TAPER-007 | At a = 1, this fixed taper has infinite volume for n ≥ 4. | Analytic exponential-tail argument in DOC-0007; Lean proof pending | PARTIAL |
+| TAPER-008 | The immersion is globally injective and regular, and the induced metric extends smoothly across the hyperbolic centre. | Coordinate reconstruction and smooth-centre argument; Lean proof pending | PARTIAL |
+| TAPER-009 | Curvature invariants, completeness, and any global spacetime foliation have been fully classified. | Not yet developed | OPEN |
+
+The fixed rate C = √5 is chosen so that C > n - 1 for n ≤ 3, while the determinant lower bound remains positive. This specific taper does not give finite critical volume for n ≥ 4. DOC-0007 therefore establishes only a finite-dimensional range, not an all-dimensions theorem.
 
 ## PDF acceptance gate
 

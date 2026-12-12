@@ -3,3 +3,4 @@
 import CosmologicalModel.Curve
 import CosmologicalModel.Length
 import CosmologicalModel.SphericalEmbedding
+import CosmologicalModel.CurveGeneratedHyperbolic
