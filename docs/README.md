@@ -52,7 +52,7 @@ Do not replace an original PDF silently. New revisions receive a new version rec
 - Numerical profile data: [critical radius profile](spherical-profile-a1.dat), [supercritical radius profile](spherical-profile-a15.dat), [critical Minkowski meridian](spherical-minkowski-profile-a1.dat)
 - Lean module: [CosmologicalModel/SphericalEmbedding.lean](../lean/CosmologicalModel/SphericalEmbedding.lean)
 - Scope: rotational spacelike embedding in 3+1 Minkowski coordinates, exact preservation of the curve's radial proper-length element, unbounded critical radius, finite positive critical spherical volume, and divergent volume for a greater than one.
-- Status: PARTIAL. The local radial speed identity is Lean-checked; the global primitive functions, endpoint estimates, future-light-cone placement, and weighted volume integrals remain analytic and are pending formalization. The critical spherical volume is positive, not zero.
+- Status: PARTIAL. The local radial induced-metric identity and coordinate-speed positivity are Lean-verified in [CI run #48911120353](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48911120353), on source commit `d64ecd37ffcaef7439bb08a494e0ec9a25f5da45`. The global primitive functions, endpoint estimates, future-light-cone placement, and weighted volume integrals remain analytic and are pending formalization. The updated four-page PDF, including both profile plots, was built in [PDF workflow #48911145805](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48911145805). The critical spherical volume is positive, not zero.
 
 ## DOC-0001 revision history
 

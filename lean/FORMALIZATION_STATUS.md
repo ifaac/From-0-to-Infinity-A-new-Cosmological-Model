@@ -162,9 +162,9 @@ DOC-0006 describes a spherical rotational hypersurface in flat Minkowski space. 
 
 - Lean toolchain: `leanprover/lean4:v4.36.0`
 - Mathlib revision: `v4.36.0`
-- Verified source commit: `d92836a4b67f0383b9c486a7447e70e6bb625c2d`
-- GitHub Actions run: [#48908647324 — successful full build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48908647324)
-- The run passed the forbidden-placeholder scan and `lake build` for all 18,258 build jobs. It includes the full one-dimensional length classification, the candidate spatial coordinate metric and truncated coordinate-volume theorems, and the candidate spacetime coordinate matrix, signature, symmetry, and determinant theorems.
+- Verified source commit: `d64ecd37ffcaef7439bb08a494e0ec9a25f5da45`
+- GitHub Actions run: [#48911120353 — successful full build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48911120353)
+- The run passed the forbidden-placeholder scan and `lake build` for all 18,262 build jobs. In addition to the one-dimensional length classification, candidate torus-coordinate metric and candidate spacetime coordinate matrix, it verifies the spherical Minkowski branch's local radial induced-metric identity and positivity of its prescribed time/radius coordinate speeds. The global spherical primitives, future-light-cone placement, and weighted three-dimensional volume classification remain analytic rather than Lean-verified.
 
 The verification record is tied to the exact source commit above. Subsequent metadata-only changes may produce a newer repository commit; the proof sources themselves must continue to pass the same pinned build and placeholder scan.
 

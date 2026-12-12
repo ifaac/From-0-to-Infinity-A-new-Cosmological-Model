@@ -1,6 +1,6 @@
 # From Zero to Infinity: A New Cosmological Model
 
-> **Current status (12 December 2026):** The pinned Lean project passes its complete build and forbidden-placeholder scan on commit d92836a4b67f0383b9c486a7447e70e6bb625c2d (CI run #48908647324). The one-dimensional proper-length classification, candidate three-dimensional coordinate-volume transition, and candidate four-dimensional coordinate-metric signature/determinant are Lean-verified. A global Lorentzian manifold, curvature, Einstein tensor, stress-energy source, and Einstein-field-equation solution remain open.
+> **Current status (12 December 2026):** The pinned Lean project passes its complete build and forbidden-placeholder scan on source commit d64ecd37ffcaef7439bb08a494e0ec9a25f5da45 (CI run #48911120353; 18,262 build jobs). This includes the one-dimensional proper-length classification, the earlier candidate torus-coordinate metric and spacetime matrix, and the spherical Minkowski branch's local radial induced-metric identity and coordinate-speed positivity. The spherical branch's global primitives and three-dimensional volume classification remain analytic, and its critical volume is finite but positive rather than zero. A global Lorentzian manifold, curvature, Einstein tensor, stress-energy source, and Einstein-field-equation solution remain open.
 
 **Status (12 December 2026):** The target
 
