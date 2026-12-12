@@ -252,6 +252,76 @@ theorem profileGap_hasDerivAt {a u : ℝ}
   unfold slopeExcess
   ring
 
+/-- The Gaussian taper derivative with respect to hyperbolic radius. -/
+theorem taperWeight_hasDerivAt_r (u r : ℝ) :
+    HasDerivAt (taperWeight u)
+      (-2 * u ^ 2 * r * taperWeight u r) r := by
+  have hlinear : HasDerivAt (fun s : ℝ => u * s) u r := by
+    simpa [id] using (hasDerivAt_id r).const_mul u
+  have hpow : HasDerivAt (fun s : ℝ => (u * s) ^ 2)
+      (2 * (u * r) * u) r := by
+    convert hlinear.pow 2 using 1 <;> ring
+  have hnegative : HasDerivAt (fun s : ℝ => -(u * s) ^ 2)
+      (- (2 * (u * r) * u)) r := hpow.neg
+  convert hnegative.exp using 1
+  · rfl
+  · simp [taperWeight, taperArgument]
+    <;> ring
+
+/-- The Gaussian taper derivative with respect to the meridian variable. -/
+theorem taperWeight_hasDerivAt_u (u r : ℝ) :
+    HasDerivAt (fun s : ℝ => taperWeight s r)
+      (-2 * u * r ^ 2 * taperWeight u r) u := by
+  have hlinear : HasDerivAt (fun s : ℝ => s * r) r u := by
+    simpa [id] using (hasDerivAt_id u).mul_const r
+  have hpow : HasDerivAt (fun s : ℝ => (s * r) ^ 2)
+      (2 * (u * r) * r) u := by
+    convert hlinear.pow 2 using 1 <;> ring
+  have hnegative : HasDerivAt (fun s : ℝ => -(s * r) ^ 2)
+      (- (2 * (u * r) * r)) u := hpow.neg
+  convert hnegative.exp using 1
+  · rfl
+  · simp [taperWeight, taperArgument]
+    <;> ring
+
+/-- The actual partial derivative of the immersion height in the transverse direction. -/
+theorem surfaceHeight_hasDerivAt_r {a u r : ℝ} :
+    HasDerivAt (surfaceHeight a u) (heightR a u r) r := by
+  have hconstant :
+      HasDerivAt (fun s : ℝ => asymptoticProfile a u) 0 r :=
+    hasDerivAt_const r _
+  have hgap :
+      HasDerivAt (fun s : ℝ => profileGap a u) 0 r :=
+    hasDerivAt_const r _
+  have hproduct := hgap.mul (taperWeight_hasDerivAt_r u r)
+  have hheight := hconstant.sub hproduct
+  change HasDerivAt
+    (fun s : ℝ => asymptoticProfile a u - profileGap a u * taperWeight u s)
+    (heightR a u r) r
+  convert hheight using 1
+  unfold heightR taperArgument
+  ring
+
+/-- The actual partial derivative of the immersion height in the meridian direction. -/
+theorem surfaceHeight_hasDerivAt_u {a u r : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    HasDerivAt (fun s : ℝ => surfaceHeight a s r)
+      (heightU a u r) u := by
+  have hlinear :
+      HasDerivAt (asymptoticProfile a) (Real.sqrt a) u := by
+    change HasDerivAt (fun s : ℝ => Real.sqrt a * s) (Real.sqrt a) u
+    convert (hasDerivAt_id u).const_mul (Real.sqrt a) using 1 <;> simp
+  have hgap := profileGap_hasDerivAt ha hu hdom
+  have hweight := taperWeight_hasDerivAt_u u r
+  have hproduct := hgap.mul hweight
+  have hheight := hlinear.sub hproduct
+  convert hheight using 1
+  · ext s
+    rfl
+  · unfold heightU radialIncrement slopeExcess taperArgument
+    field_simp [ne_of_gt hu]
+    <;> ring
+
 /-- At zero hyperbolic radius, the proposed surface recovers the original curve. -/
 theorem surfaceHeight_center (a u : ℝ) :
     surfaceHeight a u 0 = curveProfile a u := by
@@ -268,5 +338,148 @@ theorem radialGramDeterminant_factorization (a u r : ℝ) :
   unfold radialGramDeterminant radialGramDeterminantFactored heightU heightR
     taperWeight radialIncrement taperArgument
   ring
+
+
+
+/-- The Gaussian taper is positive at every finite point. -/
+theorem taperWeight_pos (u r : ℝ) : 0 < taperWeight u r := by
+  unfold taperWeight
+  exact Real.exp_pos _
+
+/-- The Gaussian taper is bounded above by one. -/
+theorem taperWeight_le_one (u r : ℝ) : taperWeight u r ≤ 1 := by
+  unfold taperWeight
+  rw [Real.exp_le_one_iff]
+  exact neg_nonpos.mpr (sq_nonneg (taperArgument u r))
+
+/-- The meridian increment in the radial derivative is strictly positive. -/
+theorem radialIncrement_pos {a u r : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    0 < radialIncrement a u r := by
+  have hk := slopeExcess_pos ha hu hdom
+  have hd := profileGap_pos ha hu hdom
+  have hnonneg :
+      0 ≤ 2 * profileGap a u * taperArgument u r ^ 2 / u := by
+    positivity
+  unfold radialIncrement
+  linarith
+
+/-- The radial increment dominates its Gaussian-profile correction. -/
+theorem radialIncrement_lower_bound {a u r : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    2 * profileGap a u * taperArgument u r ^ 2 / u
+      ≤ radialIncrement a u r := by
+  have hk := slopeExcess_pos ha hu hdom
+  unfold radialIncrement
+  linarith
+
+/-- The tapered profile gap remains below the asymptotic meridian slope. -/
+theorem profileGap_mul_taperWeight_lt_slope {a u r : ℝ}
+    (ha : 1 ≤ a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    profileGap a u * taperWeight u r < Real.sqrt a / u := by
+  have ha0 : 0 < a := by linarith
+  have hsqrt : 0 < Real.sqrt a := Real.sqrt_pos.2 ha0
+  have hdpos := profileGap_pos ha0 hu hdom
+  have hApos := taperWeight_pos u r
+  have hAle := taperWeight_le_one u r
+  have hgap := profileGap_le_inverse_asymptoticProduct ha0 hu hdom
+  have hden : 0 < a * u ^ 2 * (Real.sqrt a * u) :=
+    mul_pos (mul_pos ha0 (sq_pos_of_pos hu)) (mul_pos hsqrt hu)
+  have hpower : 1 < a ^ 2 * u ^ 2 := by
+    have hmul := mul_lt_mul_of_pos_left hdom ha0
+    nlinarith [ha]
+  have hproduct :
+      (a * u ^ 2 * (Real.sqrt a * u)) * (Real.sqrt a / u)
+        = a ^ 2 * u ^ 2 := by
+    field_simp [ne_of_gt hu]
+    rw [Real.sq_sqrt (le_of_lt ha0)]
+    <;> ring
+  have hupper : 1 / (a * u ^ 2 * (Real.sqrt a * u))
+      < Real.sqrt a / u := by
+    apply (div_lt_iff₀ hden).2
+    calc
+      1 < a ^ 2 * u ^ 2 := hpower
+      _ = (a * u ^ 2 * (Real.sqrt a * u)) * (Real.sqrt a / u) :=
+        hproduct.symm
+      _ = (Real.sqrt a / u) * (a * u ^ 2 * (Real.sqrt a * u)) := by ring
+  have hmul : profileGap a u * taperWeight u r ≤ profileGap a u := by
+    calc
+      profileGap a u * taperWeight u r
+          ≤ profileGap a u * 1 :=
+            mul_le_mul_of_nonneg_left hAle hdpos.le
+      _ = profileGap a u := by ring
+  exact lt_of_le_of_lt hmul (lt_of_le_of_lt hgap hupper)
+
+/-- The factorized radial Gram determinant is strictly positive on the full domain. -/
+theorem radialGramDeterminantFactored_pos {a u r : ℝ}
+    (ha : 1 ≤ a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    0 < radialGramDeterminantFactored a u r := by
+  have ha0 : 0 < a := by linarith
+  let A := taperWeight u r
+  let d := profileGap a u
+  let w := taperArgument u r
+  let b := radialIncrement a u r
+  have hApos : 0 < A := by
+    dsimp [A]
+    exact taperWeight_pos u r
+  have hAone : A ≤ 1 := by
+    dsimp [A]
+    exact taperWeight_le_one u r
+  have hdpos : 0 < d := by
+    dsimp [d]
+    exact profileGap_pos ha0 hu hdom
+  have hkpos : 0 < slopeExcess a u := slopeExcess_pos ha0 hu hdom
+  have hbpos : 0 < b := by
+    dsimp [b]
+    exact radialIncrement_pos ha0 hu hdom
+  have hbLower : 2 * d * w ^ 2 / u ≤ b := by
+    dsimp [d, w, b]
+    exact radialIncrement_lower_bound ha0 hu hdom
+  have hmargin : 0 < Real.sqrt a / u - d * A := by
+    dsimp [d, A]
+    exact sub_pos.mpr (profileGap_mul_taperWeight_lt_slope ha hu hdom)
+  have hbase : 0 ≤ Real.sqrt a ^ 2 - 1 := by
+    rw [Real.sq_sqrt (le_of_lt ha0)]
+    linarith
+  have hsquare : 0 < A ^ 2 * b ^ 2 :=
+    mul_pos (sq_pos_of_pos hApos) (sq_pos_of_pos hbpos)
+  have hgaussian : 0 ≤ 4 * d * A * w ^ 2 *
+      (Real.sqrt a / u - d * A) := by
+    positivity
+  have hcorrection : 0 ≤
+      2 * Real.sqrt a * A * (b - 2 * d * w ^ 2 / u) := by
+    apply mul_nonneg
+    · positivity
+    · linarith
+  have hdecomp :
+      Real.sqrt a ^ 2 - 1
+        + 2 * Real.sqrt a * A * b
+        + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2)
+      =
+      (Real.sqrt a ^ 2 - 1)
+        + A ^ 2 * b ^ 2
+        + 4 * d * A * w ^ 2 * (Real.sqrt a / u - d * A)
+        + 2 * Real.sqrt a * A * (b - 2 * d * w ^ 2 / u) := by
+    ring
+  have hbracket :
+      0 < Real.sqrt a ^ 2 - 1
+        + 2 * Real.sqrt a * A * b
+        + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2) := by
+    rw [hdecomp]
+    linarith
+  have hfinal :
+      0 < u ^ 2 *
+        (Real.sqrt a ^ 2 - 1
+          + 2 * Real.sqrt a * A * b
+          + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2)) :=
+    mul_pos (sq_pos_of_pos hu) hbracket
+  simpa [radialGramDeterminantFactored, A, d, w, b] using hfinal
+
+/-- The induced radial Gram determinant is positive everywhere on the open domain. -/
+theorem radialGramDeterminant_pos {a u r : ℝ}
+    (ha : 1 ≤ a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    0 < radialGramDeterminant a u r := by
+  rw [radialGramDeterminant_factorization]
+  exact radialGramDeterminantFactored_pos ha hu hdom
 
 end CosmologicalModel.CurveGeneratedHyperbolic
