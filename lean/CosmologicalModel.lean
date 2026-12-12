@@ -1,6 +1,5 @@
 -- The active model imports the original curve, its proper-length analysis,
--- the spherical Minkowski slice construction, and the flat-foliation identities.
+-- and the DOC-0006 spherical Minkowski hypersurface construction.
 import CosmologicalModel.Curve
 import CosmologicalModel.Length
 import CosmologicalModel.SphericalEmbedding
-import CosmologicalModel.FlatSphericalFoliation

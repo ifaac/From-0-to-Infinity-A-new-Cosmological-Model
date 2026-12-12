@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "docs/*.tex"
+      - "lean/**"
       - ".github/workflows/build-mathematical-notes.yml"
   workflow_dispatch:
 
@@ -20,9 +21,38 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Install pinned Lean toolchain
+        uses: leanprover/lean-action@v1.7.1
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+          lake-package-directory: ./lean
+
+      - name: Resolve pinned Mathlib dependency
+        run: lake update
+        working-directory: ./lean
+
+      - name: Restore Mathlib build cache
+        run: lake exe cache get
+        working-directory: ./lean
+
+      - name: Reject proof placeholders and user axioms
+        shell: bash
+        run: |
+          if grep -RInE '(^|[[:space:]])(sorry|admit)([[:space:]]|$)|^[[:space:]]*axiom([[:space:]]|$)' --include='*.lean' CosmologicalModel.lean CosmologicalModel/; then
+            echo "Forbidden proof placeholder or user-defined axiom found." >&2
+            exit 1
+          fi
+        working-directory: ./lean
+
+      - name: Build every formal proof before PDF compilation
+        run: lake build
+        working-directory: ./lean
 
       - name: Install LaTeX
         timeout-minutes: 25
@@ -30,13 +60,33 @@ jobs:
           sudo apt-get update -o Acquire::Retries=2 -o Acquire::http::Timeout=30
           sudo apt-get install -y --no-install-recommends latexmk lmodern texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended
 
-      - name: Compile every mathematical note
+      - name: Compile only Lean-formalized mathematical notes
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p build
+          compiled=0
           for source in docs/*.tex; do
             name="$(basename "$source" .tex)"
+            case "$name" in
+              0001-*) doc_id="DOC-0001" ;;
+              0002-*) doc_id="DOC-0002" ;;
+              0003-*) doc_id="DOC-0003" ;;
+              0006-*) doc_id="DOC-0006" ;;
+              *) echo "No document ID mapping for $source" >&2; exit 1 ;;
+            esac
+            status="$(awk -F'|' -v id="$doc_id" '$2 ~ id { gsub(/[[:space:]]/, "", $6); print $6; exit }' lean/FORMALIZATION_STATUS.md)"
+            if [[ "$status" != "FORMALIZED" ]]; then
+              echo "Withholding $name.pdf: $doc_id ledger status is ${status:-UNKNOWN}, not FORMALIZED."
+              continue
+            fi
             latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build "$source"
+            compiled=$((compiled + 1))
           done
+          if [[ "$compiled" -eq 0 ]]; then
+            echo "No Lean-formalized documents were eligible for PDF generation." >&2
+            exit 1
+          fi
 
       - name: Stage all rendered PDFs
         id: stage-pdfs

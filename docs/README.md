@@ -1,6 +1,8 @@
 # Research documents
 
-Place each source PDF here unchanged. Preserve the editable TeX source beside it. PDFs are built from the committed TeX sources by the `Build mathematical notes` GitHub Actions workflow.
+The editable TeX sources and PDFs are kept together. The `Build mathematical notes` workflow runs the pinned Lean build and placeholder scan before compiling anything. It compiles a document only when its overall status in `../lean/FORMALIZATION_STATUS.md` is **FORMALIZED**. A successful LaTeX build never substitutes for mathematical verification.
+
+A new PDF revision is not published until every mathematical result stated in that revision has an exact Lean declaration and the complete pinned project passes `lake build`.
 
 ## DOC-0001 — The Proposed Spacelike Curve
 
@@ -8,14 +10,8 @@ Place each source PDF here unchanged. Preserve the editable TeX source beside it
 - TeX source: [0001-proposed-spacelike-curve.tex](0001-proposed-spacelike-curve.tex)
 - Lean module: [CosmologicalModel/Curve.lean](../lean/CosmologicalModel/Curve.lean)
 - Scope: domain and radicand, differentiability, derivative formula, squared-slope identity, spacelike character.
-- Excluded from this document's formalized scope: convergence/divergence of the full improper-length integral, three-dimensional spatial volume, and Einstein-field-equation consistency.
-
-Each PDF is assigned a document ID and a claim-by-claim entry in `../lean/FORMALIZATION_STATUS.md`.
-
-A PDF is not itself a Lean proof. Every mathematical statement claimed as established must be transcribed into Lean, with all definitions, assumptions, domains, endpoint conditions, limits, and dependencies explicit. The ledger must distinguish fully formalized claims from partial, conditional, numerical, cited, and open claims.
-
-Do not replace an original PDF silently. New revisions receive a new version record and are compared against the prior source.
-
+- Status: **FORMALIZED**.
+- Formal verification: [Lean CI run #48923470261](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48923470261) passed on source commit `59cce85bb6e73c4ec65ffa7d2f1b487757479374`. The current cleaned project is being rebuilt separately.
 
 ## DOC-0002 — Divergence of the Proper-Length Tail
 
@@ -23,9 +19,8 @@ Do not replace an original PDF silently. New revisions receive a new version rec
 - TeX source: [0002-divergence-of-proper-length-tail.tex](0002-divergence-of-proper-length-tail.tex)
 - Lean module: [CosmologicalModel/Length.lean](../lean/CosmologicalModel/Length.lean)
 - Scope: positive lower bound for the length density, continuity and integrability on compact interior intervals, finite-interval comparison, and divergence of every unbounded interior tail when a > 1.
-- Excluded: finite total length when a = 1, three-dimensional spatial volume, and Einstein-field-equation consistency.
-- Formal verification: [Lean CI run #48899546188](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48899546188) passed on source commit `b25699e62912250bdd867ac5ebf29d58b6adb267`.
-
+- Status: **FORMALIZED**.
+- Formal verification: included in the full Lean build above.
 
 ## DOC-0003 — Finite Proper Length at the Critical Parameter a = 1
 
@@ -33,17 +28,8 @@ Do not replace an original PDF silently. New revisions receive a new version rec
 - TeX source: [0003-finite-proper-length-at-a-one.tex](0003-finite-proper-length-at-a-one.tex)
 - Lean module: [CosmologicalModel/Length.lean](../lean/CosmologicalModel/Length.lean)
 - Scope: exact density-square identity, endpoint and tail majorants, and integrability of the proper-length density over the full positive branch.
-- Formal verification: [Lean CI run #48903813229](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48903813229) passed on source commit `3df04b293c0d222107f2e802ab83015bdc6e435d`.
-
-
-## DOC-0004 — Candidate Spatial Coordinate Metric and Zero-to-Infinite Cutoff Volume
-
-- PDF: [0004-candidate-spatial-coordinate-volume.pdf](0004-candidate-spatial-coordinate-volume.pdf)
-- TeX source: [0004-candidate-spatial-coordinate-volume.tex](0004-candidate-spatial-coordinate-volume.tex)
-- Lean module: [CosmologicalModel/SpatialVolume.lean](../lean/CosmologicalModel/SpatialVolume.lean)
-- Historical scope: local product-coordinate metric matrix, determinant-derived density, positive-time definiteness, initial degeneracy, torus coordinate-area factor, and finite-cutoff coordinate-volume theorem.
-- Status: SUPERSEDED. This torus construction is no longer part of the active model; its files are retained only as a historical research record.
-- Formal verification: [Lean CI run #48906945394](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48906945394) passed on source commit `9966a55465968f6d90182b9685e9da5616f83ba4`.
+- Status: **FORMALIZED**.
+- Formal verification: included in the full Lean build above.
 
 ## DOC-0006 — Spherical Minkowski Hypersurface Generated by the Curve
 
@@ -51,40 +37,10 @@ Do not replace an original PDF silently. New revisions receive a new version rec
 - TeX source: [0006-spherical-minkowski-hypersurface.tex](0006-spherical-minkowski-hypersurface.tex)
 - Numerical profile data: [critical radius profile](spherical-profile-a1.dat), [supercritical radius profile](spherical-profile-a15.dat), [critical Minkowski meridian](spherical-minkowski-profile-a1.dat)
 - Lean module: [CosmologicalModel/SphericalEmbedding.lean](../lean/CosmologicalModel/SphericalEmbedding.lean)
-- Historical scope: single spherical Minkowski slice construction, exact radial proper-length identity, finite positive critical volume, and divergent volume above the critical parameter.
-- Status: **SUPERSEDED as the active spacetime model**. The slice-level calculations remain useful input, but DOC-0006 does not construct a global time-dependent foliation. It is retained as a historical precursor rather than deleted.
-- Earlier verification: [Lean CI run #48911120353](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48911120353) and [PDF workflow #48911145805](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48911145805).
+- Scope: rotational spacelike hypersurfaces in flat Minkowski space, exact curve-preserving radial metric, unbounded ambient radius, finite positive critical volume, and infinite supercritical volume.
+- Status: **PARTIAL**. The local radial identity and positivity of the coordinate speeds are formalized. The global radius primitive, unbounded-radius limits, weighted three-dimensional volume integrals, and future-cone placement are not yet fully Lean-verified.
+- PDF status: the existing file is retained as the earlier analytical release. The workflow will not replace it until every result stated in the next revision is Lean-verified.
 
-## Active Lean programme — Flat spherical foliation
+## DOC-0006 verification targets
 
-There is not yet a new paper PDF. The active target is a time-dependent spherical foliation of a region of flat Minkowski spacetime that preserves the original curve's radial proper-length element and satisfies
-
-```math
-0\lt V(0)\lt\infty,\qquad V(t)=\infty\quad(t>0).
-```
-
-- Lean module: [FlatSphericalFoliation.lean](../lean/CosmologicalModel/FlatSphericalFoliation.lean)
-- Active aggregate: [CosmologicalModel.lean](../lean/CosmologicalModel.lean)
-- Current verified foundation: exact time-radial determinant identity and equivalence between nondegeneracy and a nonzero radial Jacobian.
-- Verification: [Lean CI run #48920611922](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48920611922), successful on source commit `ccd7b4aa5beab3262ff2a078f4617e6bd0bc3569`.
-- Open: choose and define the full time/radius primitives; prove the family-specific Jacobian has one strict sign; prove global injectivity and foliation; formalize the finite-positive / infinite volume integrals.
-
-## DOC-0001 revision history
-
-- **v1.1 — 12 December 2026:** Added a plotted comparison of the positive branches for the illustrative parameter values a = 1 and a = 2. Open circles identify the excluded lower boundary points. The figure is illustrative and does not expand the paper's Lean-formalized mathematical scope.
-- **v1.0 — 11 December 2026:** Initial release covering the curve's domain, exact differentiation, and spacelike character.
-
-## DOC-0002 revision history
-
-- **v1.0 — 12 December 2026:** First release. The interior-tail divergence theorem is Lean-verified for every a > 1; the a = 1 finite-length case remains open.
-
-## DOC-0003 revision history
-
-- **v1.0 — 12 December 2026:** First release. The endpoint and tail estimates and integrability over the full critical branch a = 1 are Lean-verified.
-
-## DOC-0004 revision history
-
-- **v1.0 — 12 December 2026:** First release. The product-coordinate metric determinant and the zero-to-infinite truncated coordinate-volume classification are Lean-verified. Global manifold and spacetime claims remain open.
-
-
-DOC-0004 records the retired torus alternative; it is not part of the current spherical Minkowski model.
+The next Lean work is to formalize, in order, the globally normalized radial primitive, the unbounded-radius estimates for all a ≥ 1, the finite positive critical volume integral, and the infinite supercritical volume integral. The global non-intersection of the parameterized hypersurfaces is a separate open problem; DOC-0006 does not claim that result.

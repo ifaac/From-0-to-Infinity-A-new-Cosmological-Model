@@ -1,14 +1,17 @@
 import CosmologicalModel.Length
 
 /-!
-# Spherical Minkowski embedding induced by the curve's proper length
+# Active DOC-0006 spherical Minkowski embedding
 
-This module records the local coordinate-speed construction for a rotational
-spacelike hypersurface in 3+1-dimensional Minkowski space. Its radial induced
-metric is exactly the proper-length metric of the original curve. The global
-primitive functions, endpoint integrability, weighted three-dimensional
-volume classification, and global manifold questions are documented
-analytically in DOC-0006 and remain separate formalization targets.
+This module formalizes the local coordinate-speed construction for the active
+rotational spacelike hypersurface family in 3+1-dimensional Minkowski space.
+Its radial induced metric is exactly the proper-length metric of the original
+curve, and the prescribed coordinate speeds are positive on the common
+positive branch. The global radial primitives, unbounded-radius limits,
+weighted three-dimensional volume classification, future-cone placement,
+and global non-intersection questions remain separate Lean formalization
+targets. DOC-0006 is not marked fully verified until those mathematical
+results stated in its next revision have exact Lean proofs.
 -/
 
 namespace CosmologicalModel.SphericalEmbedding

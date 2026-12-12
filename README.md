@@ -1,6 +1,6 @@
 # From Zero to Infinity: A New Cosmological Model
 
-> **Current status (12 December 2026):** The active research direction is a time-dependent spherical foliation of flat Minkowski spacetime built from the original curve. The target is finite, strictly positive initial spatial volume and infinite volume on every positive-time slice. The single-slice spherical construction in DOC-0006 supplies useful analytic slice estimates but is superseded as the active spacetime model. The Lean project passes its full pinned build and forbidden-placeholder scan on commit ccd7b4aa5beab3262ff2a078f4617e6bd0bc3569 (CI run #48920611922). It verifies the original radial slice identity and the generic time-radial determinant/Jacobian identity. The actual family-specific Jacobian sign, global foliation, and volume integrals remain open.
+> **Current status (12 December 2026):** The active geometric construction is restored to DOC-0006: a parameterized family of spherical spacelike hypersurfaces in flat 3+1-dimensional Minkowski space, generated from the original curve. Its local radial proper-length identity is Lean-verified. The DOC-0006 analytic argument gives finite positive critical volume and infinite volume above the critical parameter, but the global radius and three-dimensional volume integral claims are not yet fully formalized in Lean. No newer constant-Minkowski-time foliation is being used as the active model.
 
 **Current target:**
 
@@ -10,7 +10,7 @@
 V(t)=\infty\quad\text{for every }t>0.
 ```
 
-This is a research objective, not yet a theorem about a completed global spacetime foliation.
+This is the intended volume classification. The three-dimensional integral theorems remain marked PARTIAL until their exact statements and proofs are formalized in Lean.
 
 ## Verification status
 
@@ -150,17 +150,41 @@ A three-dimensional volume requires a specified spatial metric, including its tr
 Likewise, a non-uniform limit of total lengths or volumes on a noncompact domain does not by itself prove a change of spatial topology or the physical creation of new spatial points. These are separate mathematical and physical questions and will be treated separately.
 
 
-## Active direction: flat spherical foliation
+## Active construction: DOC-0006 spherical Minkowski hypersurfaces
 
-We seek a time-dependent family of rotational spacelike hypersurfaces in one flat (3+1)-dimensional Minkowski spacetime. The spatial meridian on each slice must preserve the original curve's proper-length density:
+The active geometric model is the spherical Minkowski construction in DOC-0006. For the original curve, write its proper-length density as
 
 ```math
-d\ell_t^2=
-\sigma_{1+t}(x)^2\,dx^2+
-R_{1+t}(x)^2\,d\Omega^2.
+\sigma_a(x)=\sqrt{(y'_a(x))^2-1}.
 ```
 
-The required volume classification is
+Choose
+
+```math
+q_a(x)=\frac1x+(a-1)x^2,
+\qquad
+R'_a(x)=\sqrt{\sigma_a(x)^2+q_a(x)^2},
+\qquad
+T'_a(x)=q_a(x).
+```
+
+The induced radial metric is exactly
+
+```math
+-dT_a^2+dR_a^2=\sigma_a(x)^2\,dx^2,
+```
+
+so the spherical spatial metric is
+
+```math
+d\ell_a^2=\sigma_a(x)^2\,dx^2+R_a(x)^2d\Omega^2.
+```
+
+This selected embedding has ambient Minkowski time varying with the radial parameter because (T'_a=q_a>0); it is not a constant-ambient-time slice. The time/radius prescription is part of DOC-0006 and will not be silently replaced by the constant-time construction.
+
+The analytic radius estimates are direct: at (a=1), (R'_1\geq1/x), so the critical radius is unbounded; for (a>1), (R'_a\geq(a-1)x^2), so every supercritical radius is also unbounded. The original curve's meridian length is finite at (a=1) and infinite for (a>1), as proved in DOC-0002 and DOC-0003.
+
+With (a=1+t), the intended spatial-volume result is
 
 ```math
 0\lt V(0)\lt\infty,
@@ -168,24 +192,10 @@ The required volume classification is
 V(t)=\infty\quad(t>0).
 ```
 
-DOC-0006 established a useful single-slice construction with finite positive volume at the critical parameter and infinite volume above it. It did not establish that the slices fit together without intersection into one four-dimensional foliation. Its particular boost function is therefore a slice-level precursor, not the finished spacetime model.
+DOC-0006 provides an analytic proof of this volume classification. The spherical volume integral, the global radius primitives, and the radius-growth estimates are not yet fully formalized in Lean, so the document remains **PARTIAL**. The family has not yet been proved to be globally non-intersecting or to foliate an entire Minkowski region. We therefore do not claim a completed global spacetime foliation or an Einstein-equation cosmological solution.
 
-For a radial Minkowski map ((t,x)\mapsto(T(t,x),R(t,x))), define
-
-```math
-J=T_tR_x-T_xR_t.
-```
-
-The pulled-back time-radial metric block has determinant
-
-```math
-\det(g_{AB})=-J^2.
-```
-
-Thus (J\ne0) is the local nondegeneracy condition. [FlatSphericalFoliation.lean](lean/CosmologicalModel/FlatSphericalFoliation.lean) now formalizes this determinant identity and reuses the curve-preserving radial metric identity. It does **not** yet prove that our particular parameterized family has (J\ne0) everywhere, is globally injective, or covers a global spacetime region.
-
-The immediate work is to choose the time/radius primitives so that the slices are strictly nested, prove the family-specific Jacobian has one sign, and then formalize the finite-positive / infinite volume classification in Lean. Only after these steps can the flat spacetime foliation be claimed.
-
+The Lean module [SphericalEmbedding.lean](lean/CosmologicalModel/SphericalEmbedding.lean) currently verifies the local radial identity and positivity of the prescribed coordinate speeds. The next formalization targets are the global primitives, unbounded ambient radius for every parameter, and the finite-positive / infinite volume integrals. A revised DOC-0006 PDF will be built only after every mathematical result stated in that revision has been formalized and the full pinned Lean build passes.
+ 
 ## Einstein cosmological model: research programme
 
 The next stage is to promote this local coordinate metric to a globally defined smooth Lorentzian manifold, then calculate its connection and curvature and test whether a physically acceptable stress-energy tensor can support it.
@@ -233,16 +243,15 @@ No **sorry**, **admit**, or user-defined axioms are permitted in accepted Lean p
 - [DOC-0006 — Spherical Minkowski Hypersurface Generated by the Curve (PDF)](docs/0006-spherical-minkowski-hypersurface.pdf)
 - [DOC-0006 editable TeX source](docs/0006-spherical-minkowski-hypersurface.tex)
 
-DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 establish the divergent and finite regimes of the one-dimensional proper length. DOC-0006 develops the active spherical Minkowski hypersurface. DOC-0004 is retained only as a historical record of the superseded torus alternative.
+DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 establish the divergent and finite regimes of the one-dimensional proper length. DOC-0006 develops the active spherical Minkowski hypersurface. 
 
 ## Formalization and source files
 
 - [Lean project](lean/) — pinned Lean and Mathlib project.
 - [Curve foundation](lean/CosmologicalModel/Curve.lean) — curve definitions and derivative/spacelikeness theorems.
 - [Proper-length analysis](lean/CosmologicalModel/Length.lean) — induced density, Lean-verified divergence for a greater than one, and Lean-verified finite integrability at a = 1 using endpoint and tail majorants.
-- [Spherical slice construction](lean/CosmologicalModel/SphericalEmbedding.lean) — local radial identity used by the earlier DOC-0006 slice model.
-- [Flat spherical foliation](lean/CosmologicalModel/FlatSphericalFoliation.lean) — the generic radial spacetime determinant/Jacobian identity; family-specific foliation conditions remain open.
+- [Spherical Minkowski construction](lean/CosmologicalModel/SphericalEmbedding.lean) — active DOC-0006 model; exact local radial identity and coordinate-speed positivity are Lean-verified.
 - [Formalization status and claim inventory](lean/FORMALIZATION_STATUS.md) — theorem-by-theorem verification status.
 - [Document inventory](docs/README.md) — source PDFs and editable TeX.
 
-The original curve and its one-dimensional length classification are formalized. The active target is a flat spherical foliation with finite positive initial volume and infinite volume at every positive time. The generic Jacobian determinant identity is now Lean-verified; the particular global foliation, slice-volume integrals, and global embedding remain open. No novelty or completed cosmological solution is claimed at this stage.
+The original curve and its one-dimensional length classification are formalized. DOC-0006 is again the active geometric construction. Its local induced-metric identity is Lean-verified; the global radius and three-dimensional volume-integral claims remain PARTIAL, and a global non-intersecting foliation is still open. No novelty or completed Einstein-equation cosmological solution is claimed at this stage.
