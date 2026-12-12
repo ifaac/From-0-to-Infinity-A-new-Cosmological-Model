@@ -140,19 +140,27 @@ DOC-0006 records a useful spherical slice construction whose meridian preserves 
 
 ## Active programme: flat spherical foliation
 
-The active target is a one-parameter family of spherical spacelike hypersurfaces embedded as a foliation of a region of flat (3+1)-dimensional Minkowski spacetime. The curve parameter is shifted so that (a(t)=1+t). The required spatial-volume classification is
+The active target is a one-parameter family of spherical spacelike hypersurfaces embedded as a foliation of a region of flat three-plus-one-dimensional Minkowski spacetime. The curve parameter is shifted according to the time parameter by adding one. The required spatial-volume classification is
 
-[
-0<V(0)<\infty,\qquad V(t)=\infty\quad(t>0).
-]
+```math
+0\lt V(0)\lt\infty,\qquad V(t)=\infty\quad(t>0).
+```
 
 Zero initial volume is **not** the target.
 
-For a radial coordinate map ((t,x)\mapsto(T(t,x),R(t,x))), let
-[
+For a radial coordinate map from time and radius parameters to Minkowski time and radius, let its Jacobian be
+
+```math
 J=T_tR_x-T_xR_t.
-]
-The exact time-radial block of the pulled-back Minkowski metric has determinant (-J^2). This is a local algebraic identity; the particular family must still be shown to have (J\ne0) everywhere and to be globally injective.
+```
+
+The exact time-radial block of the pulled-back Minkowski metric has determinant
+
+```math
+\det(g_{AB})=-J^2.
+```
+
+This is a local algebraic identity; the particular family must still be shown to have a nonzero Jacobian everywhere and to be globally injective.
 
 | Claim ID | Claim | Lean declaration | Status |
 |---|---|---|---|
