@@ -114,9 +114,9 @@ The mathematical-notes workflow first runs the pinned Lean toolchain, the forbid
 
 - Lean toolchain: `leanprover/lean4:v4.36.0`
 - Mathlib revision: `v4.36.0`
-- Previous successful source commit: `59cce85bb6e73c4ec65ffa7d2f1b487757479374`
-- Previous GitHub Actions run: [#48923470261 — successful full build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48923470261)
-- That run passed the forbidden-placeholder scan and the complete pinned `lake build`. It verifies the curve and one-dimensional length results, plus the active DOC-0006 local radial identity and speed-positivity declarations. It does not prove the global radius primitive, the spherical volume integrals, future-cone placement, or a global non-intersecting foliation. A fresh run is required for the cleaned active project.
+- Verified source commit: `744a477fb2622b8fd84d4201c3e6b40aa8e9825b`
+- GitHub Actions run: [#48925469044 — successful guarded Lean build and PDF workflow](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48925469044)
+- This run passed the forbidden-placeholder scan and the complete pinned `lake build` (18,258 build jobs) before PDF compilation. It verifies the active aggregate: the curve and one-dimensional length results, plus the DOC-0006 local radial identity and coordinate-speed positivity. It does not prove the global radius primitive, the spherical volume integrals, future-cone placement, or a global non-intersecting foliation. The same workflow compiled the FORMALIZED papers DOC-0001 through DOC-0003 and explicitly withheld DOC-0006 because its ledger status is PARTIAL.
 
 The verification record is tied to the exact source commit above. Subsequent metadata-only changes may produce a newer repository commit; the proof sources themselves must continue to pass the same pinned build and placeholder scan.
 

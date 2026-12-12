@@ -11,7 +11,7 @@ A new PDF revision is not published until every mathematical result stated in th
 - Lean module: [CosmologicalModel/Curve.lean](../lean/CosmologicalModel/Curve.lean)
 - Scope: domain and radicand, differentiability, derivative formula, squared-slope identity, spacelike character.
 - Status: **FORMALIZED**.
-- Formal verification: [Lean CI run #48923470261](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48923470261) passed on source commit `59cce85bb6e73c4ec65ffa7d2f1b487757479374`. The current cleaned project is being rebuilt separately.
+- Formal verification: the cleaned active project passed the full pinned Lean build and forbidden-placeholder scan in [guarded workflow run #48925469044](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48925469044), on source commit `744a477fb2622b8fd84d4201c3e6b40aa8e9825b`.
 
 ## DOC-0002 — Divergence of the Proper-Length Tail
 
@@ -20,7 +20,7 @@ A new PDF revision is not published until every mathematical result stated in th
 - Lean module: [CosmologicalModel/Length.lean](../lean/CosmologicalModel/Length.lean)
 - Scope: positive lower bound for the length density, continuity and integrability on compact interior intervals, finite-interval comparison, and divergence of every unbounded interior tail when a > 1.
 - Status: **FORMALIZED**.
-- Formal verification: included in the full Lean build above.
+- Formal verification: included in the same full pinned Lean build linked under DOC-0001.
 
 ## DOC-0003 — Finite Proper Length at the Critical Parameter a = 1
 
@@ -39,7 +39,7 @@ A new PDF revision is not published until every mathematical result stated in th
 - Lean module: [CosmologicalModel/SphericalEmbedding.lean](../lean/CosmologicalModel/SphericalEmbedding.lean)
 - Scope: rotational spacelike hypersurfaces in flat Minkowski space, exact curve-preserving radial metric, unbounded ambient radius, finite positive critical volume, and infinite supercritical volume.
 - Status: **PARTIAL**. The local radial identity and positivity of the coordinate speeds are formalized. The global radius primitive, unbounded-radius limits, weighted three-dimensional volume integrals, and future-cone placement are not yet fully Lean-verified.
-- PDF status: the existing file is retained as the earlier analytical release. The workflow will not replace it until every result stated in the next revision is Lean-verified.
+- PDF status: the existing file is retained as an earlier analytical release, not a newly Lean-certified edition. It contains an old remark about a zero-volume initial state; that remark reflects a superseded objective and is no longer the project's target. The current target is finite, strictly positive initial volume. The workflow will not replace this PDF until every mathematical result in the corrected revision is Lean-verified.
 
 ## DOC-0006 verification targets
 
