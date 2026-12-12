@@ -15,6 +15,9 @@ Jacobian or that its slices form a global foliation.
 
 namespace CosmologicalModel.FlatSphericalFoliation
 
+open CosmologicalModel.Length
+open CosmologicalModel.SphericalEmbedding
+
 /-- The Jacobian of the radial map (t,x) ↦ (T(t,x), R(t,x)). -/
 def radialJacobian (Tt Tx Rt Rx : ℝ) : ℝ :=
   Tt * Rx - Tx * Rt
