@@ -108,6 +108,68 @@ theorem profileGap_pos {a u : ℝ}
   unfold curveProfile
   exact sub_pos.mpr (Real.sqrt_lt_sqrt (le_of_lt hrad) hradlt)
 
+
+/-- Rationalization of the positive profile gap. -/
+theorem profileGap_rationalized {a u : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    profileGap a u =
+      1 / (a * u ^ 2 * (asymptoticProfile a u + curveProfile a u)) := by
+  have hrad := curveProfile_radicand_pos ha hu hdom
+  have hp : 0 < a * u ^ 2 := mul_pos ha (sq_pos_of_pos hu)
+  have hfpos : 0 < curveProfile a u := Real.sqrt_pos.2 hrad
+  have hgpos : 0 < asymptoticProfile a u :=
+    mul_pos (Real.sqrt_pos.2 ha) hu
+  have hsum : 0 < asymptoticProfile a u + curveProfile a u :=
+    add_pos hgpos hfpos
+  have hgSq : asymptoticProfile a u ^ 2 = a * u ^ 2 := by
+    unfold asymptoticProfile
+    rw [mul_pow, Real.sq_sqrt (le_of_lt ha)]
+  have hfSq : curveProfile a u ^ 2 =
+      a * u ^ 2 - 1 / (a * u ^ 2) := by
+    unfold curveProfile
+    exact Real.sq_sqrt (le_of_lt hrad)
+  have hdiff :
+      asymptoticProfile a u ^ 2 - curveProfile a u ^ 2 =
+        1 / (a * u ^ 2) := by
+    rw [hgSq, hfSq]
+    ring
+  unfold profileGap
+  calc
+    asymptoticProfile a u - curveProfile a u =
+        (asymptoticProfile a u ^ 2 - curveProfile a u ^ 2) /
+          (asymptoticProfile a u + curveProfile a u) := by
+            field_simp [ne_of_gt hsum]
+    _ = (1 / (a * u ^ 2)) /
+          (asymptoticProfile a u + curveProfile a u) := by rw [hdiff]
+    _ = 1 / (a * u ^ 2 *
+          (asymptoticProfile a u + curveProfile a u)) := by
+            field_simp [ne_of_gt hp, ne_of_gt hsum]
+
+/-- The gap has the inverse-cubic bound used in the global positivity estimate. -/
+theorem profileGap_le_inverse_asymptoticProduct {a u : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    profileGap a u ≤ 1 / (a * u ^ 2 * (Real.sqrt a * u)) := by
+  have hrad := curveProfile_radicand_pos ha hu hdom
+  have hp : 0 < a * u ^ 2 := mul_pos ha (sq_pos_of_pos hu)
+  have hgpos : 0 < Real.sqrt a * u := mul_pos (Real.sqrt_pos.2 ha) hu
+  have hfpos : 0 < curveProfile a u := Real.sqrt_pos.2 hrad
+  have hdenLarge :
+      0 < a * u ^ 2 * (asymptoticProfile a u + curveProfile a u) :=
+    mul_pos hp (add_pos (by simpa [asymptoticProfile] using hgpos) hfpos)
+  have hdenSmall : 0 < a * u ^ 2 * (Real.sqrt a * u) :=
+    mul_pos hp hgpos
+  rw [profileGap_rationalized ha hu hdom]
+  apply (div_le_div_iff₀ hdenLarge hdenSmall).2
+  have hsmalllarge :
+      a * u ^ 2 * (Real.sqrt a * u) ≤
+        a * u ^ 2 * (asymptoticProfile a u + curveProfile a u) := by
+    have hfnonneg : 0 ≤ curveProfile a u := Real.sqrt_nonneg _
+    change a * u ^ 2 * (Real.sqrt a * u) ≤
+      a * u ^ 2 * (Real.sqrt a * u + curveProfile a u)
+    exact mul_le_mul_of_nonneg_left
+      (le_add_of_nonneg_right hfnonneg) hp.le
+  simpa using hsmalllarge
+
 /-- The slope of the original profile strictly exceeds its asymptotic slope. -/
 theorem slopeExcess_pos {a u : ℝ}
     (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
@@ -124,7 +186,6 @@ theorem slopeExcess_pos {a u : ℝ}
         a * (a * u ^ 2 - 1 / (a * u ^ 2)) =
         3 / u ^ 2 + 1 / (a ^ 2 * u ^ 6) := by
     field_simp [ne_of_gt ha, ne_of_gt hu]
-    <;> ring
   have hfSq : curveProfile a u ^ 2 =
       a * u ^ 2 - 1 / (a * u ^ 2) := by
     unfold curveProfile
@@ -153,7 +214,6 @@ theorem surfaceHeight_center (a u : ℝ) :
     surfaceHeight a u 0 = curveProfile a u := by
   unfold surfaceHeight profileGap asymptoticProfile taperWeight taperArgument
   simp [Real.exp_zero]
-  <;> ring
 
 /--
 The induced radial Gram determinant admits an exact algebraic Gaussian-taper
