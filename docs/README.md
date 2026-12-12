@@ -35,6 +35,16 @@ Do not replace an original PDF silently. New revisions receive a new version rec
 - Scope: exact density-square identity, endpoint and tail majorants, and integrability of the proper-length density over the full positive branch.
 - Formal verification: [Lean CI run #48903813229](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48903813229) passed on source commit `3df04b293c0d222107f2e802ab83015bdc6e435d`.
 
+
+## DOC-0004 — Candidate Spatial Coordinate Metric and Zero-to-Infinite Cutoff Volume
+
+- PDF: [0004-candidate-spatial-coordinate-volume.pdf](0004-candidate-spatial-coordinate-volume.pdf)
+- TeX source: [0004-candidate-spatial-coordinate-volume.tex](0004-candidate-spatial-coordinate-volume.tex)
+- Lean module: [CosmologicalModel/SpatialVolume.lean](../lean/CosmologicalModel/SpatialVolume.lean)
+- Scope: local product-coordinate metric matrix, determinant-derived density, positive-time definiteness, initial degeneracy, torus coordinate-area factor, and the zero-to-infinite finite-cutoff coordinate-volume theorem.
+- Explicit exclusions: global torus quotient atlas and Riemannian volume measure; Lorentzian spacetime extension; Einstein tensor and stress-energy consistency.
+- Formal verification: [Lean CI run #48906945394](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48906945394) passed on source commit `9966a55465968f6d90182b9685e9da5616f83ba4`.
+
 ## DOC-0001 revision history
 
 - **v1.1 — 12 December 2026:** Added a plotted comparison of the positive branches for the illustrative parameter values a = 1 and a = 2. Open circles identify the excluded lower boundary points. The figure is illustrative and does not expand the paper's Lean-formalized mathematical scope.
@@ -47,3 +57,7 @@ Do not replace an original PDF silently. New revisions receive a new version rec
 ## DOC-0003 revision history
 
 - **v1.0 — 12 December 2026:** First release. The endpoint and tail estimates and integrability over the full critical branch a = 1 are Lean-verified.
+
+## DOC-0004 revision history
+
+- **v1.0 — 12 December 2026:** First release. The product-coordinate metric determinant and the zero-to-infinite truncated coordinate-volume classification are Lean-verified. Global manifold and spacetime claims remain open.
