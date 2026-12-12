@@ -29,6 +29,7 @@ A successful build proves only declarations imported by the project. It does not
 | DOC-0002 | [0002-divergence-of-proper-length-tail.pdf](../docs/0002-divergence-of-proper-length-tail.pdf) | [0002-divergence-of-proper-length-tail.tex](../docs/0002-divergence-of-proper-length-tail.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 | DOC-0003 | [0003-finite-proper-length-at-a-one.pdf](../docs/0003-finite-proper-length-at-a-one.pdf) | [0003-finite-proper-length-at-a-one.tex](../docs/0003-finite-proper-length-at-a-one.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 | DOC-0004 | [0004-candidate-spatial-coordinate-volume.pdf](../docs/0004-candidate-spatial-coordinate-volume.pdf) | [0004-candidate-spatial-coordinate-volume.tex](../docs/0004-candidate-spatial-coordinate-volume.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean`, `CosmologicalModel/SpatialVolume.lean` | PARTIAL |
+| DOC-0005 | [0005-candidate-spacetime-coordinate-metric.pdf](../docs/0005-candidate-spacetime-coordinate-metric.pdf) | [0005-candidate-spacetime-coordinate-metric.tex](../docs/0005-candidate-spacetime-coordinate-metric.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean`, `CosmologicalModel/SpatialVolume.lean`, `CosmologicalModel/Spacetime.lean` | PARTIAL |
 
 ## DOC-0001 claim inventory
 
@@ -106,6 +107,23 @@ DOC-0004 records a candidate spatial metric in a product coordinate chart and pr
 | COORD-008 | A global smooth torus quotient atlas and global Riemannian volume measure are constructed and identified with the coordinate calculation. | Pending | OPEN |
 
 
+
+## DOC-0005 claim inventory
+
+DOC-0005 formalizes a candidate four-dimensional diagonal coordinate matrix and its pointwise sign pattern. It is marked PARTIAL because no global Lorentzian manifold, tensor-field smoothness, connection, curvature, or Einstein-field-equation result is proved.
+
+| Claim ID | Claim | Lean declaration | Status |
+|---|---|---|---|
+| SPACETIME-001 | The four diagonal coordinate coefficients define the candidate local spacetime matrix in time, radial, and two angular directions. | `spacetimeMetricDiagonal`, `spacetimeMetricMatrix` | FORMALIZED |
+| SPACETIME-002 | The coordinate determinant is the negative of the squared radial density times the square of time. | `spacetimeMetricMatrix_det` | FORMALIZED |
+| SPACETIME-003 | For positive time on the common branch, the diagonal has exactly one negative coefficient and three positive coefficients. | `spacetimeMetricMatrix_sign_pattern` | FORMALIZED |
+| SPACETIME-004 | The candidate coordinate matrix is nondegenerate for positive time and degenerate at zero time. | `spacetimeMetricMatrix_det_ne_zero`, `spacetimeMetricMatrix_zero_det_eq_zero` | FORMALIZED |
+| SPACETIME-005 | The candidate coordinate matrix is symmetric. | `spacetimeMetricMatrix_isSymm` | FORMALIZED |
+| SPACETIME-006 | A globally defined Lorentzian manifold and smooth Lorentzian tensor field realizing these local coefficients are constructed. | Pending | OPEN |
+| SPACETIME-007 | The Levi-Civita connection, curvature, and Einstein tensor are computed and formalized. | Pending | OPEN |
+| SPACETIME-008 | A stress-energy source satisfying the Einstein equations, covariant conservation, and specified energy conditions is established. | Pending | OPEN |
+
+
 ## Cosmological construction
 
 | Claim ID | Claim | Status |
@@ -116,7 +134,9 @@ DOC-0004 records a candidate spatial metric in a product coordinate chart and pr
 | SPACE-002 | A global spatial-volume function defined as the Riemannian volume of each complete spatial slice. | PARTIAL |
 | SPACE-002a | For the candidate coordinate model with parameter one plus time and the fixed torus coordinate-area factor, every finite-cutoff volume is zero at time zero and the truncated coordinate volumes tend to positive infinity as the radial cutoff tends to infinity at every positive time. | `parameterAtTime`, `torusCoordinateArea`, `truncatedSpatialVolumeAtTime`, `truncatedSpatialVolumeAtTime_zero`, `truncatedSpatialVolumeAtTime_tendsto_atTop` | FORMALIZED |
 | SPACE-002b | Identification of the coordinate-cutoff limit with the global Riemannian volume measure on a rigorously defined complete spatial manifold. | Pending | OPEN |
-| GR-001 | A four-dimensional Lorentzian metric extending the spatial slices, with a nondegenerate metric for positive time and a justified initial-boundary interpretation. | OPEN |
+| GR-001 | A four-dimensional Lorentzian metric extending the spatial slices as a global smooth tensor field, with a justified initial-boundary interpretation. | PARTIAL |
+| GR-001a | The candidate diagonal coordinate matrix is symmetric, has one negative and three positive diagonal entries at every positive time on x > 1, and is nondegenerate there. Its determinant vanishes at zero time. | `spacetimeMetricMatrix`, `spacetimeMetricMatrix_sign_pattern`, `spacetimeMetricMatrix_det`, `spacetimeMetricMatrix_det_ne_zero`, `spacetimeMetricMatrix_zero_det_eq_zero`, `spacetimeMetricMatrix_isSymm` | FORMALIZED |
+| GR-001b | A global Lorentzian manifold, smooth tensor-field construction, and admissible extension from the degenerate initial slice. | Pending | OPEN |
 | GR-002 | Einstein tensor and the required stress-energy tensor for that spacetime metric. | OPEN |
 | GR-003 | Stress-energy conservation, regularity, and the relevant energy conditions. | OPEN |
 | INITIAL-001 | A defined degenerate zero-volume initial slice is formally represented by the candidate coordinate metric; its admissible extension as initial data for a spacetime solution remains open. | PARTIAL |
@@ -127,9 +147,9 @@ DOC-0004 records a candidate spatial metric in a product coordinate chart and pr
 
 - Lean toolchain: `leanprover/lean4:v4.36.0`
 - Mathlib revision: `v4.36.0`
-- Verified source commit: `9966a55465968f6d90182b9685e9da5616f83ba4`
-- GitHub Actions run: [#48906945394 — successful full build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48906945394)
-- The run passed the forbidden-placeholder scan and `lake build` for all 18,258 build jobs. It includes the complete one-dimensional length classification and the candidate spatial coordinate-metric determinant, degeneracy/positivity, and time-dependent truncated coordinate-volume theorems.
+- Verified source commit: `d92836a4b67f0383b9c486a7447e70e6bb625c2d`
+- GitHub Actions run: [#48908647324 — successful full build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48908647324)
+- The run passed the forbidden-placeholder scan and `lake build` for all 18,258 build jobs. It includes the full one-dimensional length classification, the candidate spatial coordinate metric and truncated coordinate-volume theorems, and the candidate spacetime coordinate matrix, signature, symmetry, and determinant theorems.
 
 The verification record is tied to the exact source commit above. Subsequent metadata-only changes may produce a newer repository commit; the proof sources themselves must continue to pass the same pinned build and placeholder scan.
 
