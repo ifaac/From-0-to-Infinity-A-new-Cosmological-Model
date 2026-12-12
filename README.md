@@ -1,6 +1,6 @@
 # From Zero to Infinity: A New Cosmological Model
 
-> **Current status (12 December 2026):** The pinned Lean project passes its complete build and forbidden-placeholder scan on commit 3df04b293c0d222107f2e802ab83015bdc6e435d (CI run #48903813229). The one-dimensional proper-length classification is now fully formalized: total length is finite for a = 1, while every unbounded interior tail diverges for a > 1. Three-dimensional spatial geometry and the Einstein-field-equation model remain open.
+> **Current status (12 December 2026):** The pinned Lean project passes its complete build and forbidden-placeholder scan on commit 9966a55465968f6d90182b9685e9da5616f83ba4 (CI run #48906945394). The one-dimensional proper-length classification is formalized. A candidate local three-dimensional coordinate metric is also formalized, including its determinant, initial degeneracy, positive-time definiteness, and zero-to-infinite truncated coordinate-volume behavior. The global torus manifold/volume measure and the Einstein-field-equation model remain open.
 
 **Status (12 December 2026):** The target
 
@@ -149,6 +149,58 @@ A three-dimensional volume requires a specified spatial metric, including its tr
 
 Likewise, a non-uniform limit of total lengths or volumes on a noncompact domain does not by itself prove a change of spatial topology or the physical creation of new spatial points. These are separate mathematical and physical questions and will be treated separately.
 
+
+## Candidate spatial-coordinate model
+
+The next geometric step is now represented by an explicit candidate in a product coordinate chart. Use the common open radial branch x greater than one and two periodic angular coordinates for a flat two-torus. Set the time-dependent parameter to one plus time. The candidate spatial line element is
+
+```math
+h_t
+=
+\sigma_{1+t}(x)^2\,dx^2
++
+t\,(d\theta^2+d\phi^2),
+\qquad
+t\geq0,
+\quad x>1,
+```
+
+where the proper-length density is the one already defined and proved in the length module. In the radial and two angular coordinate directions, its metric matrix is diagonal:
+
+```math
+\operatorname{diag}
+\left(
+\sigma_{1+t}(x)^2,\ t,\ t
+\right).
+```
+
+The determinant-derived coordinate density is
+
+```math
+\sqrt{\det h_t}
+=
+t\,\sigma_{1+t}(x).
+```
+
+The two torus angles each have period 2 pi, so the fixed angular-coordinate area factor is 4 pi squared. For a finite radial cutoff R, the coordinate volume is therefore
+
+```math
+V_R(t)
+=
+4\pi^2
+\int_1^R
+t\,\sigma_{1+t}(x)\,dx.
+```
+
+The Lean project proves the following statements for this candidate:
+
+- At time zero, the transverse coefficients vanish, the spatial matrix is positive semidefinite with zero determinant, and every finite-cutoff coordinate volume is exactly zero.
+- At every positive time, the spatial matrix is positive definite at every radial point x greater than one.
+- At every positive time, the finite-cutoff coordinate volume tends to positive infinity as R tends to infinity. The comparison theorem gives the lower bound by 4 pi squared times time to the power three halves times R minus one.
+
+This is now a **Lean-verified coordinate-volume construction**, not yet a globally formalized Riemannian manifold. In particular, the Lean module has not yet constructed the quotient atlas and global measure of the two-torus or proved that the coordinate cutoff limit is the global Riemannian volume. Those remain explicit formalization targets. The degeneracy at time zero is intentional in this candidate and must be treated as an initial singular slice, not as a regular positive-definite spatial metric.
+
+
 ## Einstein cosmological model: research programme
 
 The next stage is to construct a four-dimensional Lorentzian metric from the spatial geometry motivated by the curve, rather than importing a standard cosmology and identifying it with the proposed theory.
@@ -201,7 +253,7 @@ The paper formalizes the local differential geometry of the proposed curve. The 
 - [Lean project](lean/) — pinned Lean and Mathlib project.
 - [Curve foundation](lean/CosmologicalModel/Curve.lean) — curve definitions and derivative/spacelikeness theorems.
 - [Proper-length analysis](lean/CosmologicalModel/Length.lean) — induced density, Lean-verified divergence for a greater than one, and Lean-verified finite integrability at a = 1 using endpoint and tail majorants.
-- [Candidate spatial-volume density](lean/CosmologicalModel/SpatialVolume.lean) — initial torus-product density, zero at a = 1, positive lower bound and continuity for a > 1; full metric determinant and volume integral remain open.
+- [Candidate spatial-volume geometry](lean/CosmologicalModel/SpatialVolume.lean) — local diagonal coordinate metric, determinant-derived density, positive-time definiteness, initial degeneracy, and Lean-verified truncated coordinate-volume classification; the global torus atlas and Riemannian volume measure remain open.
 - [Formalization status and claim inventory](lean/FORMALIZATION_STATUS.md) — theorem-by-theorem verification status.
 - [Document inventory](docs/README.md) — source PDFs and editable TeX.
 
