@@ -1,293 +1,293 @@
-\\documentclass[10pt,a4paper]{article}
-\\usepackage[margin=0.82in]{geometry}
-\\usepackage{amsmath,amssymb,amsthm,mathtools}
-\\usepackage[T1]{fontenc}
-\\usepackage{lmodern}
-\\usepackage{microtype}
-\\usepackage[hidelinks]{hyperref}
-\\usepackage{enumitem}
-\\usepackage{xcolor}
-\\setlist[itemize]{nosep,leftmargin=2em}
-\\setlist[enumerate]{nosep,leftmargin=2em}
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.82in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\setlist[itemize]{nosep,leftmargin=2em}
+\setlist[enumerate]{nosep,leftmargin=2em}
 
-\\title{A Curve-Generated Gaussian-Tapered Hyperbolic Spacelike Hypersurface\\\\
-\\large Finite Critical Measure and Infinite Supercritical Measure in Every Finite Dimension}
-\\author{Research manuscript\\\\Lean module: \\texttt{CosmologicalModel.CurveGeneratedHyperbolic}}
-\\date{13 December 2026}
+\title{A Curve-Generated Gaussian-Tapered Hyperbolic Spacelike Hypersurface\\
+\large Finite Critical Measure and Infinite Supercritical Measure in Every Finite Dimension}
+\author{Research manuscript\\Lean module: \texttt{CosmologicalModel.CurveGeneratedHyperbolic}}
+\date{13 December 2026}
 
-\\newtheorem{theorem}{Theorem}
-\\newtheorem{lemma}{Lemma}
-\\newtheorem{definition}{Definition}
-\\theoremstyle{remark}
-\\newtheorem{remark}{Remark}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
 
-\\begin{document}
-\\maketitle
+\begin{document}
+\maketitle
 
-\\begin{center}
-\\fcolorbox{red!70!black}{red!5}{\\parbox{0.92\\textwidth}{\\centering\\textbf{PROVISIONAL ANALYTIC DRAFT -- NOT YET LEAN-VERIFIED.}\\\\
+\begin{center}
+\fcolorbox{red!70!black}{red!5}{\parbox{0.92\textwidth}{\centering\textbf{PROVISIONAL ANALYTIC DRAFT -- NOT YET LEAN-VERIFIED.}\\
 The spacelikeness and volume classifications are analytic research claims. They are not yet certified by the Lean development.}}
-\\end{center}
+\end{center}
 
-\\begin{abstract}
+\begin{abstract}
 We construct a family of spacelike hypersurfaces in flat higher-dimensional Minkowski spaces whose central meridian is exactly the original curve
-\\[
- f_a(u)=\\sqrt{a u^2-\\frac{1}{a u^2}},\\qquad a\\geq1,\\quad u>a^{-1/2}.
-\\]
-The transverse geometry is hyperbolic, expressed in Milne coordinates, while the additional spatial coordinate is a curve-dependent Gaussian interpolation between \\(f_a(u)\\) and its asymptotic profile \\(\\sqrt a\\,u\\). The taper is \\(\\exp(-(ur)^2)\\). We give an analytic positive-definiteness estimate for the induced metric. At the critical parameter, the induced volume is finite and strictly positive for every finite hyperbolic section dimension \\(n\\geq1\\). For every \\(a>1\\), the total induced volume is infinite for every \\(n\\geq1\\). The construction therefore supplies the desired finite-critical / infinite-supercritical measure classification at each finite dimensional stage. The central curve, its proper-length density, and the hyperbolic radial invariant \\(u^2=T^2-|\\mathbf X|^2\\) are retained exactly. The document is a provisional analytic draft; derivative and improper-integral proofs remain to be formalized in Lean.
-\\end{abstract}
+\[
+ f_a(u)=\sqrt{a u^2-\frac{1}{a u^2}},\qquad a\geq1,\quad u>a^{-1/2}.
+\]
+The transverse geometry is hyperbolic, expressed in Milne coordinates, while the additional spatial coordinate is a curve-dependent Gaussian interpolation between \(f_a(u)\) and its asymptotic profile \(\sqrt a\,u\). The taper is \(\exp(-(ur)^2)\). We give an analytic positive-definiteness estimate for the induced metric. At the critical parameter, the induced volume is finite and strictly positive for every finite hyperbolic section dimension \(n\geq1\). For every \(a>1\), the total induced volume is infinite for every \(n\geq1\). The construction therefore supplies the desired finite-critical / infinite-supercritical measure classification at each finite dimensional stage. The central curve, its proper-length density, and the hyperbolic radial invariant \(u^2=T^2-|\mathbf X|^2\) are retained exactly. The document is a provisional analytic draft; derivative and improper-integral proofs remain to be formalized in Lean.
+\end{abstract}
 
-\\section{The original curve}
+\section{The original curve}
 
 The starting family is
-\\[
- f_a(u)=\\sqrt{a u^2-\\frac{1}{a u^2}},\\qquad a\\geq1,\\quad u>u_0(a):=a^{-1/2}.
-\\]
+\[
+ f_a(u)=\sqrt{a u^2-\frac{1}{a u^2}},\qquad a\geq1,\quad u>u_0(a):=a^{-1/2}.
+\]
 Its proper-length density in the original two-dimensional Minkowski meridian plane is
-\\[
- \\sigma_a(u)=\\sqrt{f_a'(u)^2-1}.
-\\]
+\[
+ \sigma_a(u)=\sqrt{f_a'(u)^2-1}.
+\]
 The existing Lean development proves
-\\[
- 0<\\int_1^\\infty\\sigma_1(u)\\,du<\\infty,
- \\qquad
- \\int_{a^{-1/2}}^\\infty\\sigma_a(u)\\,du=\\infty\\quad(a>1).
-\\]
-In particular, at \\(a=1\\) the meridian has finite intrinsic length even though its ambient coordinates escape to infinity.
+\[
+ 0<\int_1^\infty\sigma_1(u)\,du<\infty,
+ \qquad
+ \int_{a^{-1/2}}^\infty\sigma_a(u)\,du=\infty\quad(a>1).
+\]
+In particular, at \(a=1\) the meridian has finite intrinsic length even though its ambient coordinates escape to infinity.
 
 For later use define the asymptotic slope, profile gap, and slope excess:
-\\[
- g_a(u)=\\sqrt a\\,u,\\qquad
- d_a(u)=g_a(u)-f_a(u),\\qquad
- k_a(u)=f_a'(u)-\\sqrt a.
-\\]
-On the interior branch, \\(d_a(u)>0\\) and \\(k_a(u)>0\\). Rationalizing the profile gap gives the useful estimate
-\\[
- d_a(u)=\\frac{1}{a u^2(\\sqrt a\\,u+f_a(u))}
- \\leq\\frac{1}{a^{3/2}u^3}.
-\\]
+\[
+ g_a(u)=\sqrt a\,u,\qquad
+ d_a(u)=g_a(u)-f_a(u),\qquad
+ k_a(u)=f_a'(u)-\sqrt a.
+\]
+On the interior branch, \(d_a(u)>0\) and \(k_a(u)>0\). Rationalizing the profile gap gives the useful estimate
+\[
+ d_a(u)=\frac{1}{a u^2(\sqrt a\,u+f_a(u))}
+ \leq\frac{1}{a^{3/2}u^3}.
+\]
 
-\\section{Flat ambient space and hyperbolic coordinates}
+\section{Flat ambient space and hyperbolic coordinates}
 
-For an integer \\(n\\geq1\\), take flat Minkowski space of dimension \\(n+2\\):
-\\[
- ds_{\\rm amb}^2=-dT^2+|d\\mathbf X|^2+dZ^2,
- \\qquad \\mathbf X\\in\\mathbb R^n.
-\\]
-On the future timelike cone in the \\((T,\\mathbf X)\\) factor use Milne coordinates
-\\[
- T=u\\cosh r,\\qquad \\mathbf X=u\\sinh r\\,\\omega,
- \\qquad \\omega\\in S^{n-1}.
-\\]
-For \\(n\\geq2\\), \\(r\\geq0\\) is the hyperbolic radial coordinate. For \\(n=1\\), the two signs are represented by \\(S^0\\), equivalently by signed rapidity. The ambient metric becomes
-\\[
- ds_{\\rm amb}^2=-du^2+u^2dr^2+u^2\\sinh^2r\\,d\\Omega_{n-1}^2.
-\\]
-Thus the hyperbolic invariant \\(u^2=T^2-|\\mathbf X|^2\\) is retained; no Euclidean radial replacement is made.
+For an integer \(n\geq1\), take flat Minkowski space of dimension \(n+2\):
+\[
+ ds_{\rm amb}^2=-dT^2+|d\mathbf X|^2+dZ^2,
+ \qquad \mathbf X\in\mathbb R^n.
+\]
+On the future timelike cone in the \((T,\mathbf X)\) factor use Milne coordinates
+\[
+ T=u\cosh r,\qquad \mathbf X=u\sinh r\,\omega,
+ \qquad \omega\in S^{n-1}.
+\]
+For \(n\geq2\), \(r\geq0\) is the hyperbolic radial coordinate. For \(n=1\), the two signs are represented by \(S^0\), equivalently by signed rapidity. The ambient metric becomes
+\[
+ ds_{\rm amb}^2=-du^2+u^2dr^2+u^2\sinh^2r\,d\Omega_{n-1}^2.
+\]
+Thus the hyperbolic invariant \(u^2=T^2-|\mathbf X|^2\) is retained; no Euclidean radial replacement is made.
 
-\\section{The curve-generated Gaussian taper}
+\section{The curve-generated Gaussian taper}
 
 Set
-\\[
- w=ur,\\qquad A(u,r)=e^{-w^2},
-\\]
+\[
+ w=ur,\qquad A(u,r)=e^{-w^2},
+\]
 and define the additional spatial coordinate
-\\[
- \\boxed{F_a(u,r)=g_a(u)-d_a(u)A(u,r)
- =\\sqrt a\\,u-\\left(\\sqrt a\\,u-f_a(u)\\right)e^{-(ur)^2}.}
-\\]
+\[
+ \boxed{F_a(u,r)=g_a(u)-d_a(u)A(u,r)
+ =\sqrt a\,u-\left(\sqrt a\,u-f_a(u)\right)e^{-(ur)^2}.}
+\]
 The immersion is
-\\[
- \\boxed{\\Phi_{a,n}(u,r,\\omega)=
- \\bigl(u\\cosh r,\\ u\\sinh r\\,\\omega,\\ F_a(u,r)\\bigr).}
-\\]
-At the hyperbolic centre \\(r=0\\), \\(A=1\\), so
-\\[
- F_a(u,0)=g_a(u)-d_a(u)=f_a(u),\\qquad \\mathbf X=0,\\qquad T=u.
-\\]
+\[
+ \boxed{\Phi_{a,n}(u,r,\omega)=
+ \bigl(u\cosh r,\ u\sinh r\,\omega,\ F_a(u,r)\bigr).}
+\]
+At the hyperbolic centre \(r=0\), \(A=1\), so
+\[
+ F_a(u,0)=g_a(u)-d_a(u)=f_a(u),\qquad \mathbf X=0,\qquad T=u.
+\]
 The central meridian is therefore the original curve itself, with no change to its proper-length element:
-\\[
- -du^2+df_a(u)^2=\\sigma_a(u)^2du^2.
-\\]
-As \\(r\\to\\infty\\), the Gaussian tends to zero and \\(F_a(u,r)\\to g_a(u)=\\sqrt a\\,u\\). For \\(a>1\\), this produces a nonzero limiting radial coefficient; this feature is responsible for the infinite supercritical transverse measure.
+\[
+ -du^2+df_a(u)^2=\sigma_a(u)^2du^2.
+\]
+As \(r\to\infty\), the Gaussian tends to zero and \(F_a(u,r)\to g_a(u)=\sqrt a\,u\). For \(a>1\), this produces a nonzero limiting radial coefficient; this feature is responsible for the infinite supercritical transverse measure.
 
-\\section{Induced metric and global spacelikeness}
+\section{Induced metric and global spacelikeness}
 
-Differentiate \\(F_a\\). With
-\\[
- b_a(u,r)=k_a(u)+\\frac{2d_a(u)w^2}{u},
-\\]
+Differentiate \(F_a\). With
+\[
+ b_a(u,r)=k_a(u)+\frac{2d_a(u)w^2}{u},
+\]
 one obtains
-\\[
- (F_a)_u=\\sqrt a+A b_a,\\qquad
+\[
+ (F_a)_u=\sqrt a+A b_a,\qquad
  (F_a)_r=2u d_a A w.
-\\]
+\]
 The induced metric is
-\\[
-\\begin{aligned}
- d\\ell_{a,n}^2={}&\\bigl((F_a)_u^2-1\\bigr)du^2
- +2(F_a)_u(F_a)_r\\,du\\,dr\\\\
- &+\\bigl(u^2+(F_a)_r^2\\bigr)dr^2
- +u^2\\sinh^2r\\,d\\Omega_{n-1}^2.
-\\end{aligned}
-\\]
-Its radial \\((u,r)\\)-block determinant is
-\\[
-\\boxed{
-D_a(u,r)=u^2\\left[
- a-1+2\\sqrt a\\,A b_a+
- A^2\\left(b_a^2-4d_a^2w^2\\right)
-\\right].}
-\\]
+\[
+\begin{aligned}
+ d\ell_{a,n}^2={}&\bigl((F_a)_u^2-1\bigr)du^2
+ +2(F_a)_u(F_a)_r\,du\,dr\\
+ &+\bigl(u^2+(F_a)_r^2\bigr)dr^2
+ +u^2\sinh^2r\,d\Omega_{n-1}^2.
+\end{aligned}
+\]
+Its radial \((u,r)\)-block determinant is
+\[
+\boxed{
+D_a(u,r)=u^2\left[
+ a-1+2\sqrt a\,A b_a+
+ A^2\left(b_a^2-4d_a^2w^2\right)
+\right].}
+\]
 
-\\begin{lemma}[Profile estimates]
-For \\(a\\geq1\\) and \\(u>a^{-1/2}\\),
-\\[
- d_a(u)>0,\\qquad
- 0<d_a(u)\\leq\\frac{1}{a^{3/2}u^3},\\qquad k_a(u)>0.
-\\]
-\\end{lemma}
+\begin{lemma}[Profile estimates]
+For \(a\geq1\) and \(u>a^{-1/2}\),
+\[
+ d_a(u)>0,\qquad
+ 0<d_a(u)\leq\frac{1}{a^{3/2}u^3},\qquad k_a(u)>0.
+\]
+\end{lemma}
 
-\\begin{proof}
+\begin{proof}
 The difference of squares is
-\\[
- g_a(u)^2-f_a(u)^2=\\frac1{a u^2},
-\\]
+\[
+ g_a(u)^2-f_a(u)^2=\frac1{a u^2},
+\]
 so rationalization gives
-\\[
- d_a(u)=\\frac1{a u^2(g_a(u)+f_a(u))}
- \\leq\\frac1{a^{3/2}u^3}.
-\\]
-For the slope, put \\(v=1/(a^2u^4)\\in(0,1)\\). Direct differentiation yields
-\\[
- \\frac{f_a'(u)}{\\sqrt a}=\\frac{1+v}{\\sqrt{1-v}}>1,
-\\]
-hence \\(k_a(u)>0\\).
-\\end{proof}
+\[
+ d_a(u)=\frac1{a u^2(g_a(u)+f_a(u))}
+ \leq\frac1{a^{3/2}u^3}.
+\]
+For the slope, put \(v=1/(a^2u^4)\in(0,1)\). Direct differentiation yields
+\[
+ \frac{f_a'(u)}{\sqrt a}=\frac{1+v}{\sqrt{1-v}}>1,
+\]
+hence \(k_a(u)>0\).
+\end{proof}
 
-\\begin{theorem}[Positive-definite induced metric]
-For every \\(a\\geq1\\), \\(u>a^{-1/2}\\), and finite hyperbolic radial coordinate, the induced metric is positive definite.
-\\end{theorem}
+\begin{theorem}[Positive-definite induced metric]
+For every \(a\geq1\), \(u>a^{-1/2}\), and finite hyperbolic radial coordinate, the induced metric is positive definite.
+\end{theorem}
 
-\\begin{proof}
-We have \\(A>0\\), \\(b_a=k_a+2d_aw^2/u\\geq k_a>0\\). Write the determinant bracket as
-\\[
- H=a-1+2\\sqrt a A b_a+A^2b_a^2-4d_a^2w^2A^2.
-\\]
-If \\(w=0\\), then
-\\[
- H=a-1+2\\sqrt a k_a+k_a^2>0.
-\\]
-If \\(w\\ne0\\), discard the nonnegative \\(A^2b_a^2\\) term and use \\(b_a\\geq2d_aw^2/u\\):
-\\[
- H\\geq a-1+4d_aAw^2\\left(\\frac{\\sqrt a}{u}-d_aA\\right).
-\\]
+\begin{proof}
+We have \(A>0\), \(b_a=k_a+2d_aw^2/u\geq k_a>0\). Write the determinant bracket as
+\[
+ H=a-1+2\sqrt a A b_a+A^2b_a^2-4d_a^2w^2A^2.
+\]
+If \(w=0\), then
+\[
+ H=a-1+2\sqrt a k_a+k_a^2>0.
+\]
+If \(w\ne0\), discard the nonnegative \(A^2b_a^2\) term and use \(b_a\geq2d_aw^2/u\):
+\[
+ H\geq a-1+4d_aAw^2\left(\frac{\sqrt a}{u}-d_aA\right).
+\]
 The profile-gap estimate implies
-\\[
- \\frac{\\sqrt a}{u}-d_aA
- \\geq\\frac{\\sqrt a}{u}-\\frac1{a^{3/2}u^3}
- =\\frac{a^2u^2-1}{a^{3/2}u^3}>0,
-\\]
-because \\(u>a^{-1/2}\\). Thus \\(D_a>0\\). The other radial diagonal entry is \\(u^2+(F_a)_r^2>0\\), so the radial block is positive definite. The angular coefficients are positive away from the polar centre and extend smoothly there because the Gaussian depends smoothly on \\(r^2\\).
-\\end{proof}
+\[
+ \frac{\sqrt a}{u}-d_aA
+ \geq\frac{\sqrt a}{u}-\frac1{a^{3/2}u^3}
+ =\frac{a^2u^2-1}{a^{3/2}u^3}>0,
+\]
+because \(u>a^{-1/2}\). Thus \(D_a>0\). The other radial diagonal entry is \(u^2+(F_a)_r^2>0\), so the radial block is positive definite. The angular coefficients are positive away from the polar centre and extend smoothly there because the Gaussian depends smoothly on \(r^2\).
+\end{proof}
 
-\\section{Induced volume element}
+\section{Induced volume element}
 
 The full induced volume element is
-\\[
- d\\mu_{a,n}=\\sqrt{D_a(u,r)}\\,(u\\sinh r)^{n-1}
- du\\,dr\\,d\\Omega_{n-1}.
-\\]
-The angular factor for \\(n=1\\) is the two-point sphere \\(S^0\\), of measure two. Write \\(\\operatorname{Vol}_{a,n}\\) for the total induced \\((n+1)\\)-dimensional measure.
+\[
+ d\mu_{a,n}=\sqrt{D_a(u,r)}\,(u\sinh r)^{n-1}
+ du\,dr\,d\Omega_{n-1}.
+\]
+The angular factor for \(n=1\) is the two-point sphere \(S^0\), of measure two. Write \(\operatorname{Vol}_{a,n}\) for the total induced \((n+1)\)-dimensional measure.
 
-\\section{Finite positive critical volume in every finite dimension}
+\section{Finite positive critical volume in every finite dimension}
 
-\\begin{theorem}
-For every finite integer \\(n\\geq1\\),
-\\[
- \\boxed{0<\\operatorname{Vol}_{1,n}<\\infty.}
-\\]
-\\end{theorem}
+\begin{theorem}
+For every finite integer \(n\geq1\),
+\[
+ \boxed{0<\operatorname{Vol}_{1,n}<\infty.}
+\]
+\end{theorem}
 
-\\begin{proof}[Analytic proof]
-At \\(a=1\\), write \\(d_1=u-f_1\\), \\(k_1=f_1'-1\\). The profile-gap estimate gives \\(d_1(u)\\leq u^{-3}\\), so
-\\[
- b_1(u,w)\\leq k_1(u)+\\frac{2w^2}{u^4}.
-\\]
-The existing endpoint and tail estimates for \\(\\sigma_1\\) imply
-\\[
- \\int_1^\\infty k_1(u)\\,du=1,\\qquad
- \\int_1^\\infty\\sqrt{k_1(u)}\\,du<\\infty.
-\\]
-Indeed, \\(k_1=\\sigma_1^2/(f_1'+1)\\leq\\sigma_1\\) near the lower endpoint, where \\(\\sigma_1\\leq(u-1)^{-1/2}\\), and \\(k_1\\leq\\sigma_1^2/2\\leq9/(2u^4)\\) for \\(u\\geq2\\).
+\begin{proof}[Analytic proof]
+At \(a=1\), write \(d_1=u-f_1\), \(k_1=f_1'-1\). The profile-gap estimate gives \(d_1(u)\leq u^{-3}\), so
+\[
+ b_1(u,w)\leq k_1(u)+\frac{2w^2}{u^4}.
+\]
+The existing endpoint and tail estimates for \(\sigma_1\) imply
+\[
+ \int_1^\infty k_1(u)\,du=1,\qquad
+ \int_1^\infty\sqrt{k_1(u)}\,du<\infty.
+\]
+Indeed, \(k_1=\sigma_1^2/(f_1'+1)\leq\sigma_1\) near the lower endpoint, where \(\sigma_1\leq(u-1)^{-1/2}\), and \(k_1\leq\sigma_1^2/2\leq9/(2u^4)\) for \(u\geq2\).
 
 Define
-\\[
- B_1(u,w)=2b_1+A\\left(b_1^2-4d_1^2w^2\\right)>0.
-\\]
-Since \\(B_1\\leq2b_1+A b_1^2\\),
-\\[
- \\sqrt{B_1}\\leq\\sqrt{2b_1}+e^{-w^2/2}b_1
- \\leq\\sqrt{2k_1}+\\frac{2w}{u^2}
- +e^{-w^2/2}\\left(k_1+\\frac{2w^2}{u^4}\\right).
-\\]
-Now \\(D_1=u^2e^{-w^2}B_1\\). Change variables from \\(r\\geq0\\) to \\(w=ur\\), so that
-\\[
- \\sqrt{D_1}\\,dr=e^{-w^2/2}\\sqrt{B_1}\\,dw.
-\\]
-For \\(u\\geq1\\) and \\(w\\geq0\\),
-\\[
- u\\sinh(w/u)\\leq w e^{w/u}\\leq w e^w.
-\\]
-Thus the volume integral is bounded by a constant depending on \\(n\\) times
-\\[
-\\begin{aligned}
-\\int_1^\\infty\\int_0^\\infty
-&w^{n-1}e^{(n-1)w-w^2/2}\\Bigg[
-\\sqrt{2k_1(u)}+\\frac{2w}{u^2}\\\\
-&\\quad+e^{-w^2/2}\\left(k_1(u)+\\frac{2w^2}{u^4}\\right)
-\\Bigg]dw\\,du.
-\\end{aligned}
-\\]
-This is finite: the four meridian factors \\(\\sqrt{k_1}\\), \\(u^{-2}\\), \\(k_1\\), and \\(u^{-4}\\) are integrable, while every polynomial times \\(e^{(n-1)w-w^2/2}\\) or \\(e^{(n-1)w-w^2}\\) is integrable on \\([0,\\infty)\\), for every fixed finite \\(n\\). Positivity follows because the density is strictly positive on every nonempty open subset.
-\\end{proof}
+\[
+ B_1(u,w)=2b_1+A\left(b_1^2-4d_1^2w^2\right)>0.
+\]
+Since \(B_1\leq2b_1+A b_1^2\),
+\[
+ \sqrt{B_1}\leq\sqrt{2b_1}+e^{-w^2/2}b_1
+ \leq\sqrt{2k_1}+\frac{2w}{u^2}
+ +e^{-w^2/2}\left(k_1+\frac{2w^2}{u^4}\right).
+\]
+Now \(D_1=u^2e^{-w^2}B_1\). Change variables from \(r\geq0\) to \(w=ur\), so that
+\[
+ \sqrt{D_1}\,dr=e^{-w^2/2}\sqrt{B_1}\,dw.
+\]
+For \(u\geq1\) and \(w\geq0\),
+\[
+ u\sinh(w/u)\leq w e^{w/u}\leq w e^w.
+\]
+Thus the volume integral is bounded by a constant depending on \(n\) times
+\[
+\begin{aligned}
+\int_1^\infty\int_0^\infty
+&w^{n-1}e^{(n-1)w-w^2/2}\Bigg[
+\sqrt{2k_1(u)}+\frac{2w}{u^2}\\
+&\quad+e^{-w^2/2}\left(k_1(u)+\frac{2w^2}{u^4}\right)
+\Bigg]dw\,du.
+\end{aligned}
+\]
+This is finite: the four meridian factors \(\sqrt{k_1}\), \(u^{-2}\), \(k_1\), and \(u^{-4}\) are integrable, while every polynomial times \(e^{(n-1)w-w^2/2}\) or \(e^{(n-1)w-w^2}\) is integrable on \([0,\infty)\), for every fixed finite \(n\). Positivity follows because the density is strictly positive on every nonempty open subset.
+\end{proof}
 
-\\section{Infinite supercritical volume}
+\section{Infinite supercritical volume}
 
-\\begin{theorem}
-For every \\(a>1\\) and every finite integer \\(n\\geq1\\),
-\\[
- \\boxed{\\operatorname{Vol}_{a,n}=\\infty.}
-\\]
-\\end{theorem}
+\begin{theorem}
+For every \(a>1\) and every finite integer \(n\geq1\),
+\[
+ \boxed{\operatorname{Vol}_{a,n}=\infty.}
+\]
+\end{theorem}
 
-\\begin{proof}[Analytic proof]
-Fix a compact interval \\(I\\) of positive length contained strictly inside \\((a^{-1/2},\\infty)\\). As \\(r\\to\\infty\\), \\(w=ur\\to\\infty\\), \\(A=e^{-w^2}\\to0\\), while \\(b_a(u,r)=k_a(u)+2d_a(u)u r^2\\) grows only quadratically in \\(r\\). Hence \\(A b_a\\), \\(A^2b_a^2\\), and \\(A^2w^2\\) tend to zero uniformly for \\(u\\in I\\). Therefore
-\\[
- D_a(u,r)\\longrightarrow u^2(a-1)
-\\]
-uniformly on \\(I\\). For all sufficiently large \\(r\\), \\(\\sqrt{D_a(u,r)}\\) is bounded below by a positive constant on \\(I\\). When \\(n=1\\), integration over the unbounded rapidity interval already diverges. For \\(n\\geq2\\), the factor \\((u\\sinh r)^{n-1}\\) grows exponentially and the integral diverges as well.
-\\end{proof}
+\begin{proof}[Analytic proof]
+Fix a compact interval \(I\) of positive length contained strictly inside \((a^{-1/2},\infty)\). As \(r\to\infty\), \(w=ur\to\infty\), \(A=e^{-w^2}\to0\), while \(b_a(u,r)=k_a(u)+2d_a(u)u r^2\) grows only quadratically in \(r\). Hence \(A b_a\), \(A^2b_a^2\), and \(A^2w^2\) tend to zero uniformly for \(u\in I\). Therefore
+\[
+ D_a(u,r)\longrightarrow u^2(a-1)
+\]
+uniformly on \(I\). For all sufficiently large \(r\), \(\sqrt{D_a(u,r)}\) is bounded below by a positive constant on \(I\). When \(n=1\), integration over the unbounded rapidity interval already diverges. For \(n\geq2\), the factor \((u\sinh r)^{n-1}\) grows exponentially and the integral diverges as well.
+\end{proof}
 
-\\section{Dimensional interpretation and limitations}
+\section{Dimensional interpretation and limitations}
 
-For \\(n=2\\), the construction is a three-dimensional spacelike hypersurface in flat \\(3+1\\)-dimensional Minkowski space. It has finite positive critical three-volume and infinite supercritical three-volume. The cases \\(n=1\\) and \\(n=3\\) provide the corresponding two- and four-dimensional hypersurface measures, and the same analytic argument works for every fixed finite \\(n\\).
+For \(n=2\), the construction is a three-dimensional spacelike hypersurface in flat \(3+1\)-dimensional Minkowski space. It has finite positive critical three-volume and infinite supercritical three-volume. The cases \(n=1\) and \(n=3\) provide the corresponding two- and four-dimensional hypersurface measures, and the same analytic argument works for every fixed finite \(n\).
 
-The transverse coordinate is not cut off: the hyperbolic radial coordinate is unbounded. The surface is not geodesically complete, because the preserved critical meridian has finite intrinsic length while its ambient coordinates escape to infinity. This is a finite-distance asymptotic end, not an artificial boundary. No curvature singularity is claimed before curvature invariants are calculated. The parameter \\(a\\) still labels members of the family; a global spacetime foliation and a physical identification of \\(a\\) with cosmic time are separate problems.
+The transverse coordinate is not cut off: the hyperbolic radial coordinate is unbounded. The surface is not geodesically complete, because the preserved critical meridian has finite intrinsic length while its ambient coordinates escape to infinity. This is a finite-distance asymptotic end, not an artificial boundary. No curvature singularity is claimed before curvature invariants are calculated. The parameter \(a\) still labels members of the family; a global spacetime foliation and a physical identification of \(a\) with cosmic time are separate problems.
 
 This is a kinematic embedding in flat ambient Minkowski space. It is not a matter-filled solution of Einstein's equations, and no global cosmological foliation is asserted.
 
-\\section{Lean formalization plan}
+\section{Lean formalization plan}
 
 The new Lean module currently records the profile definitions, central-section identity, and algebraic radial determinant factorization. The remaining targets are:
-\\begin{enumerate}
-\\item formalize the derivative formulas for \\(F_a\\);
-\\item prove the rationalized gap bound and positive slope excess;
-\\item prove positive definiteness of the full induced metric;
-\\item formalize the Gaussian-dominated critical volume integral for arbitrary finite \\(n\\);
-\\item formalize the positive transverse-tail lower bound for all \\(a>1\\) and \\(n\\geq1\\);
-\\item compute intrinsic curvature and investigate the finite-distance asymptotic end.
-\\end{enumerate}
-Until these statements are represented in Lean and the complete pinned project passes, DOC-0007 remains \\textbf{PARTIAL}. This PDF is a provisional working draft, not a Lean-certified publication.
+\begin{enumerate}
+\item formalize the derivative formulas for \(F_a\);
+\item prove the rationalized gap bound and positive slope excess;
+\item prove positive definiteness of the full induced metric;
+\item formalize the Gaussian-dominated critical volume integral for arbitrary finite \(n\);
+\item formalize the positive transverse-tail lower bound for all \(a>1\) and \(n\geq1\);
+\item compute intrinsic curvature and investigate the finite-distance asymptotic end.
+\end{enumerate}
+Until these statements are represented in Lean and the complete pinned project passes, DOC-0007 remains \textbf{PARTIAL}. This PDF is a provisional working draft, not a Lean-certified publication.
 
-\\end{document}
+\end{document}
