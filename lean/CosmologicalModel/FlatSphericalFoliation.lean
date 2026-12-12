@@ -394,4 +394,123 @@ theorem sphericalFoliationRadialMetric_det_neg {a w Rt : ℝ}
     ne_of_gt (sphericalFoliationRadiusSpeed_pos (a := a) (w := w) ha)
 
 
+
+/-!
+## Global radial lower bound above the critical parameter
+
+The first term in the meridian density supplies a uniform positive lower
+bound for w ≥ 1. On 0 ≤ w ≤ 1, the second term is at least 1/2.
+Together these estimates give a positive lower bound on the entire
+half-line whenever a > 1.
+-/
+
+/-- For every positive-time parameter, the squared meridian density has a
+uniform positive lower bound on the whole radial half-line. -/
+theorem sphericalMeridianDensitySq_ge_parameter_bound
+    {a w : ℝ} (ha : 1 < a) (hw : 0 ≤ w) :
+    (a - 1) / (2 * a) ≤ sphericalMeridianDensitySq a w := by
+  have ha0 : 0 < a := by linarith
+  have hfirst_nonneg :
+      0 ≤ ((a - 1) * w ^ 2) / (a * (1 + w ^ 2)) := by
+    positivity
+  have hsecond_nonneg :
+      0 ≤ (3 * (1 + w ^ 2) ^ 2 + 1) /
+        ((1 + w ^ 2) ^ 3 * (2 + w ^ 2)) := by
+    positivity
+  by_cases hw1 : 1 ≤ w
+  · have hratio : (1 / 2 : ℝ) ≤ w ^ 2 / (1 + w ^ 2) := by
+      apply (le_div_iff₀ (by positivity)).2
+      nlinarith [sq_nonneg (w - 1)]
+    have hfirst_eq :
+        ((a - 1) * w ^ 2) / (a * (1 + w ^ 2)) =
+          ((a - 1) / a) * (w ^ 2 / (1 + w ^ 2)) := by
+      field_simp [ne_of_gt ha0]
+      <;> ring
+    have hconst_eq :
+        (a - 1) / (2 * a) = ((a - 1) / a) * (1 / 2 : ℝ) := by
+      field_simp [ne_of_gt ha0]
+      <;> ring
+    have hcoef : 0 ≤ (a - 1) / a :=
+      div_nonneg (by linarith) ha0.le
+    have hfirst :
+        (a - 1) / (2 * a) ≤
+          ((a - 1) * w ^ 2) / (a * (1 + w ^ 2)) := by
+      rw [hconst_eq, hfirst_eq]
+      exact mul_le_mul_of_nonneg_left hratio hcoef
+    unfold sphericalMeridianDensitySq
+    exact le_add_of_le_of_nonneg hfirst hsecond_nonneg
+  · have hwlt : w < 1 := lt_of_not_ge hw1
+    let v : ℝ := 1 + w ^ 2
+    have hv1 : 1 ≤ v := by
+      dsimp [v]
+      nlinarith [sq_nonneg w]
+    have hv2 : v ≤ 2 := by
+      dsimp [v]
+      nlinarith [sq_nonneg w, hw, hwlt]
+    have hvpos : 0 < v := by linarith
+    have hpow : v ^ 3 ≤ 2 * v ^ 2 := by
+      calc
+        v ^ 3 = v ^ 2 * v := by ring
+        _ ≤ v ^ 2 * 2 :=
+          mul_le_mul_of_nonneg_left hv2 (sq_nonneg v)
+        _ = 2 * v ^ 2 := by ring
+    have hvplus : v + 1 ≤ 3 := by linarith
+    have hdenbound : v ^ 3 * (v + 1) ≤ 6 * v ^ 2 := by
+      calc
+        v ^ 3 * (v + 1) ≤ (2 * v ^ 2) * (v + 1) :=
+          mul_le_mul_of_nonneg_right hpow (by positivity)
+        _ ≤ (2 * v ^ 2) * 3 :=
+          mul_le_mul_of_nonneg_left hvplus (by positivity)
+        _ = 6 * v ^ 2 := by ring
+    have hsecond :
+        (1 / 2 : ℝ) ≤ (3 * v ^ 2 + 1) / (v ^ 3 * (v + 1)) := by
+      apply (le_div_iff₀ (by positivity)).2
+      nlinarith [hdenbound]
+    have hconst : (a - 1) / (2 * a) ≤ (1 / 2 : ℝ) := by
+      apply (div_le_div_iff₀ (by positivity) (by norm_num)).2
+      nlinarith
+    have hsecond' :
+        (1 / 2 : ℝ) ≤
+          (3 * (1 + w ^ 2) ^ 2 + 1) /
+            ((1 + w ^ 2) ^ 3 * (2 + w ^ 2)) := by
+      simpa [v] using hsecond
+    unfold sphericalMeridianDensitySq
+    exact le_trans hconst
+      (le_add_of_le_of_nonneg hsecond' hfirst_nonneg)
+
+/-- The meridian radius speed is bounded below by a positive constant
+depending only on a, whenever a > 1. -/
+theorem sphericalFoliationRadiusSpeed_ge_parameter_bound
+    {a w : ℝ} (ha : 1 < a) (hw : 0 ≤ w) :
+    Real.sqrt ((a - 1) / (2 * a)) ≤ sphericalFoliationRadiusSpeed a w := by
+  unfold sphericalFoliationRadiusSpeed
+  exact Real.sqrt_le_sqrt
+    (sphericalMeridianDensitySq_ge_parameter_bound ha hw)
+
+/-- The accumulated spherical radius grows at least linearly for every
+positive-time slice. -/
+theorem sphericalFoliationRadius_ge_linear
+    {a w : ℝ} (ha : 1 < a) (hw : 0 ≤ w) :
+    Real.sqrt ((a - 1) / (2 * a)) * w ≤ sphericalFoliationRadius a w := by
+  have hc : 0 < Real.sqrt ((a - 1) / (2 * a)) := by
+    apply Real.sqrt_pos.2
+    positivity
+  have hcont := sphericalFoliationRadiusSpeed_continuous
+    (a := a) (by linarith)
+  have hInt : IntervalIntegrable
+      (sphericalFoliationRadiusSpeed a) MeasureTheory.volume 0 w :=
+    hcont.intervalIntegrable 0 w
+  have hmono :
+      ∫ z in (0 : ℝ)..w, Real.sqrt ((a - 1) / (2 * a)) ≤
+        ∫ z in (0 : ℝ)..w, sphericalFoliationRadiusSpeed a z :=
+    intervalIntegral.integral_mono_on hw intervalIntegrable_const hInt
+      (fun z hz => sphericalFoliationRadiusSpeed_ge_parameter_bound ha hz.1)
+  calc
+    Real.sqrt ((a - 1) / (2 * a)) * w =
+        ∫ z in (0 : ℝ)..w, Real.sqrt ((a - 1) / (2 * a)) := by
+          simp [mul_comm]
+    _ ≤ ∫ z in (0 : ℝ)..w, sphericalFoliationRadiusSpeed a z := hmono
+    _ = sphericalFoliationRadius a w := by
+          rfl
+
 end CosmologicalModel.FlatSphericalFoliation
