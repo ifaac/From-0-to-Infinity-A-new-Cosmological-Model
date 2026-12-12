@@ -245,16 +245,12 @@ theorem properLengthDensity_one_le_endpoint_majorant {x : ℝ}
     have hleft := mul_le_mul_of_nonneg_right hnum (le_of_lt hsub)
     have hright := mul_le_mul_of_nonneg_left hfactor (le_of_lt hx4pos)
     nlinarith
+  have hroot :
+      (x - 1) ^ (-1 / 2 : ℝ) = (Real.sqrt (x - 1))⁻¹ := by
+    rw [Real.rpow_neg (le_of_lt hsub), ← Real.sqrt_eq_rpow]
   have hpow :
       ((x - 1) ^ (-1 / 2 : ℝ)) ^ 2 = (x - 1)⁻¹ := by
-    calc
-      ((x - 1) ^ (-1 / 2 : ℝ)) ^ 2
-          = (x - 1) ^ ((-1 / 2 : ℝ) * 2) := by
-            rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hsub)]
-      _ = (x - 1) ^ (-1 : ℝ) := by
-        rw [Real.rpow_neg (le_of_lt hsub), ← Real.sqrt_eq_rpow, inv_pow,
-          Real.sq_sqrt (le_of_lt hsub)]
-      _ = (x - 1)⁻¹ := by rw [Real.rpow_neg_one]
+    rw [hroot, inv_pow, Real.sq_sqrt (le_of_lt hsub)]
   have hsq : properLengthDensity 1 x ^ 2 ≤
       ((x - 1) ^ (-1 / 2 : ℝ)) ^ 2 := by
     rw [properLengthDensity_one_sq hx, hpow]
