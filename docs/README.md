@@ -65,7 +65,7 @@ There is not yet a new paper PDF. The active target is a time-dependent spherica
 
 - Lean module: [FlatSphericalFoliation.lean](../lean/CosmologicalModel/FlatSphericalFoliation.lean)
 - Active aggregate: [CosmologicalModel.lean](../lean/CosmologicalModel.lean)
-- Current verified foundation: exact determinant identity for the time-radial metric block, `det(g_{AB})=-J^2), and equivalence between nondegeneracy and (J\ne0).
+- Current verified foundation: exact time-radial determinant identity and equivalence between nondegeneracy and a nonzero radial Jacobian.
 - Verification: [Lean CI run #48920611922](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48920611922), successful on source commit `ccd7b4aa5beab3262ff2a078f4617e6bd0bc3569`.
 - Open: choose and define the full time/radius primitives; prove the family-specific Jacobian has one strict sign; prove global injectivity and foliation; formalize the finite-positive / infinite volume integrals.
 
