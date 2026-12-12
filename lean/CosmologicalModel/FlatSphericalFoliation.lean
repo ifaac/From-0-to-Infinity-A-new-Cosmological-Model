@@ -159,6 +159,7 @@ theorem meridianDensitySq_eq_original
   rw [meridianDensitySq_eq_expanded a (u a x) ha0 hu]
   rw [hproper, hslope]
   field_simp [ne_of_gt ha0, ne_of_gt hz0, ne_of_gt hz2]
+  unfold slopeNumerator
   <;> ring
 where
   meridianDensitySq_eq_expanded (a : ℝ) (u : ℝ)
@@ -168,7 +169,7 @@ where
           (4 * a * u ^ 3 * (u ^ 2 - 1)) := by
     have hu0 : 0 < u := by linarith
     have hu2 : 0 < u ^ 2 - 1 := by nlinarith
-    unfold meridianDensitySq slopeNumerator
+    unfold meridianDensitySq
     field_simp [ne_of_gt ha, ne_of_gt hu0, ne_of_gt hu2]
     <;> ring
 
@@ -363,18 +364,17 @@ theorem sphericalFoliationRadiusSpeed_pos {a w : ℝ}
   exact add_pos_of_pos_of_nonneg hm ht
 
 /-- The induced radial coefficient is exactly the original meridian density squared. -/
-theorem sphericalFoliationSlice_radial_identity {a w : ℝ} :
+theorem sphericalFoliationSlice_radial_identity {a w : ℝ}
+    (ha : 1 ≤ a) :
     sphericalFoliationRadiusSpeed a w ^ 2 -
       sphericalFoliationTimeSpeed w ^ 2 =
         sphericalMeridianDensitySq a w := by
   unfold sphericalFoliationRadiusSpeed
   have hrad :
       0 ≤ sphericalMeridianDensitySq a w +
-        sphericalFoliationTimeSpeed w ^ 2 := by
-    have ht : 0 ≤ sphericalFoliationTimeSpeed w ^ 2 := sq_nonneg _
-    by_cases h : 0 ≤ sphericalMeridianDensitySq a w
-    · exact add_nonneg h ht
-    · positivity
+        sphericalFoliationTimeSpeed w ^ 2 :=
+    le_of_lt (add_pos_of_pos_of_nonneg
+      (sphericalMeridianDensitySq_pos ha) (sq_nonneg _))
   rw [Real.sq_sqrt hrad]
   ring
 
