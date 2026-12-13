@@ -861,4 +861,48 @@ theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
   exact ((hP₁.add hP₂).add hP₃).add hP₄
 
 
+
+
+/-- At the critical parameter, the profile gap is bounded by the inverse cube. -/
+theorem profileGap_one_le_inv_cube {u : ℝ} (hu : 1 < u) :
+    profileGap 1 u ≤ 1 / u ^ 3 := by
+  have hu0 : 0 < u := by linarith
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  have h := profileGap_le_inverse_asymptoticProduct
+    (a := 1) (u := u) (by norm_num) hu0 hdom
+  have h' : profileGap 1 u ≤ 1 / (u ^ 2 * u) := by
+    simpa [Real.sqrt_one] using h
+  calc
+    profileGap 1 u ≤ 1 / (u ^ 2 * u) := h'
+    _ = 1 / u ^ 3 := by congr 1 <;> ring
+
+/--
+At the critical parameter, the radial increment is bounded above by the
+slope excess plus the explicit inverse-fourth-power correction.
+-/
+theorem radialIncrement_one_upper_bound {u w : ℝ} (hu : 1 < u) :
+    radialIncrement 1 u (w / u) ≤
+      slopeExcess 1 u + 2 * w ^ 2 / u ^ 4 := by
+  have hu0 : 0 < u := by linarith
+  have hgap := profileGap_one_le_inv_cube hu
+  have hquot :
+      profileGap 1 u / u ≤ (1 / u ^ 3) / u :=
+    div_le_div_of_nonneg_right hgap (le_of_lt hu0)
+  have hquot' : profileGap 1 u / u ≤ 1 / u ^ 4 := by
+    calc
+      profileGap 1 u / u ≤ (1 / u ^ 3) / u := hquot
+      _ = 1 / u ^ 4 := by field_simp [ne_of_gt hu0] <;> ring
+  have harg : taperArgument u (w / u) = w := by
+    unfold taperArgument
+    field_simp [ne_of_gt hu0]
+  unfold radialIncrement
+  rw [harg]
+  calc
+    slopeExcess 1 u + 2 * profileGap 1 u * w ^ 2 / u
+        = slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u) := by ring
+    _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) :=
+      add_le_add_left
+        (mul_le_mul_of_nonneg_left hquot' (by positivity)) _
+    _ = slopeExcess 1 u + 2 * w ^ 2 / u ^ 4 := by ring
+
 end CosmologicalModel.CurveGeneratedHyperbolic
