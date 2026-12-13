@@ -2825,8 +2825,12 @@ theorem spatialImmersion3D_hasDerivAt_u
       (Real.sinh r) using 1 <;> ring
   have hZ := surfaceHeight_hasDerivAt_u
     (a := a) (u := u) (r := r) ha hu hdom
-  simpa [spatialImmersion3D, spatialImmersionTangentU3D] using
-    hT.prodMk (hX.prodMk (hY.prodMk hZ))
+  change HasDerivAt
+    (fun v : ℝ => (v * Real.cosh r,
+      ((v * Real.cos theta) * Real.sinh r,
+        ((v * Real.sin theta) * Real.sinh r, surfaceHeight a v r))))
+    (spatialImmersionTangentU3D a u r theta) u
+  exact hT.prodMk (hX.prodMk (hY.prodMk hZ))
 
 /-- The r-coordinate derivative of the full spatial immersion. -/
 theorem spatialImmersion3D_hasDerivAt_r
