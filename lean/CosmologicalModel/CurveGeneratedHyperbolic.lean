@@ -1806,20 +1806,20 @@ infinite. A fixed positive lower bound holds on the unbounded product strip
 u>2, r>1, whose Lebesgue measure is infinite. -/
 theorem supercriticalTotalVolumeENN_eq_top
     {a n : ℝ} (ha : 1 < a) (hn : 1 ≤ n) :
-    supercriticalTotalVolumeENN a n = ∞ := by
+    supercriticalTotalVolumeENN a n = ⊤ := by
   let S : Set (ℝ × ℝ) := Set.Ioi 2 ×ˢ Set.Ioi 1
   let D : Set (ℝ × ℝ) := Set.Ioi 1 ×ˢ Set.Ioi 0
   let c : ℝ := 2 * Real.sqrt (a - 1)
   have hc : 0 < c := by
     dsimp [c]
     positivity
-  have hSvol : MeasureTheory.volume S = ∞ := by
+  have hSvol : MeasureTheory.volume S = ⊤ := by
     dsimp [S]
     rw [MeasureTheory.Measure.volume_eq_prod ℝ ℝ,
       MeasureTheory.Measure.prod_prod]
     simp
   have hconstant :
-      (∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume) = ∞ := by
+      (∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume) = ⊤ := by
     rw [MeasureTheory.setLIntegral_const, hSvol]
     simp [ENNReal.ofReal_ne_zero.mpr (ne_of_gt hc)]
   have hlower :
@@ -1844,12 +1844,12 @@ theorem supercriticalTotalVolumeENN_eq_top
         ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
         ∂MeasureTheory.volume :=
     MeasureTheory.lintegral_mono_set hsubset
-  have htotal : (∞ : ENNReal) ≤
+  have htotal : (⊤ : ENNReal) ≤
       ∫⁻ p in D,
         ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
         ∂MeasureTheory.volume := by
     calc
-      ∞ = ∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume :=
+      (⊤ : ENNReal) = ∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume :=
         hconstant.symm
       _ ≤ ∫⁻ p in S,
           ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
