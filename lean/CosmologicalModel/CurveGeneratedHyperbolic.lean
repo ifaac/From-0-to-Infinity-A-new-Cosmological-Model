@@ -4384,7 +4384,6 @@ theorem admRequiredEnergyDensity3D_constHistory_eq_spatialGauss
       spatialGaussScalar3D a₀ u r theta / (16 * Real.pi) := by
   unfold admRequiredEnergyDensity3D
   rw [admHamiltonianConstraintScalar3D_constHistory_eq_spatialGauss]
-  simp
 
 /-- The sign of the constraint-reconstructed energy density is exactly
 the sign of the geometric Hamiltonian-constraint scalar, since 16*pi > 0.
