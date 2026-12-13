@@ -7,10 +7,10 @@
 For every finite integer hyperbolic section dimension n ≥ 1, the target total-volume classification is:
 
 ```math
-0\lt V(1,n)\lt\infty,\qquad V(a,n)=\infty\quad\text{for every }a>1.
+0\lt V_+(1,n)\lt\infty,\qquad V_+(a,n)=\infty\quad\text{for every }a>1.
 ```
 
-Here V₊(a,n) denotes the induced volume over the current DOC-0007 positive meridian/transverse parameter quadrant. At a = 1, the original-coordinate density is integrable on this quadrant and its total integral is strictly positive. For every a > 1, `supercriticalTotalVolumeENN_eq_top` proves that the extended-real volume integral on the same positive branch is infinite. Thus the finite-to-infinite transition is now Lean-verified on the currently formalized branch. The negative meridian branch and smooth centre extension remain planned extensions and are not silently included in the current domain.
+Here V₊(a,n) denotes the induced volume over the current DOC-0007 positive meridian/transverse parameter quadrant. At a = 1, the original-coordinate density is integrable on this quadrant and its total integral is strictly positive. For every a > 1, `supercriticalTotalVolumeENN_eq_top` proves that the extended-real volume integral on the same positive branch is infinite. Thus the finite-to-infinite transition is now Lean-verified on the currently formalized branch. The radial densities omit the angular unit-sphere area factor; for each finite integer n ≥ 1 this is a finite, strictly positive multiplier, so the classification is unchanged. The negative meridian branch and smooth centre extension remain planned extensions and are not silently included in the current domain.
 
 ## Verification status
 
@@ -108,6 +108,6 @@ Certified mathematical-note releases are compiled only when their overall ledger
 - [Formalization status and claim inventory](lean/FORMALIZATION_STATUS.md)
 - [Document inventory](docs/README.md)
 
-DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 establish the divergent and finite regimes of the one-dimensional proper length. DOC-0007 is the active higher-dimensional Gaussian-tapered geometric construction and the subject of current formal proof development in PR #25.
+DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 establish the divergent and finite regimes of the one-dimensional proper length. DOC-0007 is the active higher-dimensional Gaussian-tapered geometric construction and the subject of ongoing formal proof development on `main`.
 
 The original curve and its one-dimensional length classification are formalized. For DOC-0007, TAPER-011 through TAPER-018 are Lean-verified on `main`, including the finite-positive critical volume and infinite supercritical volume of the current positive parameter quadrant. DOC-0007 remains PARTIAL because the negative branch and global geometric completion are outstanding. No claim of novelty or completed Einstein-equation cosmological solution is made.
