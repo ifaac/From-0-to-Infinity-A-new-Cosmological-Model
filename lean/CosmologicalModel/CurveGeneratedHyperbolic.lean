@@ -845,8 +845,8 @@ theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
   have hP₂ := integrableOn_mul_separable_Ioi hU₂ hW₂'
   have hP₃ := integrableOn_mul_separable_Ioi hU₃ hW₃
   have hP₄ := integrableOn_mul_separable_Ioi hU₄ hW₄'
-  simpa [criticalVolumeMajorant, add_assoc] using
-    ((hP₁.add hP₂).add hP₃).add hP₄
+  simpa [criticalVolumeMajorant] using
+    hP₁.add (hP₂.add (hP₃.add hP₄))
 
 
 
@@ -891,7 +891,7 @@ theorem radialIncrement_one_upper_bound {u w : ℝ} (hu : 1 < u) :
     _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by
       have hcoef : 0 ≤ 2 * w ^ 2 := by positivity
       have hmul := mul_le_mul_of_nonneg_left hquot' hcoef
-      exact add_le_add_left hmul (slopeExcess 1 u)
+      exact add_le_add_right hmul (slopeExcess 1 u)
     _ = slopeExcess 1 u + 2 * w ^ 2 / u ^ 4 := by ring
 
 /-- The normalized radial Gram determinant in the critical transformed coordinates. -/
@@ -1035,10 +1035,9 @@ theorem sqrt_criticalRadialFactor_le_rootMajorant {u w : ℝ}
       field_simp [ne_of_gt hu0]
       <;> ring
     calc
-      2 * b ≤ 2 * k + 4 * w ^ 2 / u ^ 4 := by linarith [hbUpper]
+      2 * b ≤ 2 * k + 4 * w ^ 2 / u ^ 4 := by nlinarith [hbUpper]
       _ = Real.sqrt (2 * k) ^ 2 + (2 * w / u ^ 2) ^ 2 := by
         rw [hsqrt, hlast]
-        ring
       _ ≤ Real.sqrt (2 * k) ^ 2
           + 2 * Real.sqrt (2 * k) * (2 * w / u ^ 2)
           + (2 * w / u ^ 2) ^ 2 := by
