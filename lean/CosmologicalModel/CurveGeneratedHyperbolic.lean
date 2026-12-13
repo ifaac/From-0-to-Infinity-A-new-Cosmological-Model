@@ -939,7 +939,9 @@ theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
     funext p
     rfl
   rw [hfun]
-  exact ((hP₁.add hP₂).add hP₃).add hP₄
+  convert ((hP₁.add hP₂).add hP₃).add hP₄ using 1
+  ext p
+  rfl
 
 
 
@@ -986,10 +988,10 @@ theorem radialIncrement_one_upper_bound {u w : ℝ} (hu : 1 < u) :
         slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u)
             ≤ (2 * w ^ 2) * (profileGap 1 u / u) + slopeExcess 1 u := by
               exact le_of_eq (by ring)
-        _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) :=
-          add_le_add_left
-            (mul_le_mul_of_nonneg_left hquot' (by positivity))
-            (slopeExcess 1 u)
+        _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by
+          have hcoef : 0 ≤ 2 * w ^ 2 := by positivity
+          have hmul := mul_le_mul_of_nonneg_left hquot' hcoef
+          exact add_le_add_right hmul (slopeExcess 1 u)
         _ = slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by ring
     _ = slopeExcess 1 u + 2 * w ^ 2 / u ^ 4 := by ring
 
