@@ -4148,4 +4148,149 @@ theorem spatialGaussDenominators_pos
   · exact sq_pos_of_pos (mul_pos hu hsinh)
 
 
+/-! ## ADM Hamiltonian constraint and the required energy density
+
+For the synchronous ansatz with lapse one and shift zero, the ADM
+Hamiltonian constraint (in units G = c = 1) is
+R^(3) + K^2 - K_ij K^ij = 16 pi rho.
+
+The angular metric coefficient is independent of time, hence
+K_theta_theta = 0. The remaining radial block is a symmetric 2 by 2
+matrix. Its mixed-index shape operator is H^{-1} K_radial. The identity
+(tr S)^2 - tr(S^2) = 2 det S converts the kinetic term into twice the
+determinant of this radial shape operator.
+
+The energy density defined below is the value required by the Hamiltonian
+constraint for this prescribed metric ansatz. This does not yet solve the
+momentum constraint or the spatial Einstein evolution equations, and does
+not specify an independently derived matter model.
+-/
+
+/-- The uu entry of the mixed-index radial ADM curvature operator H^{-1} K. -/
+noncomputable def admRadialShapeUU3D
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  ((u ^ 2 + heightR (a t) u r ^ 2) *
+      extrinsicCurvature3DUU a t u r
+    - heightU (a t) u r * heightR (a t) u r *
+      extrinsicCurvature3DUR a t u r) /
+    radialGramDeterminant (a t) u r
+
+/-- The ur entry of the mixed-index radial ADM curvature operator H^{-1} K. -/
+noncomputable def admRadialShapeUR3D
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  ((u ^ 2 + heightR (a t) u r ^ 2) *
+      extrinsicCurvature3DUR a t u r
+    - heightU (a t) u r * heightR (a t) u r *
+      extrinsicCurvature3DRR a t u r) /
+    radialGramDeterminant (a t) u r
+
+/-- The ru entry of the mixed-index radial ADM curvature operator H^{-1} K. -/
+noncomputable def admRadialShapeRU3D
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  (-(heightU (a t) u r * heightR (a t) u r) *
+      extrinsicCurvature3DUU a t u r
+    + (heightU (a t) u r ^ 2 - 1) *
+      extrinsicCurvature3DUR a t u r) /
+    radialGramDeterminant (a t) u r
+
+/-- The rr entry of the mixed-index radial ADM curvature operator H^{-1} K. -/
+noncomputable def admRadialShapeRR3D
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  (-(heightU (a t) u r * heightR (a t) u r) *
+      extrinsicCurvature3DUR a t u r
+    + (heightU (a t) u r ^ 2 - 1) *
+      extrinsicCurvature3DRR a t u r) /
+    radialGramDeterminant (a t) u r
+
+/-- Determinant of the mixed-index radial ADM curvature operator. -/
+noncomputable def admRadialShapeDeterminant3D
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  admRadialShapeUU3D a t u r * admRadialShapeRR3D a t u r
+    - admRadialShapeUR3D a t u r * admRadialShapeRU3D a t u r
+
+/-- The trace of the radial ADM curvature operator is the previously
+defined trace K; the angular contribution vanishes. -/
+theorem extrinsicCurvature3DTrace_eq_radialShapeTrace
+    (a : ℝ → ℝ) (t u r : ℝ) :
+    extrinsicCurvature3DTrace a t u r =
+      admRadialShapeUU3D a t u r + admRadialShapeRR3D a t u r := by
+  unfold extrinsicCurvature3DTrace admRadialShapeUU3D
+    admRadialShapeRR3D
+  ring
+
+/-- The determinant of the radial ADM curvature operator is
+det(K_radial) / det(H). -/
+theorem admRadialShapeDeterminant3D_eq_explicit
+    {a : ℝ → ℝ} {t u r : ℝ}
+    (ha : 1 ≤ a t) (hu : 0 < u) (hdom : 1 < a t * u ^ 2) :
+    admRadialShapeDeterminant3D a t u r =
+      (extrinsicCurvature3DUU a t u r *
+          extrinsicCurvature3DRR a t u r
+        - extrinsicCurvature3DUR a t u r ^ 2) /
+        radialGramDeterminant (a t) u r := by
+  have hD : radialGramDeterminant (a t) u r ≠ 0 :=
+    ne_of_gt (radialGramDeterminant_pos ha hu hdom)
+  unfold admRadialShapeDeterminant3D admRadialShapeUU3D
+    admRadialShapeUR3D admRadialShapeRU3D admRadialShapeRR3D
+  field_simp [hD]
+  unfold radialGramDeterminant
+  <;> ring_nf
+
+/-- The radial kinetic combination K^2 - K_ij K^ij, with K_theta-theta
+equal to zero, expressed through the four entries of H^{-1} K_radial. -/
+noncomputable def admRadialKineticCombination3D
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  extrinsicCurvature3DTrace a t u r ^ 2
+    - (admRadialShapeUU3D a t u r ^ 2
+      + 2 * admRadialShapeUR3D a t u r *
+          admRadialShapeRU3D a t u r
+      + admRadialShapeRR3D a t u r ^ 2)
+
+/-- For a 2 by 2 radial shape operator, K^2 - K_ij K^ij is twice
+its determinant. -/
+theorem admRadialKineticCombination3D_eq_two_det
+    (a : ℝ → ℝ) (t u r : ℝ) :
+    admRadialKineticCombination3D a t u r =
+      2 * admRadialShapeDeterminant3D a t u r := by
+  unfold admRadialKineticCombination3D
+    extrinsicCurvature3DTrace_eq_radialShapeTrace
+    admRadialShapeDeterminant3D
+  rw [extrinsicCurvature3DTrace_eq_radialShapeTrace]
+  ring
+
+/-- The Hamiltonian-constraint geometric scalar R^(3) + K^2 - K_ij K^ij
+for the synchronous 3+1 ansatz. -/
+noncomputable def admHamiltonianConstraintScalar3D
+    (a : ℝ → ℝ) (t u r theta : ℝ) : ℝ :=
+  spatialGaussScalar3D (a t) u r theta
+    + admRadialKineticCombination3D a t u r
+
+/-- The Hamiltonian-constraint geometric scalar using the radial
+determinant shortcut. -/
+theorem admHamiltonianConstraintScalar3D_eq_gauss_plus_det
+    (a : ℝ → ℝ) (t u r theta : ℝ) :
+    admHamiltonianConstraintScalar3D a t u r theta =
+      spatialGaussScalar3D (a t) u r theta
+        + 2 * admRadialShapeDeterminant3D a t u r := by
+  unfold admHamiltonianConstraintScalar3D
+  rw [admRadialKineticCombination3D_eq_two_det]
+
+/-- Energy density required by the ADM Hamiltonian constraint, in
+geometrized units G = c = 1. -/
+noncomputable def admRequiredEnergyDensity3D
+    (a : ℝ → ℝ) (t u r theta : ℝ) : ℝ :=
+  admHamiltonianConstraintScalar3D a t u r theta /
+    (16 * Real.pi)
+
+/-- The required energy density satisfies the ADM Hamiltonian constraint
+identically by construction. This is a constraint reconstruction, not
+yet a solution of all Einstein equations. -/
+theorem admRequiredEnergyDensity3D_satisfies_hamiltonian
+    (a : ℝ → ℝ) (t u r theta : ℝ) :
+    16 * Real.pi * admRequiredEnergyDensity3D a t u r theta =
+      admHamiltonianConstraintScalar3D a t u r theta := by
+  unfold admRequiredEnergyDensity3D
+  field_simp [ne_of_gt Real.pi_pos]
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
