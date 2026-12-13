@@ -2881,6 +2881,102 @@ noncomputable def spatialEmbeddingUnitNormal3D
       (spatialEmbeddingNormalRadial a u r * Real.sin theta,
         spatialEmbeddingNormalHeight a u r)))
 
+/-- The explicit immersion induces h_uu = F_u^2 - 1. -/
+theorem spatialImmersionMetric_uu
+    (a u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (spatialImmersionTangentU3D a u r theta)
+      (spatialImmersionTangentU3D a u r theta)
+      = heightU a u r ^ 2 - 1 := by
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 :=
+    Real.sin_sq_add_cos_sq theta
+  have hhyper : Real.cosh r ^ 2 - Real.sinh r ^ 2 = 1 :=
+    Real.cosh_sq_sub_sinh_sq r
+  unfold minkowskiInnerProduct3D spatialImmersionTangentU3D
+  calc
+    _ = -(Real.cosh r) ^ 2
+        + (Real.sinh r) ^ 2 *
+            (Real.cos theta ^ 2 + Real.sin theta ^ 2)
+        + heightU a u r ^ 2 := by ring
+    _ = heightU a u r ^ 2 - 1 := by
+      rw [htrig]
+      nlinarith [hhyper]
+
+/-- The explicit immersion induces h_ur = F_u F_r. -/
+theorem spatialImmersionMetric_ur
+    (a u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (spatialImmersionTangentU3D a u r theta)
+      (spatialImmersionTangentR3D a u r theta)
+      = heightU a u r * heightR a u r := by
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 :=
+    Real.sin_sq_add_cos_sq theta
+  unfold minkowskiInnerProduct3D spatialImmersionTangentU3D
+    spatialImmersionTangentR3D
+  calc
+    _ = u * Real.sinh r * Real.cosh r *
+          (Real.cos theta ^ 2 + Real.sin theta ^ 2)
+        - u * Real.cosh r * Real.sinh r
+        + heightU a u r * heightR a u r := by ring
+    _ = heightU a u r * heightR a u r := by
+      rw [htrig]
+      ring
+
+/-- The explicit immersion induces h_rr = u^2 + F_r^2. -/
+theorem spatialImmersionMetric_rr
+    (a u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (spatialImmersionTangentR3D a u r theta)
+      (spatialImmersionTangentR3D a u r theta)
+      = u ^ 2 + heightR a u r ^ 2 := by
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 :=
+    Real.sin_sq_add_cos_sq theta
+  have hhyper : Real.cosh r ^ 2 - Real.sinh r ^ 2 = 1 :=
+    Real.cosh_sq_sub_sinh_sq r
+  unfold minkowskiInnerProduct3D spatialImmersionTangentR3D
+  calc
+    _ = -(u * Real.sinh r) ^ 2
+        + (u * Real.cosh r) ^ 2 *
+            (Real.cos theta ^ 2 + Real.sin theta ^ 2)
+        + heightR a u r ^ 2 := by ring
+    _ = u ^ 2 + heightR a u r ^ 2 := by
+      rw [htrig]
+      nlinarith [hhyper]
+
+/-- The explicit immersion induces h_theta-theta = u^2 sinh(r)^2. -/
+theorem spatialImmersionMetric_thetaTheta
+    (u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (spatialImmersionTangentTheta3D u r theta)
+      (spatialImmersionTangentTheta3D u r theta)
+      = (u * Real.sinh r) ^ 2 := by
+  have htrig : Real.sin theta ^ 2 + Real.cos theta ^ 2 = 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq theta]
+  unfold minkowskiInnerProduct3D spatialImmersionTangentTheta3D
+  calc
+    _ = (u * Real.sinh r) ^ 2 *
+          (Real.sin theta ^ 2 + Real.cos theta ^ 2) := by ring
+    _ = (u * Real.sinh r) ^ 2 := by rw [htrig]; ring
+
+/-- The u and r tangents are orthogonal to the angular tangent. -/
+theorem spatialImmersionMetric_uTheta
+    (a u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (spatialImmersionTangentU3D a u r theta)
+      (spatialImmersionTangentTheta3D u r theta) = 0 := by
+  unfold minkowskiInnerProduct3D spatialImmersionTangentU3D
+    spatialImmersionTangentTheta3D
+  ring
+
+theorem spatialImmersionMetric_rTheta
+    (a u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (spatialImmersionTangentR3D a u r theta)
+      (spatialImmersionTangentTheta3D u r theta) = 0 := by
+  unfold minkowskiInnerProduct3D spatialImmersionTangentR3D
+    spatialImmersionTangentTheta3D
+  ring
+
 /-- The spatial unit normal is orthogonal to the full u-coordinate tangent. -/
 theorem spatialEmbeddingNormal_orthogonal_tangentU3D
     {a u r theta : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
