@@ -4939,13 +4939,18 @@ theorem spatialGaussScalar3D_sample_negative :
           3 * ((3 / 200 : ℝ) * ((1 / 16 : ℝ) * (33 / 25 : ℝ))) := by
       calc
         2 * hu * hr * (w * (-B))
-            ≤ 3 * (hr * (w * (-B))) := by
-              exact mul_le_mul_of_nonneg_right htwoHu.le
-                (le_of_lt (mul_pos hhrPos hwBpos))
-        _ ≤ 3 * ((3 / 200 : ℝ) * ((1 / 16 : ℝ) * (33 / 25 : ℝ))) := by
-              nlinarith [hhrwB]
-    change 2 * hu * hr * (w * (-B)) < (3 / 50 : ℝ)
-    nlinarith
+            = (2 * hu) * (hr * (w * (-B))) := by ring
+        _ < 3 * (hr * (w * (-B))) :=
+          mul_lt_mul_of_pos_right htwoHu (mul_pos hhrPos hwBpos)
+        _ ≤ 3 * ((3 / 200 : ℝ) * ((1 / 16 : ℝ) * (33 / 25 : ℝ))) :=
+          mul_le_mul_of_nonneg_left hhrwB (by norm_num)
+    have htarget :
+        -2 * hu * hr * (w * B) = 2 * hu * hr * (w * (-B)) := by ring
+    rw [htarget]
+    calc
+      2 * hu * hr * (w * (-B))
+          < 3 * ((3 / 200 : ℝ) * ((1 / 16 : ℝ) * (33 / 25 : ℝ))) := hprod
+      _ < (3 / 50 : ℝ) := by norm_num
   have hENeg : E < 0 := by
     dsimp [E]
     linarith [hFirst, hLast, hcrossBound, hC]
@@ -4954,10 +4959,10 @@ theorem spatialGaussScalar3D_sample_negative :
     rw [spatialGaussRadialTrace3D_eq_explicit 2 2 1 0,
       hBuu, hBur, hBrr]
     have hnum :
-        (4 + hr ^ 2) * (n * (w * A))
-          - 2 * hu * hr * (n * (w * B))
-          + (hu ^ 2 - 1) * (n * C) = n * E := by
-      dsimp [E]
+        (2 ^ 2 + heightR 2 2 1 ^ 2) * (n * (w * A))
+          - 2 * heightU 2 2 1 * heightR 2 2 1 * (n * (w * B))
+          + (heightU 2 2 1 ^ 2 - 1) * (n * C) = n * E := by
+      dsimp [E, hu, hr]
       ring
     rw [hnum]
     exact div_neg (mul_neg_of_pos_of_neg hnPos hENeg) hDPos
