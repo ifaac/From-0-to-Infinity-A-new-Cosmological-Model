@@ -490,6 +490,76 @@ theorem radialGramDeterminant_pos {a u r : ℝ}
 
 
 /--
+For a>1, the factorized radial Gram determinant has the uniform positive
+lower bound u²(a-1). The three remaining terms in the exact decomposition
+are nonnegative throughout the interior domain.
+-/
+theorem radialGramDeterminantFactored_ge_supercritical
+    {a u r : ℝ} (ha : 1 < a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    u ^ 2 * (a - 1) ≤ radialGramDeterminantFactored a u r := by
+  have ha0 : 0 < a := by linarith
+  let A := taperWeight u r
+  let d := profileGap a u
+  let w := taperArgument u r
+  let b := radialIncrement a u r
+  have hApos : 0 < A := by
+    dsimp [A]
+    exact taperWeight_pos u r
+  have hdpos : 0 < d := by
+    dsimp [d]
+    exact profileGap_pos ha0 hu hdom
+  have hbpos : 0 < b := by
+    dsimp [b]
+    exact radialIncrement_pos ha0 hu hdom
+  have hbLower : 2 * d * w ^ 2 / u ≤ b := by
+    dsimp [d, w, b]
+    exact radialIncrement_lower_bound ha0 hu hdom
+  have hmargin : 0 < Real.sqrt a / u - d * A := by
+    dsimp [d, A]
+    exact sub_pos.mpr (profileGap_mul_taperWeight_lt_slope (by linarith) hu hdom)
+  have hbase : 0 < Real.sqrt a ^ 2 - 1 := by
+    rw [Real.sq_sqrt (le_of_lt ha0)]
+    linarith
+  have hsquare : 0 < A ^ 2 * b ^ 2 :=
+    mul_pos (sq_pos_of_pos hApos) (sq_pos_of_pos hbpos)
+  have hgaussian : 0 ≤ 4 * d * A * w ^ 2 *
+      (Real.sqrt a / u - d * A) := by
+    positivity
+  have hcorrection : 0 ≤
+      2 * Real.sqrt a * A * (b - 2 * d * w ^ 2 / u) := by
+    apply mul_nonneg
+    · positivity
+    · linarith
+  have hdecomp :
+      Real.sqrt a ^ 2 - 1
+        + 2 * Real.sqrt a * A * b
+        + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2)
+      =
+      (Real.sqrt a ^ 2 - 1)
+        + A ^ 2 * b ^ 2
+        + 4 * d * A * w ^ 2 * (Real.sqrt a / u - d * A)
+        + 2 * Real.sqrt a * A * (b - 2 * d * w ^ 2 / u) := by
+    ring
+  have hbracket :
+      a - 1 ≤
+        Real.sqrt a ^ 2 - 1
+          + 2 * Real.sqrt a * A * b
+          + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2) := by
+    rw [hdecomp, Real.sq_sqrt (le_of_lt ha0)]
+    nlinarith [hbase, hsquare, hgaussian, hcorrection]
+  calc
+    u ^ 2 * (a - 1) ≤
+        u ^ 2 *
+          (Real.sqrt a ^ 2 - 1
+            + 2 * Real.sqrt a * A * b
+            + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2)) :=
+      mul_le_mul_of_nonneg_left hbracket (sq_nonneg u)
+    _ = radialGramDeterminantFactored a u r := by
+      simp only [radialGramDeterminantFactored, A, d, w, b]
+      rw [Real.sq_sqrt (le_of_lt ha0)]
+
+/--
 The radial two-coordinate metric block is positive definite: its quadratic
 form is strictly positive on every nonzero radial tangent vector.
 -/
