@@ -4133,6 +4133,7 @@ theorem spatialGaussRadialDeterminant3D_eq_explicit
     spatialGaussRadialShapeUR3D spatialGaussRadialShapeRU3D
     spatialGaussRadialShapeRR3D
   field_simp [hD]
+  unfold radialGramDeterminant
   <;> ring_nf
 
 /-- Both denominators in the Gauss-equation scalar are positive on the
