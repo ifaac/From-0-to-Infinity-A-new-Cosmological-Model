@@ -1915,7 +1915,7 @@ theorem surfaceHeight_pos {a u r : ℝ}
 theorem reflectedSurfaceHeight_neg {a u r : ℝ}
     (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
     reflectedSurfaceHeight a u r < 0 := by
-  have h := surfaceHeight_pos ha hu hdom
+  have h := surfaceHeight_pos (a := a) (u := u) (r := r) ha hu hdom
   unfold reflectedSurfaceHeight
   linarith
 
@@ -1924,7 +1924,7 @@ are distinct; they lie on opposite sides of the plane Z=0. -/
 theorem reflectedBranches_height_ne {a u r : ℝ}
     (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
     surfaceHeight a u r ≠ reflectedSurfaceHeight a u r := by
-  have h := surfaceHeight_pos ha hu hdom
+  have h := surfaceHeight_pos (a := a) (u := u) (r := r) ha hu hdom
   unfold reflectedSurfaceHeight
   intro heq
   linarith
@@ -1935,16 +1935,18 @@ theorem reflectedSurfaceHeight_hasDerivAt_u {a u r : ℝ}
     (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
     HasDerivAt (fun s : ℝ => reflectedSurfaceHeight a s r)
       (-heightU a u r) u := by
-  simpa [reflectedSurfaceHeight] using
-    (surfaceHeight_hasDerivAt_u ha hu hdom).neg
+  change HasDerivAt (fun s : ℝ => -surfaceHeight a s r)
+    (-heightU a u r) u
+  exact (surfaceHeight_hasDerivAt_u ha hu hdom).neg
 
 /-- The reflected immersion has the negative of the positive-branch
 partial derivative in the transverse coordinate. -/
 theorem reflectedSurfaceHeight_hasDerivAt_r {a u r : ℝ} :
     HasDerivAt (reflectedSurfaceHeight a u)
       (-heightR a u r) r := by
-  simpa [reflectedSurfaceHeight] using
-    (surfaceHeight_hasDerivAt_r (a := a) (u := u) (r := r)).neg
+  change HasDerivAt (fun s : ℝ => -surfaceHeight a u s)
+    (-heightR a u r) r
+  exact (surfaceHeight_hasDerivAt_r (a := a) (u := u) (r := r)).neg
 
 /-- Radial Gram determinant computed using the reflected height derivatives. -/
 noncomputable def reflectedRadialGramDeterminant (a u r : ℝ) : ℝ :=
