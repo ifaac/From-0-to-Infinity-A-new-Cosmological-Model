@@ -910,7 +910,8 @@ theorem supercritical_radialDensity_ge_sqrt {a u r : ℝ}
     Real.sqrt (a - 1)
       ≤ Real.sqrt (radialGramDeterminantFactored a u r) / u := by
   have ha1 : 0 ≤ a - 1 := by linarith
-  have hdet := radialGramDeterminantFactored_ge_supercritical ha hu hdom
+  have hdet := radialGramDeterminantFactored_ge_supercritical
+    (a := a) (u := u) (r := r) ha hu hdom
   have hDpos : 0 < radialGramDeterminantFactored a u r :=
     lt_of_lt_of_le (mul_pos (sq_pos_of_pos hu) (by linarith)) hdet
   have hratio : a - 1 ≤
@@ -940,7 +941,8 @@ theorem supercritical_transformedDensity_ge {a n u w : ℝ}
       ≤ (Real.sqrt (radialGramDeterminantFactored a u (w / u)) / u)
           * (u * Real.sinh (w / u)) ^ (n - 1) := by
   have hu0 : 0 < u := by linarith
-  have hrad := supercritical_radialDensity_ge_sqrt ha hu0 hdom
+  have hrad := supercritical_radialDensity_ge_sqrt
+    (a := a) (u := u) (r := w / u) ha hu0 hdom
   have hang := milne_radiusFactor_rpow_ge_one hn hu hw
   have hradnonneg :
       0 ≤ Real.sqrt (radialGramDeterminantFactored a u (w / u)) / u :=
