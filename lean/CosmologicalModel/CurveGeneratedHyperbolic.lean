@@ -1585,8 +1585,8 @@ theorem criticalOriginalVolumeDensity_integrableOn
     MeasureTheory.IntegrableOn
       (fun p : ℝ × ℝ => criticalOriginalVolumeDensity n p.1 p.2)
       (Set.Ioi 1 ×ˢ Set.Ioi 0) MeasureTheory.volume := by
-  let μ : Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi 1)
-  let ν : Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi 0)
+  let μ : MeasureTheory.Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi 1)
+  let ν : MeasureTheory.Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi 0)
   let s : Set (ℝ × ℝ) := Set.Ioi 1 ×ˢ Set.Ioi 0
   let fO : ℝ × ℝ → ℝ :=
     fun p => criticalOriginalVolumeDensity n p.1 p.2
@@ -1673,8 +1673,8 @@ pointwise density/Jacobian identity or the equality of individual slices. -/
 theorem criticalOriginalTotalVolume_eq_transformed
     {n : ℝ} (hn : 1 ≤ n) :
     criticalOriginalTotalVolume n = criticalTransformedTotalVolume n := by
-  let μ : Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi 1)
-  let ν : Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi 0)
+  let μ : MeasureTheory.Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi 1)
+  let ν : MeasureTheory.Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi 0)
   let s : Set (ℝ × ℝ) := Set.Ioi 1 ×ˢ Set.Ioi 0
   let fO : ℝ × ℝ → ℝ :=
     fun p => criticalOriginalVolumeDensity n p.1 p.2
