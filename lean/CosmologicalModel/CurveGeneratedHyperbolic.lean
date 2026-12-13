@@ -2733,7 +2733,9 @@ theorem spatialEmbeddingNormal_orthogonal_meridian
       Real.cosh r ^ 2 - Real.sinh r ^ 2 = 1 :=
     Real.cosh_sq_sub_sinh_sq r
   ring_nf
-  nlinarith [hcosh]
+  have hscaled := congrArg
+    (fun z : ℝ => u * heightU a u r * z) hcosh
+  nlinarith [hscaled]
 
 /-- The spatial unit normal is orthogonal to the hyperbolic radial tangent. -/
 theorem spatialEmbeddingNormal_orthogonal_radial
@@ -2753,7 +2755,9 @@ theorem spatialEmbeddingNormal_orthogonal_radial
       Real.cosh r ^ 2 - Real.sinh r ^ 2 = 1 :=
     Real.cosh_sq_sub_sinh_sq r
   ring_nf
-  nlinarith [hcosh]
+  have hscaled := congrArg
+    (fun z : ℝ => u * heightR a u r * z) hcosh
+  nlinarith [hscaled]
 
 
 end CosmologicalModel.CurveGeneratedHyperbolic
