@@ -3914,8 +3914,10 @@ theorem slopeExcess_hasDerivAt {a u : ℝ}
   have hprofile := profileDerivative_hasDerivAt ha hu hdom
   have hconstant : HasDerivAt (fun _ : ℝ => Real.sqrt a) 0 u :=
     hasDerivAt_const u _
-  unfold slopeExcess
-  simpa using hprofile.sub hconstant
+  change HasDerivAt
+    (fun s : ℝ => profileDerivative a s - Real.sqrt a)
+    (profileDerivativeSecond a u) u
+  convert hprofile.sub hconstant using 1 <;> simp
 
 /-- Differentiating the radial increment in the meridian coordinate. -/
 theorem radialIncrement_hasDerivAt_u {a u r : ℝ}
@@ -3958,9 +3960,8 @@ theorem heightU_hasDerivAt_u {a u r : ℝ}
   have hsum := hconstant.add hproduct
   unfold heightU
   convert hsum using 1
-  · rfl
-  · unfold heightUU
-    ring
+  unfold heightUU
+  ring
 
 /-- The uu second derivative vector of the positive spatial immersion. -/
 noncomputable def spatialImmersionSecondTangentUU3D
