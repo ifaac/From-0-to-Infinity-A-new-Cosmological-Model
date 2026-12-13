@@ -2191,4 +2191,75 @@ theorem rapidImmersion_branches_disjoint
   linarith
 
 
+/-! ## The physical three-dimensional spatial slice in 3+1 dimensions
+
+For n = 2, the transverse hyperbolic coordinates have one angular
+coordinate theta. The ambient Minkowski coordinates are
+(T, X, Y, Z), and the two meridian branches are obtained by reflecting Z.
+The induced Riemannian metric on either branch is recorded by the quadratic
+form below. Its radial determinant is the already formalized
+radialGramDeterminant, while the angular coefficient is (u sinh r)^2.
+-/
+
+/-- The induced three-dimensional spatial quadratic form for the n = 2
+member, in coordinates (u, r, theta). -/
+noncomputable def spatialMetric3DQuadraticForm
+    (a u r du dr dtheta : ℝ) : ℝ :=
+  (heightU a u r ^ 2 - 1) * du ^ 2
+    + 2 * heightU a u r * heightR a u r * du * dr
+    + (u ^ 2 + heightR a u r ^ 2) * dr ^ 2
+    + (u * Real.sinh r) ^ 2 * dtheta ^ 2
+
+/-- Away from the polar axis, the n = 2 induced spatial metric is
+strictly positive on every nonzero tangent vector. This is the
+three-dimensional Riemannian slice in 3+1-dimensional Minkowski space. -/
+theorem spatialMetric3DQuadraticForm_pos
+    {a u r du dr dtheta : ℝ}
+    (ha : 1 ≤ a) (hu : 0 < u) (hdom : 1 < a * u ^ 2)
+    (hsinh : 0 < Real.sinh r)
+    (hnonzero : du ≠ 0 ∨ dr ≠ 0 ∨ dtheta ≠ 0) :
+    0 < spatialMetric3DQuadraticForm a u r du dr dtheta := by
+  by_cases hradial : du ≠ 0 ∨ dr ≠ 0
+  · have hradialPos :=
+      radialBlockQuadraticForm_pos ha hu hdom hradial
+    have hangularNonneg :
+        0 ≤ (u * Real.sinh r) ^ 2 * dtheta ^ 2 := by
+      positivity
+    unfold spatialMetric3DQuadraticForm
+    linarith
+  · have hdu : du = 0 := by
+      by_contra h
+      exact hradial (Or.inl h)
+    have hdr : dr = 0 := by
+      by_contra h
+      exact hradial (Or.inr h)
+    have hdtheta : dtheta ≠ 0 := by
+      rcases hnonzero with h | h | h
+      · exact (hdu h).elim
+      · exact (hdr h).elim
+      · exact h
+    have hangular :
+        0 < (u * Real.sinh r) ^ 2 * dtheta ^ 2 := by
+      exact mul_pos (sq_pos_of_ne_zero (mul_ne_zero hu.ne' hsinh.ne'))
+        (sq_pos_of_ne_zero hdtheta)
+    unfold spatialMetric3DQuadraticForm
+    rw [hdu, hdr]
+    simpa using hangular
+
+/-- The local proper-volume density of the n = 2 spatial slice in
+coordinates (u, r, theta), before integration over theta. -/
+noncomputable def spatialVolumeDensity3D (a u r : ℝ) : ℝ :=
+  Real.sqrt (radialGramDeterminant a u r) * (u * Real.sinh r)
+
+/-- The three-dimensional spatial volume density is strictly positive
+on the interior polar chart for every a >= 1. -/
+theorem spatialVolumeDensity3D_pos
+    {a u r : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) (hsinh : 0 < Real.sinh r) :
+    0 < spatialVolumeDensity3D a u r := by
+  have hdet := radialGramDeterminant_pos ha hu hdom
+  unfold spatialVolumeDensity3D
+  exact mul_pos (Real.sqrt_pos.2 hdet) (mul_pos hu hsinh)
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
