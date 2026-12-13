@@ -167,7 +167,7 @@ The mathematical-notes workflow first runs the pinned Lean toolchain, the forbid
 
 ## Verification record
 
-TAPER-011 through TAPER-013 have each passed complete pinned Lean builds on PR #25, as recorded in the verified proof frontier above. The full project is being rebuilt after removal of the obsolete spherical module and its import; the exact post-cleanup result will be recorded here.
+TAPER-011 through TAPER-013 have each passed complete pinned Lean builds on PR #25, as recorded in the verified proof frontier above. After removal of the obsolete geometric module and its aggregate import, full pinned Lean [workflow #178](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49118644044) passed the forbidden-placeholder/user-axiom scan and complete `lake build` on cleaned source commit `65493f2945cf902d4a88292474b78bcd8279fc0c`. The active aggregate now imports the original curve, one-dimensional length results, and the DOC-0007 Gaussian-tapered construction.
 
 ## Exact verification rule
 
