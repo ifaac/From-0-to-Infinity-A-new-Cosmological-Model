@@ -1961,6 +1961,80 @@ theorem supercriticalTotalVolumeENN_eq_top
 
 
 
+/-- The supercritical branch volume restricted to the fixed common chart
+u > 1, r > 0. This domain is independent of the value of a >= 1. -/
+noncomputable def supercriticalCommonDomainTotalVolumeENN
+    (a n : ℝ) : ENNReal :=
+  ∫⁻ p in Set.Ioi 1 ×ˢ Set.Ioi 0,
+    ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+
+/-- The supercritical volume is already infinite on the fixed common chart
+u > 1, r > 0. Thus the divergence is not caused by enlarging the coordinate
+domain when a passes above one. -/
+theorem supercriticalCommonDomainTotalVolumeENN_eq_top
+    {a n : ℝ} (ha : 1 < a) (hn : 1 ≤ n) :
+    supercriticalCommonDomainTotalVolumeENN a n = ⊤ := by
+  let S : Set (ℝ × ℝ) := Set.Ioi 2 ×ˢ Set.Ioi 1
+  let D : Set (ℝ × ℝ) := Set.Ioi 1 ×ˢ Set.Ioi 0
+  let c : ℝ := 2 * Real.sqrt (a - 1)
+  have hc : 0 < c := by
+    dsimp [c]
+    positivity
+  have hSvol : MeasureTheory.volume S = ⊤ := by
+    dsimp [S]
+    rw [MeasureTheory.Measure.volume_eq_prod ℝ ℝ,
+      MeasureTheory.Measure.prod_prod]
+    simp
+  have hconstant :
+      (∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume) = ⊤ := by
+    have hcENN : ENNReal.ofReal c ≠ 0 :=
+      ne_of_gt (ENNReal.ofReal_pos.mpr hc)
+    rw [MeasureTheory.setLIntegral_const, hSvol]
+    simp [hcENN]
+  have hlower :
+      (∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume) ≤
+        ∫⁻ p in S,
+          ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+          ∂MeasureTheory.volume := by
+    apply MeasureTheory.setLIntegral_mono'
+      (measurableSet_Ioi.prod measurableSet_Ioi)
+    intro p hp
+    change p.1 ∈ Set.Ioi 2 ∧ p.2 ∈ Set.Ioi 1 at hp
+    exact ENNReal.ofReal_le_ofReal
+      (supercriticalVolumeDensity_ge_const ha hn hp.1 hp.2)
+  have hsubset : S ⊆ D := by
+    rintro ⟨u, r⟩ hp
+    change 2 < u ∧ 1 < r at hp
+    change 1 < u ∧ 0 < r
+    constructor
+    · linarith
+    · linarith
+  have htail :
+      (∫⁻ p in S,
+        ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+        ∂MeasureTheory.volume) ≤
+      ∫⁻ p in D,
+        ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+        ∂MeasureTheory.volume :=
+    MeasureTheory.lintegral_mono_set hsubset
+  have htotal : (⊤ : ENNReal) ≤
+      ∫⁻ p in D,
+        ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+        ∂MeasureTheory.volume := by
+    calc
+      (⊤ : ENNReal) = ∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume :=
+        hconstant.symm
+      _ ≤ ∫⁻ p in S,
+          ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+          ∂MeasureTheory.volume := hlower
+      _ ≤ ∫⁻ p in D,
+          ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+          ∂MeasureTheory.volume := htail
+  dsimp [supercriticalCommonDomainTotalVolumeENN, D]
+  exact top_unique htotal
+
+
+
 /-! ## The reflected meridian branch
 
 The map which changes the sign of the final ambient coordinate, Z ↦ -Z,
@@ -2150,6 +2224,45 @@ theorem twoBranchSupercriticalTotalVolumeENN_eq_top
 
 
 
+
+
+
+/-- The reflected branch volume on the same fixed common chart u > 1, r > 0. -/
+noncomputable def reflectedSupercriticalCommonDomainTotalVolumeENN
+    (a n : ℝ) : ENNReal :=
+  ∫⁻ p in Set.Ioi 1 ×ˢ Set.Ioi 0,
+    ENNReal.ofReal (reflectedVolumeDensity a n p.1 p.2)
+
+/-- Reflection leaves the common-domain supercritical volume unchanged. -/
+theorem reflectedSupercriticalCommonDomainTotalVolumeENN_eq
+    (a n : ℝ) :
+    reflectedSupercriticalCommonDomainTotalVolumeENN a n =
+      supercriticalCommonDomainTotalVolumeENN a n := by
+  unfold reflectedSupercriticalCommonDomainTotalVolumeENN
+    supercriticalCommonDomainTotalVolumeENN
+  apply MeasureTheory.setLIntegral_congr_fun
+    (measurableSet_Ioi.prod measurableSet_Ioi)
+  intro p hp
+  exact congrArg ENNReal.ofReal
+    (reflectedVolumeDensity_eq_supercritical a n p.1 p.2)
+
+/-- Both reflected branches together, measured on the fixed common chart. -/
+noncomputable def twoBranchSupercriticalCommonDomainTotalVolumeENN
+    (a n : ℝ) : ENNReal :=
+  supercriticalCommonDomainTotalVolumeENN a n +
+    reflectedSupercriticalCommonDomainTotalVolumeENN a n
+
+/-- The two-branch supercritical volume is infinite on the same common
+coordinate domain for every a > 1 and n >= 1. -/
+theorem twoBranchSupercriticalCommonDomainTotalVolumeENN_eq_top
+    {a n : ℝ} (ha : 1 < a) (hn : 1 ≤ n) :
+    twoBranchSupercriticalCommonDomainTotalVolumeENN a n = ⊤ := by
+  rw [twoBranchSupercriticalCommonDomainTotalVolumeENN,
+    reflectedSupercriticalCommonDomainTotalVolumeENN_eq,
+    supercriticalCommonDomainTotalVolumeENN_eq_top ha hn]
+  simp
+
+
 /-! ## Signed rapidity and the three-dimensional centre
 
 For the three-dimensional member (n = 1), the Milne radial coordinate can
@@ -2334,6 +2447,24 @@ theorem spatialMetric3DQuadraticForm_pos
 coordinates (u, r, theta), before integration over theta. -/
 noncomputable def spatialVolumeDensity3D (a u r : ℝ) : ℝ :=
   Real.sqrt (radialGramDeterminant a u r) * (u * Real.sinh r)
+
+/-- The n = 2 radial density of the three-dimensional spatial metric
+is exactly the already formalized induced-volume density. The finite angular
+factor 2*pi is omitted here, as in the dimension-parameterized classification. -/
+theorem spatialVolumeDensity3D_eq_supercritical
+    (a u r : ℝ) :
+    spatialVolumeDensity3D a u r =
+      supercriticalVolumeDensity a 2 u r := by
+  simp [spatialVolumeDensity3D, supercriticalVolumeDensity]
+
+/-- At the critical parameter, the three-dimensional density agrees with
+the original-coordinate critical density for n = 2. -/
+theorem spatialVolumeDensity3D_eq_critical
+    (u r : ℝ) :
+    spatialVolumeDensity3D 1 u r =
+      criticalOriginalVolumeDensity 2 u r := by
+  simp [spatialVolumeDensity3D, criticalOriginalVolumeDensity]
+
 
 /-- The three-dimensional spatial volume density is strictly positive
 on the interior polar chart for every a >= 1. -/
