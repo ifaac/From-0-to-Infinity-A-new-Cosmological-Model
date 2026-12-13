@@ -2773,8 +2773,8 @@ The following tangent vectors are its coordinate derivatives.
 noncomputable def spatialImmersion3D (a u r theta : ℝ) :
     ℝ × (ℝ × (ℝ × ℝ)) :=
   (u * Real.cosh r,
-    (u * Real.sinh r * Real.cos theta,
-      (u * Real.sinh r * Real.sin theta, surfaceHeight a u r)))
+    (u * Real.cos theta * Real.sinh r,
+      (u * Real.sin theta * Real.sinh r, surfaceHeight a u r)))
 
 /-- Minkowski inner product on four-coordinate vectors, with signature
 (-,+,+,+). -/
@@ -2787,15 +2787,15 @@ def minkowskiInnerProduct3D
 noncomputable def spatialImmersionTangentU3D
     (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
   (Real.cosh r,
-    (Real.sinh r * Real.cos theta,
-      (Real.sinh r * Real.sin theta, heightU a u r)))
+    (Real.cos theta * Real.sinh r,
+      (Real.sin theta * Real.sinh r, heightU a u r)))
 
 /-- Coordinate tangent in the hyperbolic-r direction. -/
 noncomputable def spatialImmersionTangentR3D
     (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
   (u * Real.sinh r,
-    (u * Real.cosh r * Real.cos theta,
-      (u * Real.cosh r * Real.sin theta, heightR a u r)))
+    (u * Real.cos theta * Real.cosh r,
+      (u * Real.sin theta * Real.cosh r, heightR a u r)))
 
 /-- Coordinate tangent in the angular direction. -/
 noncomputable def spatialImmersionTangentTheta3D
@@ -2812,17 +2812,17 @@ theorem spatialImmersion3D_hasDerivAt_u
       (spatialImmersionTangentU3D a u r theta) u := by
   have hT : HasDerivAt (fun v : ℝ => v * Real.cosh r)
       (Real.cosh r) u := by
-    simpa using (hasDerivAt_id u).const_mul (Real.cosh r)
+    simpa using (hasDerivAt_id u).mul_const (Real.cosh r)
   have hX : HasDerivAt
-      (fun v : ℝ => v * Real.sinh r * Real.cos theta)
-      (Real.sinh r * Real.cos theta) u := by
-    convert (hasDerivAt_id u).const_mul
-      (Real.sinh r * Real.cos theta) using 1 <;> ring
+      (fun v : ℝ => v * Real.cos theta * Real.sinh r)
+      (Real.cos theta * Real.sinh r) u := by
+    simpa using (hasDerivAt_id u).mul_const
+      (Real.cos theta * Real.sinh r)
   have hY : HasDerivAt
-      (fun v : ℝ => v * Real.sinh r * Real.sin theta)
-      (Real.sinh r * Real.sin theta) u := by
-    convert (hasDerivAt_id u).const_mul
-      (Real.sinh r * Real.sin theta) using 1 <;> ring
+      (fun v : ℝ => v * Real.sin theta * Real.sinh r)
+      (Real.sin theta * Real.sinh r) u := by
+    simpa using (hasDerivAt_id u).mul_const
+      (Real.sin theta * Real.sinh r)
   have hZ := surfaceHeight_hasDerivAt_u
     (a := a) (u := u) (r := r) ha hu hdom
   simpa [spatialImmersion3D, spatialImmersionTangentU3D] using
@@ -2837,15 +2837,15 @@ theorem spatialImmersion3D_hasDerivAt_r
       (u * Real.sinh r) r := by
     convert (Real.hasDerivAt_cosh r).const_mul u using 1 <;> ring
   have hX : HasDerivAt
-      (fun v : ℝ => u * Real.sinh v * Real.cos theta)
-      (u * Real.cosh r * Real.cos theta) r := by
-    convert (Real.hasDerivAt_sinh r).const_mul
-      (u * Real.cos theta) using 1 <;> ring
+      (fun v : ℝ => u * Real.cos theta * Real.sinh v)
+      (u * Real.cos theta * Real.cosh r) r := by
+    simpa using (Real.hasDerivAt_sinh r).const_mul
+      (u * Real.cos theta)
   have hY : HasDerivAt
-      (fun v : ℝ => u * Real.sinh v * Real.sin theta)
-      (u * Real.cosh r * Real.sin theta) r := by
-    convert (Real.hasDerivAt_sinh r).const_mul
-      (u * Real.sin theta) using 1 <;> ring
+      (fun v : ℝ => u * Real.sin theta * Real.sinh v)
+      (u * Real.sin theta * Real.cosh r) r := by
+    simpa using (Real.hasDerivAt_sinh r).const_mul
+      (u * Real.sin theta)
   have hZ := surfaceHeight_hasDerivAt_r
     (a := a) (u := u) (r := r)
   simpa [spatialImmersion3D, spatialImmersionTangentR3D] using
@@ -2900,6 +2900,7 @@ theorem spatialEmbeddingNormal_orthogonal_tangentU3D
         + spatialEmbeddingNormalRadial a u r * Real.sinh r
         + spatialEmbeddingNormalHeight a u r * heightU a u r := by
           rw [htrig]
+          ring
     _ = 0 := spatialEmbeddingNormal_orthogonal_meridian ha hu hdom
 
 /-- The spatial unit normal is orthogonal to the full r-coordinate tangent. -/
@@ -2921,6 +2922,7 @@ theorem spatialEmbeddingNormal_orthogonal_tangentR3D
         + spatialEmbeddingNormalRadial a u r * (u * Real.cosh r)
         + spatialEmbeddingNormalHeight a u r * heightR a u r := by
           rw [htrig]
+          ring
     _ = 0 := spatialEmbeddingNormal_orthogonal_radial ha hu hdom
 
 /-- The spatial unit normal is orthogonal to the angular tangent. -/
