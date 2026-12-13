@@ -2599,4 +2599,54 @@ noncomputable def extrinsicCurvature3DTrace
     radialGramDeterminant (a t) u r
 
 
+
+/-! ## The fixed-domain volume transition along proper time
+
+The following definitions evaluate the already established three-dimensional
+two-branch volume on each time slice. The coordinate chart remains
+u > 1, r > 0 for every time; only the geometric parameter a(t) changes.
+-/
+
+/-- The two-branch supercritical radial volume of the time-t spatial slice
+on the common fixed chart u > 1, r > 0. -/
+noncomputable def timeDependentTwoBranchSpatialVolumeENN
+    (a : ℝ → ℝ) (t : ℝ) : ENNReal :=
+  twoBranchSupercriticalCommonDomainTotalVolumeENN (a t) 2
+
+/-- At every time for which a(t) > 1, the full two-branch radial spatial
+volume is infinite on the same fixed coordinate chart. -/
+theorem timeDependentTwoBranchSpatialVolumeENN_eq_top
+    {a : ℝ → ℝ} {t : ℝ} (ha : 1 < a t) :
+    timeDependentTwoBranchSpatialVolumeENN a t = ⊤ := by
+  exact twoBranchSupercriticalCommonDomainTotalVolumeENN_eq_top
+    ha (by norm_num)
+
+/-- At a critical time with a(t) = 1, the three-dimensional spatial density
+is exactly the n = 2 critical density already proved integrable. -/
+theorem timeDependentSpatialVolumeDensity3D_at_critical
+    {a : ℝ → ℝ} {t u r : ℝ} (ha : a t = 1) :
+    timeDependentSpatialVolumeDensity3D a t u r =
+      criticalOriginalVolumeDensity 2 u r := by
+  unfold timeDependentSpatialVolumeDensity3D
+  rw [ha]
+  exact spatialVolumeDensity3D_eq_critical u r
+
+/-- At any time with a(t) > 1, the physical n = 2 radial density is exactly
+the supercritical three-dimensional induced-volume density. -/
+theorem timeDependentSpatialVolumeDensity3D_supercritical
+    (a : ℝ → ℝ) (t u r : ℝ) :
+    timeDependentSpatialVolumeDensity3D a t u r =
+      supercriticalVolumeDensity (a t) 2 u r := by
+  unfold timeDependentSpatialVolumeDensity3D
+  exact spatialVolumeDensity3D_eq_supercritical (a t) u r
+
+/-- The critical two-branch radial volume is finite and strictly positive.
+It is the volume at any critical epoch a(t) = 1, before the fixed angular
+factor 2*pi is included. -/
+theorem criticalTwoBranchSpatialRadialVolume3D_pos :
+    0 < twoBranchCriticalTotalVolume 2 := by
+  exact twoBranchCriticalTotalVolume_pos (by norm_num)
+
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
