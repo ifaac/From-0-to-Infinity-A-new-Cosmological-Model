@@ -490,76 +490,6 @@ theorem radialGramDeterminant_pos {a u r : ℝ}
 
 
 /--
-For a>1, the factorized radial Gram determinant has the uniform positive
-lower bound u²(a-1). The three remaining terms in the exact decomposition
-are nonnegative throughout the interior domain.
--/
-theorem radialGramDeterminantFactored_ge_supercritical
-    {a u r : ℝ} (ha : 1 < a) (hu : 0 < u)
-    (hdom : 1 < a * u ^ 2) :
-    u ^ 2 * (a - 1) ≤ radialGramDeterminantFactored a u r := by
-  have ha0 : 0 < a := by linarith
-  let A := taperWeight u r
-  let d := profileGap a u
-  let w := taperArgument u r
-  let b := radialIncrement a u r
-  have hApos : 0 < A := by
-    dsimp [A]
-    exact taperWeight_pos u r
-  have hdpos : 0 < d := by
-    dsimp [d]
-    exact profileGap_pos ha0 hu hdom
-  have hbpos : 0 < b := by
-    dsimp [b]
-    exact radialIncrement_pos ha0 hu hdom
-  have hbLower : 2 * d * w ^ 2 / u ≤ b := by
-    dsimp [d, w, b]
-    exact radialIncrement_lower_bound ha0 hu hdom
-  have hmargin : 0 < Real.sqrt a / u - d * A := by
-    dsimp [d, A]
-    exact sub_pos.mpr (profileGap_mul_taperWeight_lt_slope (by linarith) hu hdom)
-  have hbase : 0 < Real.sqrt a ^ 2 - 1 := by
-    rw [Real.sq_sqrt (le_of_lt ha0)]
-    linarith
-  have hsquare : 0 < A ^ 2 * b ^ 2 :=
-    mul_pos (sq_pos_of_pos hApos) (sq_pos_of_pos hbpos)
-  have hgaussian : 0 ≤ 4 * d * A * w ^ 2 *
-      (Real.sqrt a / u - d * A) := by
-    positivity
-  have hcorrection : 0 ≤
-      2 * Real.sqrt a * A * (b - 2 * d * w ^ 2 / u) := by
-    apply mul_nonneg
-    · positivity
-    · linarith
-  have hdecomp :
-      Real.sqrt a ^ 2 - 1
-        + 2 * Real.sqrt a * A * b
-        + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2)
-      =
-      (Real.sqrt a ^ 2 - 1)
-        + A ^ 2 * b ^ 2
-        + 4 * d * A * w ^ 2 * (Real.sqrt a / u - d * A)
-        + 2 * Real.sqrt a * A * (b - 2 * d * w ^ 2 / u) := by
-    ring
-  have hbracket :
-      a - 1 ≤
-        Real.sqrt a ^ 2 - 1
-          + 2 * Real.sqrt a * A * b
-          + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2) := by
-    rw [hdecomp, Real.sq_sqrt (le_of_lt ha0)]
-    nlinarith [hbase, hsquare, hgaussian, hcorrection]
-  calc
-    u ^ 2 * (a - 1) ≤
-        u ^ 2 *
-          (Real.sqrt a ^ 2 - 1
-            + 2 * Real.sqrt a * A * b
-            + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2)) :=
-      mul_le_mul_of_nonneg_left hbracket (sq_nonneg u)
-    _ = radialGramDeterminantFactored a u r := by
-      simp only [radialGramDeterminantFactored, A, d, w, b]
-      rw [Real.sq_sqrt (le_of_lt ha0)]
-
-/--
 The radial two-coordinate metric block is positive definite: its quadratic
 form is strictly positive on every nonzero radial tangent vector.
 -/
@@ -1665,7 +1595,8 @@ theorem criticalOriginalVolumeDensity_integrableOn
   have hTOn : MeasureTheory.IntegrableOn fT s MeasureTheory.volume := by
     simpa [fT, s] using criticalTransformedVolumeDensity_integrableOn hn
   have hT : MeasureTheory.Integrable fT (μ.prod ν) := by
-    rw [MeasureTheory.Measure.volume_eq_prod, ← MeasureTheory.Measure.prod_restrict] at hTOn
+    rw [MeasureTheory.IntegrableOn, MeasureTheory.Measure.volume_eq_prod,
+      ← MeasureTheory.Measure.prod_restrict] at hTOn
     simpa [μ, ν, s] using hTOn
   have hSlices : ∀ᵐ u ∂μ,
       MeasureTheory.Integrable (fun r : ℝ => fO (u, r)) ν := by
@@ -1730,7 +1661,11 @@ theorem criticalOriginalVolumeDensity_integrableOn
     exact hm.aestronglyMeasurable
   have hO : MeasureTheory.Integrable fO (μ.prod ν) :=
     (MeasureTheory.integrable_prod_iff hOmeas).2 ⟨hSlices, hOuter⟩
-  simpa [MeasureTheory.IntegrableOn, fO, μ, ν, s] using hO
+  change MeasureTheory.Integrable
+    (fun p : ℝ × ℝ => criticalOriginalVolumeDensity n p.1 p.2)
+    (MeasureTheory.volume.restrict s)
+  rw [← hμν]
+  exact hO
 
 /-- The full original-coordinate critical hypersurface volume. -/
 noncomputable def criticalOriginalTotalVolume (n : ℝ) : ℝ :=
@@ -1750,6 +1685,9 @@ theorem criticalOriginalTotalVolume_eq_transformed
     fun p => criticalOriginalVolumeDensity n p.1 p.2
   let fT : ℝ × ℝ → ℝ :=
     fun p => criticalTransformedVolumeDensity n p.1 p.2
+  have hμν : μ.prod ν = MeasureTheory.volume.restrict s := by
+    dsimp [μ, ν, s]
+    rw [← MeasureTheory.Measure.prod_restrict, ← MeasureTheory.Measure.volume_eq_prod]
   have hO : MeasureTheory.Integrable fO (μ.prod ν) := by
     have h := criticalOriginalVolumeDensity_integrableOn (n := n) hn
     rw [MeasureTheory.IntegrableOn, MeasureTheory.Measure.volume_eq_prod,
@@ -1773,7 +1711,6 @@ theorem criticalOriginalTotalVolume_eq_transformed
         ∫ p, fO p ∂(μ.prod ν) := by
       dsimp [criticalOriginalTotalVolume]
       rw [MeasureTheory.Measure.volume_eq_prod, ← MeasureTheory.Measure.prod_restrict]
-      rfl
     _ = ∫ u, ∫ r, fO (u, r) ∂ν ∂μ :=
       MeasureTheory.integral_prod fO hO
     _ = ∫ u, ∫ w, fT (u, w) ∂ν ∂μ :=
