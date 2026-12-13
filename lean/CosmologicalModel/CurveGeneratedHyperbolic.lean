@@ -864,7 +864,7 @@ theorem radialGramDeterminantFactored_ge_supercritical
           + A ^ 2 * b ^ 2
           + 4 * d * A * w ^ 2 * (Real.sqrt a / u - d * A)
           + 2 * Real.sqrt a * A * (b - 2 * d * w ^ 2 / u) := by
-            positivity
+            nlinarith [hsquare, hgaussian, hcorrection]
       _ = Real.sqrt a ^ 2 - 1
           + 2 * Real.sqrt a * A * b
           + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2) := hdecomp.symm
