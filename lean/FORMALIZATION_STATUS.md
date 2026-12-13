@@ -100,7 +100,7 @@ DOC-0007 is the active geometric construction. It embeds the original curve as t
 F_a(u,r)=\sqrt a\,u-\left(\sqrt a\,u-f_a(u)\right)e^{-(ur)^2}.
 ```
 
-The current TeX/PDF remains a provisional analytic draft. Lean now checks the central-section identity; the exact radial Gram determinant factorization; profile-gap and slope-excess positivity/bounds; derivative identities for the original profile, profile gap, Gaussian taper, and both partial derivatives of the immersion height; strict positivity of the radial Gram determinant; positive definiteness of the two-coordinate radial metric block; and integrability of the critical slope excess and its square root. The higher-dimensional critical and supercritical volume integrals, angular-centre regularity, global embedding/foliation, and curvature are not yet fully formalized. DOC-0007 therefore remains PARTIAL.
+The current TeX/PDF remains a provisional analytic draft. Lean now checks the central-section identity; the exact radial Gram determinant factorization; profile-gap and slope-excess positivity/bounds; derivative identities for the original profile, profile gap, Gaussian taper, and both partial derivatives of the immersion height; strict positivity of the radial Gram determinant; positive definiteness of the two-coordinate radial metric block; and integrability of the critical slope excess and its square root. The critical transformed-coordinate density is now Lean-verified as integrable on the full positive parameter quadrant for every real n ≥ 1 (TAPER-011–013). The exact transfer to the geometric hypersurface-volume measure, strict positivity of the critical volume, and the supercritical divergence theorem remain unproved. Angular-centre regularity, global embedding/foliation, and curvature are also not yet fully formalized. DOC-0007 therefore remains PARTIAL.
 
 | Claim ID | Claim | Lean declaration / evidence | Status |
 |---|---|---|---|
@@ -114,21 +114,21 @@ The current TeX/PDF remains a provisional analytic draft. Lean now checks the ce
 | TAPER-008 | Curvature invariants, geodesic completeness, and any global spacetime foliation have been fully classified. | Not yet developed | OPEN |
 | TAPER-009 | The profile gap is positive, has an exact rationalized expression and inverse-cubic bound, and the profile slope excess is positive; the profile derivative agrees with the original curve derivative. | `profileGap_pos`, `profileGap_rationalized`, `profileGap_le_inverse_asymptoticProduct`, `slopeExcess_pos`, `profileDerivative_eq_curveDerivative` | FORMALIZED |
 | TAPER-010 | At the critical parameter, the profile slope excess and its square root are integrable over the full open branch, each dominated by the original proper-length density. | `slopeExcess_one_le_properLengthDensity`, `sqrt_slopeExcess_one_le_properLengthDensity`, `slopeExcess_one_integrableOn`, `sqrt_slopeExcess_one_integrableOn` | FORMALIZED |
-| TAPER-011 | The separated four-term Gaussian majorant is integrable on the meridian/transverse parameter quadrant for every real n ≥ 1. | `criticalVolumeMajorant_integrableOn`; full pinned PR workflow #165 on source commit `62ebdd8323d52d23beedc62883dfc5ff063c629f` | FORMALIZED on PR #25 |
+| TAPER-011 | The separated four-term Gaussian majorant is integrable on the meridian/transverse parameter quadrant for every real n ≥ 1. | `criticalVolumeMajorant_integrableOn`; full pinned PR workflow #165 on source commit `62ebdd8323d52d23beedc62883dfc5ff063c629f` | FORMALIZED on main |
 | TAPER-012 | The exact transformed critical induced-volume density is pointwise bounded by that majorant for u > 1, w ≥ 0, and n ≥ 1. | `criticalTransformedVolumeDensity_le_majorant`; full pinned PR workflow #165 on source commit `62ebdd8323d52d23beedc62883dfc5ff063c629f` | FORMALIZED on PR #25 |
 | TAPER-013 | The exact transformed critical induced-volume density is integrable over the full parameter quadrant for every n ≥ 1. | `criticalTransformedVolumeDensity_integrableOn`; full pinned PR workflow #171 on source commit `568a6a9140c10c7466b4b525a88b7b42ea6c68ab` | FORMALIZED on PR #25 |
 
-The Gaussian tail decays faster than the exponential growth of every fixed finite-dimensional hyperbolic section. This removes the dimension cutoff present in the earlier squared-sech taper experiment. In addition to the earlier derivative, radial positive-definiteness, profile-bound, and slope-integrability foundations, PR #25 now Lean-verifies integrability of the four-term Gaussian majorant (TAPER-011), pointwise domination of the exact critical density by that majorant (TAPER-012), and integrability of the exact transformed critical density on the full parameter quadrant (TAPER-013). These are intermediate coordinate-density results; they do not yet establish the exact global hypersurface-volume theorem, strict positivity of the critical volume, or the supercritical infinite-volume theorem. The critical meridian still has finite intrinsic length and escapes to ambient infinity, so the induced metric has a finite-distance asymptotic end; this is not an artificial transverse truncation. No curvature singularity or global spacetime foliation is asserted.
+The Gaussian tail decays faster than the exponential growth of every fixed finite-dimensional hyperbolic section. This removes the dimension cutoff present in the earlier squared-sech taper experiment. In addition to the earlier derivative, radial positive-definiteness, profile-bound, and slope-integrability foundations, PR #25 now Lean-verifies integrability of the four-term Gaussian majorant (TAPER-011), pointwise domination of the exact critical density by that majorant (TAPER-012), and integrability of the exact transformed critical density on the full parameter quadrant (TAPER-013). These are intermediate coordinate-density results now merged into main and covered by its successful full pinned Lean build. They do not yet establish the exact global hypersurface-volume theorem, strict positivity of the critical volume, or the supercritical infinite-volume theorem. The critical meridian still has finite intrinsic length and escapes to ambient infinity, so the induced metric has a finite-distance asymptotic end; this is not an artificial transverse truncation. No curvature singularity or global spacetime foliation is asserted.
 
 ## DOC-0007 verified proof frontier
 
-- Verified source on `main`: `00ddcccfa65185e92b06155289f9711ab5d582ee`.
+- Current verified source on `main`: merge commit `7ba0f3537d973a9c52bfc08cf13a95b3c696015d`.
 - Pull-request Lean run: [#111 — successful full pinned Lean build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49042952031).
 - The run passed the forbidden-placeholder/user-axiom scan and `lake build` from `./lean/` (18,260 build jobs). It includes the DOC-0007 derivative, radial determinant, radial-block positive-definiteness, profile-bound, and critical slope-integrability declarations listed above.
 - Main-branch verification: [#112 — successful full pinned Lean build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49043152825) on `00ddcccfa65185e92b06155289f9711ab5d582ee`.
 - Run #112 passed the forbidden-placeholder/user-axiom scan and `lake build` from `./lean/` (18,260 build jobs), verifying the listed DOC-0007 helper results on the merged main branch.
 
-The overall DOC-0007 status remains **PARTIAL**. TAPER-011 through TAPER-013 are Lean-verified on PR #25, but the exact finite-positive critical total-volume theorem and the infinite supercritical total-volume theorem are not yet Lean-verified.
+The overall DOC-0007 status remains **PARTIAL**. TAPER-011 through TAPER-013 are now merged into `main` and Lean-verified there by full pinned workflow [#181](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49122028556). The exact finite-positive critical total-volume theorem and the infinite supercritical total-volume theorem are not yet Lean-verified.
 
 ### PR #25 verified frontier
 
@@ -136,17 +136,17 @@ Full pinned Lean [workflow #165](https://github.com/ifaac/From-0-to-Infinity-A-n
 
 Full pinned Lean [workflow #171](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49115810628) succeeded on source commit `568a6a9140c10c7466b4b525a88b7b42ea6c68ab`, again passing the placeholder scan and the complete `lake build`. It verifies TAPER-013, the integrability of the exact transformed critical density over the full parameter quadrant.
 
-These three additional results are Lean-verified on PR #25, but have not yet been merged into `main`. They establish critical-density integrability in the chosen coordinates; the exact global hypersurface-volume theorem, strict positivity, and the supercritical infinite-volume theorem remain separate proof obligations.
+These three results were merged into `main` by PR #25. The main-branch full pinned Lean workflow [#181](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49122028556) succeeded on merge commit `7ba0f3537d973a9c52bfc08cf13a95b3c696015d`, including the forbidden-placeholder/user-axiom scan and complete `lake build`. They establish critical-density integrability in the chosen coordinates; the exact global hypersurface-volume theorem, strict positivity, and the supercritical infinite-volume theorem remain separate proof obligations.
 
 ## DOC-0007 critical-volume proof attempt — 13 December 2026
 
-This section tracks intermediate declarations on [PR #25](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/pull/25), branch `doc-0007/critical-density-majorant-bound`. They are deliberately separated from the accepted Lean baseline above.
+This section records the TAPER-011–013 milestones first developed in [PR #25](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/pull/25) and now merged into the accepted `main` baseline.
 
 | Claim ID | Intermediate claim | Lean declaration | Status |
 |---|---|---|---|
-| TAPER-011 | The separated four-term Gaussian majorant is integrable on the meridian/transverse parameter quadrant for every real n ≥ 1. | `criticalVolumeMajorant_integrableOn` | FORMALIZED on PR #25 (#165) |
+| TAPER-011 | The separated four-term Gaussian majorant is integrable on the meridian/transverse parameter quadrant for every real n ≥ 1. | `criticalVolumeMajorant_integrableOn` | FORMALIZED on main (#181; originally #165) |
 | TAPER-012 | The exact transformed critical induced-volume density is pointwise bounded by that majorant for u > 1, w ≥ 0, and n ≥ 1. | `criticalTransformedVolumeDensity_le_majorant` | FORMALIZED on PR #25 (#165) |
-| TAPER-013 | The exact transformed critical induced-volume density is integrable over the full parameter quadrant for every n ≥ 1. | `criticalTransformedVolumeDensity_integrableOn` | FORMALIZED on PR #25 (#171) |
+| TAPER-013 | The exact transformed critical induced-volume density is integrable over the full parameter quadrant for every n ≥ 1. | `criticalTransformedVolumeDensity_integrableOn` | FORMALIZED on main (#181; originally #171) |
 
 The intended implication is that the pointwise density bound combined with majorant integrability proves finiteness of the critical total volume. A separate positive lower bound on a nonempty open parameter region is still required to prove strict positivity. The supercritical theorem is a separate argument: on a compact meridian interval, the radial determinant tends to a strictly positive limit as the transverse coordinate tends to infinity, giving an infinite transverse tail in every finite section dimension.
 
@@ -167,7 +167,7 @@ The mathematical-notes workflow first runs the pinned Lean toolchain, the forbid
 
 ## Verification record
 
-TAPER-011 through TAPER-013 have each passed complete pinned Lean builds on PR #25, as recorded in the verified proof frontier above. After removal of the obsolete geometric module and its aggregate import, full pinned Lean [workflow #178](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49118644044) passed the forbidden-placeholder/user-axiom scan and complete `lake build` on cleaned source commit `65493f2945cf902d4a88292474b78bcd8279fc0c`. The active aggregate now imports the original curve, one-dimensional length results, and the DOC-0007 Gaussian-tapered construction.
+TAPER-011 through TAPER-013 passed complete pinned Lean builds during PR #25 development and are now included in the successful main-branch full pinned build #181. After removal of the obsolete geometric module and its aggregate import, full pinned Lean [workflow #178](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49118644044) passed the forbidden-placeholder/user-axiom scan and complete `lake build` on cleaned source commit `65493f2945cf902d4a88292474b78bcd8279fc0c`. The active aggregate now imports the original curve, one-dimensional length results, and the DOC-0007 Gaussian-tapered construction.
 
 ## Exact verification rule
 
