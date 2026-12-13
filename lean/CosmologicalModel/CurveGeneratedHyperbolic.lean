@@ -3937,7 +3937,7 @@ theorem radialIncrement_hasDerivAt_u {a u r : ℝ}
     · simp [radialIncrement, taperArgument]
       field_simp [hs]
       <;> ring
-  · ring
+  · ring_nf
 
 /-- The second meridian derivative of the Gaussian-tapered height. -/
 noncomputable def heightUU (a u r : ℝ) : ℝ :=
