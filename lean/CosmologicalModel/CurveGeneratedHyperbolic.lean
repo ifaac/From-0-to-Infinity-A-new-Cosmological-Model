@@ -813,11 +813,11 @@ noncomputable def criticalVolumeMajorant (n u w : ℝ) : ℝ :=
     + u ^ (-4 : ℝ) *
       (2 * (w ^ (n + 1) * Real.exp ((n - 1) * w - w ^ 2)))
 
+set_option maxHeartbeats 2000000 in
 /--
 For every real dimension parameter n ≥ 1, the four-term separated critical
 volume majorant is integrable on the meridian/transverse parameter quadrant.
 -/
-set_option maxHeartbeats 1000000 in
 theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
     MeasureTheory.IntegrableOn
       (fun p : ℝ × ℝ => criticalVolumeMajorant n p.1 p.2)
