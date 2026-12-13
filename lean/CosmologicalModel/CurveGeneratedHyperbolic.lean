@@ -800,4 +800,31 @@ theorem milne_radiusFactor_le_gaussianMajorant {u w : ℝ}
           mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hdiv) hw
 
 
+
+
+/--
+The Milne angular-radius estimate remains valid after raising both sides to
+the nonnegative real dimension exponent n-1.
+-/
+theorem milne_radiusFactor_rpow_le {n u w : ℝ}
+    (hn : 1 ≤ n) (hu : 1 ≤ u) (hw : 0 ≤ w) :
+    (u * Real.sinh (w / u)) ^ (n - 1)
+      ≤ w ^ (n - 1) * Real.exp ((n - 1) * w) := by
+  have hu0 : 0 < u := by linarith
+  have hsin : 0 ≤ Real.sinh (w / u) :=
+    Real.sinh_nonneg_iff.mpr (div_nonneg hw hu0.le)
+  have hleft : 0 ≤ u * Real.sinh (w / u) :=
+    mul_nonneg (by linarith) hsin
+  have hexp : 0 ≤ Real.exp w := (Real.exp_pos w).le
+  have hdim : 0 ≤ n - 1 := by linarith
+  have hbase := milne_radiusFactor_le_gaussianMajorant hu hw
+  calc
+    (u * Real.sinh (w / u)) ^ (n - 1)
+        ≤ (w * Real.exp w) ^ (n - 1) :=
+          Real.rpow_le_rpow hleft hbase hdim
+    _ = w ^ (n - 1) * Real.exp ((n - 1) * w) := by
+          rw [Real.mul_rpow hw hexp, ← Real.exp_mul]
+          congr 1
+          ring
+
 end CosmologicalModel.CurveGeneratedHyperbolic
