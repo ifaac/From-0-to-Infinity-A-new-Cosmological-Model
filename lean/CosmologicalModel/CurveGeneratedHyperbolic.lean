@@ -2065,4 +2065,130 @@ theorem twoBranchSupercriticalTotalVolumeENN_eq_top
   simp
 
 
+
+
+/-! ## Signed rapidity and the three-dimensional centre
+
+For the three-dimensional member (n = 1), the Milne radial coordinate can
+be replaced by signed rapidity eta in the whole real line:
+(T,X) = (u cosh eta, u sinh eta). This removes the polar-coordinate seam
+at eta = 0. The Gaussian profile is even and smooth in eta. We also prove
+that the Milne pair uniquely determines (u,eta) on the future cone, so the
+two reflected Z branches are genuinely disjoint embedded parameter sheets
+in 2+1 dimensional Minkowski space.
+-/
+
+/-- The Gaussian-tapered height is even in signed rapidity. -/
+theorem surfaceHeight_even (a u r : ℝ) :
+    surfaceHeight a u (-r) = surfaceHeight a u r := by
+  have hsq : (u * -r) ^ 2 = (u * r) ^ 2 := by ring
+  simp [surfaceHeight, taperWeight, taperArgument, hsq]
+
+/-- At fixed meridian parameter, the height is smooth through the
+signed-rapidity centre eta = 0. -/
+theorem surfaceHeight_contDiff_rapidity (a u : ℝ) :
+    ContDiff ℝ ⊤ (surfaceHeight a u) := by
+  unfold surfaceHeight profileGap asymptoticProfile taperWeight taperArgument
+  fun_prop
+
+/-- The derivative of the height in signed rapidity vanishes at the
+hyperbolic centre. -/
+theorem surfaceHeight_hasDerivAt_rapidity_center (a u : ℝ) :
+    HasDerivAt (surfaceHeight a u) 0 0 := by
+  have h := surfaceHeight_hasDerivAt_r (a := a) (u := u) (r := 0)
+  simpa [heightR, taperArgument] using h
+
+/-- The hyperbolic identity recovers the squared Milne radius from
+the ambient time and one-dimensional spatial coordinate. -/
+theorem milne_radius_sq (u eta : ℝ) :
+    (u * Real.cosh eta) ^ 2 - (u * Real.sinh eta) ^ 2 = u ^ 2 := by
+  rw [mul_pow, mul_pow, ← mul_sub]
+  rw [Real.cosh_sq_sub_sinh_sq]
+  ring
+
+/-- On the future Milne cone, the pair (T,X) uniquely determines
+the positive radius u and signed rapidity eta. -/
+theorem milneCoordinates_injective {u v eta xi : ℝ}
+    (hu : 0 < u) (hv : 0 < v)
+    (hT : u * Real.cosh eta = v * Real.cosh xi)
+    (hX : u * Real.sinh eta = v * Real.sinh xi) :
+    u = v ∧ eta = xi := by
+  have hT2 := congrArg (fun z : ℝ => z ^ 2) hT
+  have hX2 := congrArg (fun z : ℝ => z ^ 2) hX
+  have hsquare : u ^ 2 = v ^ 2 := by
+    have huId := milne_radius_sq u eta
+    have hvId := milne_radius_sq v xi
+    nlinarith
+  have hsum : 0 < u + v := add_pos hu hv
+  have hprod : (u - v) * (u + v) = 0 := by nlinarith [hsquare]
+  have hdiff : u - v = 0 :=
+    (mul_eq_zero.mp hprod).resolve_right (ne_of_gt hsum)
+  have huv : u = v := by linarith
+  subst v
+  have hsinh : Real.sinh eta = Real.sinh xi := by
+    exact (mul_left_cancel₀ hu.ne') hX
+  exact ⟨rfl, Real.sinh_inj.mp hsinh⟩
+
+/-- The positive-Z 2+1-dimensional immersion, parametrized by
+positive Milne radius and signed rapidity. -/
+noncomputable def positiveRapidImmersion (a u eta : ℝ) :
+    ℝ × (ℝ × ℝ) :=
+  (u * Real.cosh eta, (u * Real.sinh eta, surfaceHeight a u eta))
+
+/-- The reflected negative-Z 2+1-dimensional immersion. -/
+noncomputable def negativeRapidImmersion (a u eta : ℝ) :
+    ℝ × (ℝ × ℝ) :=
+  (u * Real.cosh eta,
+    (u * Real.sinh eta, reflectedSurfaceHeight a u eta))
+
+/-- The positive-Z parametrization is injective in its Milne parameters. -/
+theorem positiveRapidImmersion_injective
+    {a u v eta xi : ℝ} (hu : 0 < u) (hv : 0 < v)
+    (h : positiveRapidImmersion a u eta =
+      positiveRapidImmersion a v xi) :
+    u = v ∧ eta = xi := by
+  have hT : u * Real.cosh eta = v * Real.cosh xi := by
+    simpa [positiveRapidImmersion] using congrArg Prod.fst h
+  have hX : u * Real.sinh eta = v * Real.sinh xi := by
+    simpa [positiveRapidImmersion] using
+      congrArg (fun p : ℝ × (ℝ × ℝ) => p.2.1) h
+  exact milneCoordinates_injective hu hv hT hX
+
+/-- The negative-Z parametrization is injective in its Milne parameters. -/
+theorem negativeRapidImmersion_injective
+    {a u v eta xi : ℝ} (hu : 0 < u) (hv : 0 < v)
+    (h : negativeRapidImmersion a u eta =
+      negativeRapidImmersion a v xi) :
+    u = v ∧ eta = xi := by
+  have hT : u * Real.cosh eta = v * Real.cosh xi := by
+    simpa [negativeRapidImmersion] using congrArg Prod.fst h
+  have hX : u * Real.sinh eta = v * Real.sinh xi := by
+    simpa [negativeRapidImmersion] using
+      congrArg (fun p : ℝ × (ℝ × ℝ) => p.2.1) h
+  exact milneCoordinates_injective hu hv hT hX
+
+/-- The positive-Z and negative-Z 2+1-dimensional sheets have disjoint
+images on the natural interior domain: their common Milne coordinates
+would force equal parameters, while their Z coordinates have opposite
+strict signs. -/
+theorem rapidImmersion_branches_disjoint
+    {a u v eta xi : ℝ} (ha : 0 < a)
+    (hu : 0 < u) (hv : 0 < v)
+    (hdomu : 1 < a * u ^ 2) (hdomv : 1 < a * v ^ 2)
+    (h : positiveRapidImmersion a u eta =
+      negativeRapidImmersion a v xi) : False := by
+  have hT : u * Real.cosh eta = v * Real.cosh xi := by
+    simpa [positiveRapidImmersion, negativeRapidImmersion] using
+      congrArg Prod.fst h
+  have hX : u * Real.sinh eta = v * Real.sinh xi := by
+    simpa [positiveRapidImmersion, negativeRapidImmersion] using
+      congrArg (fun p : ℝ × (ℝ × ℝ) => p.2.1) h
+  rcases milneCoordinates_injective hu hv hT hX with ⟨rfl, rfl⟩
+  have hZ := congrArg (fun p : ℝ × (ℝ × ℝ) => p.2.2) h
+  dsimp [positiveRapidImmersion, negativeRapidImmersion,
+    reflectedSurfaceHeight] at hZ
+  have hpos := surfaceHeight_pos ha hu hdomu
+  linarith
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
