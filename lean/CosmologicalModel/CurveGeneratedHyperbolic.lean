@@ -3900,4 +3900,145 @@ theorem slopeExcess_hasDerivAt {a u : ℝ}
 
 
 
+/-! ## The uu second derivative and the last diagonal component of B
+
+The remaining meridional diagonal coefficient is obtained by differentiating
+the original profile derivative and then the Gaussian-tapered height
+derivative. The intermediate formulas retain the profile gap and slope
+excess explicitly.
+-/
+
+/-- The second derivative of the original curve profile. -/
+noncomputable def profileDerivativeSecond (a u : ℝ) : ℝ :=
+  ((a - 3 / (a * u ^ 4)) * curveProfile a u
+      - (a * u + 1 / (a * u ^ 3)) * profileDerivative a u) /
+    curveProfile a u ^ 2
+
+/-- The profile derivative is differentiable on the positive interior branch. -/
+theorem profileDerivative_hasDerivAt {a u : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    HasDerivAt (profileDerivative a) (profileDerivativeSecond a u) u := by
+  have hpow : HasDerivAt (fun s : ℝ => s ^ 3) (3 * u ^ 2) u := by
+    convert (hasDerivAt_id u).pow 3 using 1
+    · rfl
+    · norm_num
+  have hlinear : HasDerivAt (fun s : ℝ => a * s) a u := by
+    simpa using (hasDerivAt_id u).const_mul a
+  have hden : HasDerivAt (fun s : ℝ => a * s ^ 3)
+      (3 * a * u ^ 2) u := by
+    convert hpow.const_mul a using 1 <;> ring
+  have hinv := hden.inv
+    (ne_of_gt (mul_pos ha (pow_pos hu 3)))
+  have hnum : HasDerivAt
+      (fun s : ℝ => a * s + 1 / (a * s ^ 3))
+      (a - 3 / (a * u ^ 4)) u := by
+    convert hlinear.add hinv using 1
+    · ext s
+      simp [one_div]
+    · field_simp [ne_of_gt ha, ne_of_gt hu]
+      <;> ring
+  have hrad := curveProfile_radicand_pos ha hu hdom
+  have hcurvepos : 0 < curveProfile a u :=
+    Real.sqrt_pos.2 hrad
+  have hquot := hnum.div
+    (curveProfile_hasDerivAt ha hu hdom) (ne_of_gt hcurvepos)
+  simpa [profileDerivative, profileDerivativeSecond] using hquot
+
+/-- The slope excess has derivative equal to the second derivative of the
+original profile. -/
+theorem slopeExcess_hasDerivAt {a u : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    HasDerivAt (slopeExcess a) (profileDerivativeSecond a u) u := by
+  have hprofile := profileDerivative_hasDerivAt ha hu hdom
+  have hconstant : HasDerivAt (fun _ : ℝ => Real.sqrt a) 0 u :=
+    hasDerivAt_const u _
+  change HasDerivAt
+    (fun s : ℝ => profileDerivative a s - Real.sqrt a)
+    (profileDerivativeSecond a u) u
+  exact hprofile.sub hconstant
+
+/-- Differentiating the radial increment in the meridian coordinate. -/
+theorem radialIncrement_hasDerivAt_u {a u r : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    HasDerivAt (fun s : ℝ => radialIncrement a s r)
+      (profileDerivativeSecond a u
+        + 2 * r ^ 2 * (profileGap a u - u * slopeExcess a u)) u := by
+  have hgap := profileGap_hasDerivAt ha hu hdom
+  have hlinear := hasDerivAt_id u
+  have hproduct := hlinear.mul hgap
+  have hscale := hproduct.const_mul (2 * r ^ 2)
+  have hsum := (slopeExcess_hasDerivAt ha hu hdom).add hscale
+  convert hsum using 1
+  · ext s
+    by_cases hs : s = 0
+    · simp [radialIncrement, taperArgument, hs]
+    · simp [radialIncrement, taperArgument]
+      field_simp [hs]
+      <;> ring
+  · ring
+
+/-- The second meridian derivative of the Gaussian-tapered height. -/
+noncomputable def heightUU (a u r : ℝ) : ℝ :=
+  (-2 * u * r ^ 2 * taperWeight u r) * radialIncrement a u r
+    + taperWeight u r *
+        (profileDerivativeSecond a u
+          + 2 * r ^ 2 * (profileGap a u - u * slopeExcess a u))
+
+/-- The meridian derivative of the height derivative is exactly heightUU. -/
+theorem heightU_hasDerivAt_u {a u r : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    HasDerivAt (fun s : ℝ => heightU a s r) (heightUU a u r) u := by
+  have hconstant : HasDerivAt (fun _ : ℝ => Real.sqrt a) 0 u :=
+    hasDerivAt_const u _
+  have hproduct := (taperWeight_hasDerivAt_u u r).mul
+    (radialIncrement_hasDerivAt_u ha hu hdom)
+  have hsum := hconstant.add hproduct
+  simpa [heightU, heightUU] using hsum
+
+/-- The uu second derivative vector of the positive spatial immersion. -/
+noncomputable def spatialImmersionSecondTangentUU3D
+    (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (0, (0, (0, heightUU a u r)))
+
+/-- Differentiating the meridian tangent in u yields the uu second derivative. -/
+theorem spatialImmersionTangentU3D_hasDerivAt_u
+    {a u r theta : ℝ} (ha : 0 < a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    HasDerivAt (fun s : ℝ => spatialImmersionTangentU3D a s r theta)
+      (spatialImmersionSecondTangentUU3D a u r theta) u := by
+  have hT : HasDerivAt (fun _ : ℝ => Real.cosh r) 0 u :=
+    hasDerivAt_const u _
+  have hX : HasDerivAt
+      (fun _ : ℝ => Real.sinh r * Real.cos theta) 0 u :=
+    hasDerivAt_const u _
+  have hY : HasDerivAt
+      (fun _ : ℝ => Real.sinh r * Real.sin theta) 0 u :=
+    hasDerivAt_const u _
+  have hZ := heightU_hasDerivAt_u
+    (a := a) (u := u) (r := r) ha hu hdom
+  change HasDerivAt
+    (fun s : ℝ => (Real.cosh r,
+      (Real.sinh r * Real.cos theta,
+        (Real.sinh r * Real.sin theta, heightU a s r))))
+    (spatialImmersionSecondTangentUU3D a u r theta) u
+  exact hT.prodMk (hX.prodMk (hY.prodMk hZ))
+
+/-- The uu component of the spatial second fundamental form. -/
+noncomputable def spatialSecondFundamentalForm3DUU
+    (a u r theta : ℝ) : ℝ :=
+  minkowskiInnerProduct3D
+    (spatialEmbeddingUnitNormal3D a u r theta)
+    (spatialImmersionSecondTangentUU3D a u r theta)
+
+/-- The uu second fundamental form is the normal height component times
+the second meridian derivative. -/
+theorem spatialSecondFundamentalForm3DUU_eq
+    (a u r theta : ℝ) :
+    spatialSecondFundamentalForm3DUU a u r theta =
+      spatialEmbeddingNormalHeight a u r * heightUU a u r := by
+  unfold spatialSecondFundamentalForm3DUU minkowskiInnerProduct3D
+    spatialEmbeddingUnitNormal3D spatialImmersionSecondTangentUU3D
+  ring
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
