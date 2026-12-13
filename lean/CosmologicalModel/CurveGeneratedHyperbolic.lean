@@ -4133,7 +4133,7 @@ theorem spatialGaussRadialDeterminant3D_eq_explicit
     spatialGaussRadialShapeUR3D spatialGaussRadialShapeRU3D
     spatialGaussRadialShapeRR3D
   field_simp [hD]
-  <;> ring
+  <;> ring_nf
 
 /-- Both denominators in the Gauss-equation scalar are positive on the
 admissible interior chart u > 0, a u^2 > 1, r > 0. -/
