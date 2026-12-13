@@ -1267,6 +1267,35 @@ theorem criticalOriginalVolumeDensity_transformed
   ring
 
 /--
+For each fixed meridian parameter u>1, the original and transformed radial
+volume integrals agree under the scaling substitution w = u*r.
+This is the one-dimensional measure-theoretic change-of-variables step.
+-/
+theorem criticalOriginalRadialSliceIntegral_eq
+    {n u : ℝ} (hu : 1 < u) :
+    (∫ r in Set.Ioi 0, criticalOriginalVolumeDensity n u r) =
+      ∫ w in Set.Ioi 0, criticalTransformedVolumeDensity n u w := by
+  have hu0 : 0 < u := by linarith
+  calc
+    (∫ r in Set.Ioi 0, criticalOriginalVolumeDensity n u r) =
+        ∫ r in Set.Ioi 0,
+          u * criticalTransformedVolumeDensity n u (u * r) := by
+      apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
+      intro r hr
+      have h := criticalOriginalVolumeDensity_transformed
+        (n := n) (u := u) (w := u * r) hu
+      have hru : (u * r) / u = r := by
+        field_simp [hu0.ne']
+      simpa [hru] using h
+    _ = u * ∫ r in Set.Ioi 0,
+          criticalTransformedVolumeDensity n u (u * r) := by
+      rw [MeasureTheory.integral_const_mul]
+    _ = ∫ w in Set.Ioi 0, criticalTransformedVolumeDensity n u w := by
+      simpa [smul_eq_mul] using
+        (MeasureTheory.integral_comp_mul_left_Ioi'
+          (fun w : ℝ => criticalTransformedVolumeDensity n u w) 0 hu0)
+
+/--
 The exact transformed critical density is bounded by the separated Gaussian
 majorant for every real dimension n≥1, u>1 and w≥0.
 -/
