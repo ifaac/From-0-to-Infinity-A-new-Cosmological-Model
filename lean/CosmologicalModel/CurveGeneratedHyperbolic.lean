@@ -800,4 +800,82 @@ theorem milne_radiusFactor_le_gaussianMajorant {u w : ℝ}
           mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hdiv) hw
 
 
+
+
+/--
+For every supercritical parameter a>1, the normalized radial Gram determinant
+is bounded below by the constant excess a-1. The estimate is uniform in the
+finite transverse coordinate r.
+-/
+theorem radialGramDeterminantFactored_ge_supercritical
+    {a u r : ℝ} (ha : 1 < a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    u ^ 2 * (a - 1) ≤ radialGramDeterminantFactored a u r := by
+  have ha0 : 0 < a := by linarith
+  let A := taperWeight u r
+  let d := profileGap a u
+  let w := taperArgument u r
+  let b := radialIncrement a u r
+  have hApos : 0 < A := by
+    dsimp [A]
+    exact taperWeight_pos u r
+  have hdpos : 0 < d := by
+    dsimp [d]
+    exact profileGap_pos ha0 hu hdom
+  have hbpos : 0 < b := by
+    dsimp [b]
+    exact radialIncrement_pos ha0 hu hdom
+  have hbLower : 2 * d * w ^ 2 / u ≤ b := by
+    dsimp [d, w, b]
+    exact radialIncrement_lower_bound ha0 hu hdom
+  have hmargin : 0 < Real.sqrt a / u - d * A := by
+    dsimp [d, A]
+    exact sub_pos.mpr
+      (profileGap_mul_taperWeight_lt_slope (le_of_lt ha) hu hdom)
+  have hbase : Real.sqrt a ^ 2 - 1 = a - 1 := by
+    rw [Real.sq_sqrt (le_of_lt ha0)]
+  have hsquare : 0 ≤ A ^ 2 * b ^ 2 := by positivity
+  have hgaussian : 0 ≤ 4 * d * A * w ^ 2 *
+      (Real.sqrt a / u - d * A) := by
+    positivity
+  have hcorrection : 0 ≤
+      2 * Real.sqrt a * A * (b - 2 * d * w ^ 2 / u) := by
+    apply mul_nonneg
+    · positivity
+    · linarith
+  have hdecomp :
+      Real.sqrt a ^ 2 - 1
+        + 2 * Real.sqrt a * A * b
+        + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2)
+      =
+      (Real.sqrt a ^ 2 - 1)
+        + A ^ 2 * b ^ 2
+        + 4 * d * A * w ^ 2 * (Real.sqrt a / u - d * A)
+        + 2 * Real.sqrt a * A * (b - 2 * d * w ^ 2 / u) := by
+    ring
+  have hbracket :
+      a - 1 ≤
+        Real.sqrt a ^ 2 - 1
+          + 2 * Real.sqrt a * A * b
+          + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2) := by
+    calc
+      a - 1 = Real.sqrt a ^ 2 - 1 := hbase.symm
+      _ ≤ Real.sqrt a ^ 2 - 1
+          + A ^ 2 * b ^ 2
+          + 4 * d * A * w ^ 2 * (Real.sqrt a / u - d * A)
+          + 2 * Real.sqrt a * A * (b - 2 * d * w ^ 2 / u) := by
+            nlinarith [hsquare, hgaussian, hcorrection]
+      _ = Real.sqrt a ^ 2 - 1
+          + 2 * Real.sqrt a * A * b
+          + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2) := hdecomp.symm
+  calc
+    u ^ 2 * (a - 1)
+        ≤ u ^ 2 *
+            (Real.sqrt a ^ 2 - 1
+              + 2 * Real.sqrt a * A * b
+              + A ^ 2 * (b ^ 2 - 4 * d ^ 2 * w ^ 2)) :=
+          mul_le_mul_of_nonneg_left hbracket (sq_nonneg u)
+    _ = radialGramDeterminantFactored a u r := by
+          simp [radialGramDeterminantFactored, A, d, w, b]
+
 end CosmologicalModel.CurveGeneratedHyperbolic
