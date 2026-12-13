@@ -723,4 +723,21 @@ theorem weightedGaussianShift_integrableOn {m s b : ℝ}
   simpa only [Real.norm_eq_abs, abs_of_nonneg hleft, abs_of_nonneg hright]
     using hterm
 
+
+
+/--
+Products of two one-variable integrable functions are integrable on the
+corresponding positive quadrant. This packages the product-measure step used
+to integrate the separated DOC-0007 critical-volume majorant.
+-/
+theorem integrableOn_mul_separable_Ioi {a b : ℝ} {f g : ℝ → ℝ}
+    (hf : MeasureTheory.IntegrableOn f (Set.Ioi a) MeasureTheory.volume)
+    (hg : MeasureTheory.IntegrableOn g (Set.Ioi b) MeasureTheory.volume) :
+    MeasureTheory.IntegrableOn
+      (fun p : ℝ × ℝ => f p.1 * g p.2)
+      (Set.Ioi a ×ˢ Set.Ioi b) MeasureTheory.volume := by
+  rw [MeasureTheory.IntegrableOn, MeasureTheory.Measure.volume_eq_prod ℝ ℝ,
+    ← MeasureTheory.Measure.prod_restrict]
+  exact hf.mul_prod hg
+
 end CosmologicalModel.CurveGeneratedHyperbolic
