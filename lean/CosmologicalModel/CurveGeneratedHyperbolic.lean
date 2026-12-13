@@ -991,7 +991,11 @@ theorem radialIncrement_one_upper_bound {u w : ℝ} (hu : 1 < u) :
         _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by
           have hcoef : 0 ≤ 2 * w ^ 2 := by positivity
           have hmul := mul_le_mul_of_nonneg_left hquot' hcoef
-          exact add_le_add_right hmul (slopeExcess 1 u)
+          calc
+            (2 * w ^ 2) * (profileGap 1 u / u) + slopeExcess 1 u
+                = slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u) := by ring
+            _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) :=
+              add_le_add_left hmul (slopeExcess 1 u)
         _ = slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by ring
     _ = slopeExcess 1 u + 2 * w ^ 2 / u ^ 4 := by ring
 
@@ -1243,7 +1247,8 @@ theorem criticalTransformedVolumeDensity_le_majorant
       ≤ criticalVolumeMajorant n u w := by
   have hu0 : 0 < u := by linarith
   have hroot := sqrt_criticalRadialFactor_le_rootMajorant hu hw
-  have hang := milne_radiusFactor_rpow_le hn (by linarith) hw
+  have hang := milne_radiusFactor_rpow_le
+    (n := n) (u := u) (w := w) hn (by linarith) hw
   have hsin : 0 ≤ Real.sinh (w / u) :=
     Real.sinh_nonneg_iff.mpr (div_nonneg hw hu0.le)
   have hrad : 0 ≤ u * Real.sinh (w / u) :=
