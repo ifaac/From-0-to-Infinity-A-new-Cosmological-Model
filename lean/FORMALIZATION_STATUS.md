@@ -21,6 +21,7 @@ A successful build proves only declarations imported by the project. It does not
 - **OPEN** — an unresolved target, conjecture, or physical interpretation.
 - **FORMALIZED** — every established mathematical claim in the document meets the acceptance standard.
 - **SUPERSEDED** — retained as a historical record, but no longer part of the active model.
+- **WORKING / UNVERIFIED** — a proof declaration is present on a development branch, but no successful complete pinned Lean build has verified that source commit.
 
 ## Document inventory
 
@@ -133,6 +134,8 @@ The current TeX/PDF remains a provisional analytic draft. Lean now checks the ce
 
 The Gaussian tail decays faster than the exponential growth of every fixed finite-dimensional hyperbolic section. This removes the dimension cutoff present in the earlier squared-sech taper experiment. Lean now verifies the derivative and radial positive-definiteness foundations, along with critical integrability of the profile slope excess and its square root. It does not yet verify the two-dimensional Gaussian majorant integral or the supercritical transverse-tail divergence. The critical meridian still has finite intrinsic length and escapes to ambient infinity, so the induced metric has a finite-distance asymptotic end; this is not an artificial transverse truncation. No curvature singularity or global spacetime foliation is asserted.
 
+The subsequent working majorant development is tracked separately below. It does not change the status of TAPER-005 or TAPER-006.
+
 ## DOC-0007 verified proof frontier
 
 - Verified source on `main`: `00ddcccfa65185e92b06155289f9711ab5d582ee`.
@@ -142,6 +145,25 @@ The Gaussian tail decays faster than the exponential growth of every fixed finit
 - Run #112 passed the forbidden-placeholder/user-axiom scan and `lake build` from `./lean/` (18,260 build jobs), verifying the listed DOC-0007 helper results on the merged main branch.
 
 The overall DOC-0007 status remains **PARTIAL**. The critical finite-volume and supercritical infinite-volume theorems are not Lean-verified by these helper results.
+
+## DOC-0007 critical-volume proof attempt — 13 December 2026
+
+This section tracks intermediate declarations on [PR #25](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/pull/25), branch `doc-0007/critical-density-majorant-bound`. They are deliberately separated from the accepted Lean baseline above.
+
+| Claim ID | Intermediate claim | Lean declaration | Status |
+|---|---|---|---|
+| TAPER-011 | The separated four-term Gaussian majorant is integrable on the meridian/transverse parameter quadrant for every real n ≥ 1. | `criticalVolumeMajorant_integrableOn` | WORKING / UNVERIFIED |
+| TAPER-012 | The exact transformed critical induced-volume density is pointwise bounded by that majorant for u > 1, w ≥ 0, and n ≥ 1. | `criticalTransformedVolumeDensity_le_majorant` | WORKING / UNVERIFIED |
+
+The intended implication is that the pointwise density bound combined with majorant integrability proves finiteness of the critical total volume. A separate positive lower bound on a nonempty open parameter region is still required to prove strict positivity. The supercritical theorem is a separate argument: on a compact meridian interval, the radial determinant tends to a strictly positive limit as the transverse coordinate tends to infinity, giving an infinite transverse tail in every finite section dimension.
+
+### Build history for PR #25
+
+- Earlier accepted helper baseline: main source commit `00ddcccfa65185e92b06155289f9711ab5d582ee`, with successful full pinned Lean builds in [PR workflow #111](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49042952031) and [main workflow #112](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49043152825). These runs verify TAPER-001–004 and TAPER-009–010 only.
+- PR #25 source commit `8181032f1a5beaef640e31cea8fed2f3d0bdb766`: [workflow #158](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49109864293) failed during `lake build`. The forbidden-placeholder/user-axiom scan passed. The compiler reported a non-definitional function equality, a duplicated exponential rewrite, and a heartbeat timeout in the last density comparison.
+- Follow-up source commit `5291dc5d17efbc602d4fdf61d9fe2dd8e8581a9e` repairs those three proof-script issues by normalizing the integrability equality, applying each exponential rewrite once, and simplifying the final majorant equality. **No workflow run or status check had been reported for this repair commit when this record was written. It is not yet verified.**
+
+The complete current ledger remains **DOC-0007: PARTIAL**. Neither higher-dimensional improper-volume theorem is certified. See [the dated verification log](../docs/0007-verification-log.pdf) and its [editable source](../docs/0007-verification-log.md).
 
 ## PDF acceptance gate
 

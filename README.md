@@ -82,7 +82,9 @@ For section dimension n, embed in flat Minkowski space of dimension n+2 using Mi
 ```math
 F_a(u,r)=\sqrt a\,u-\left(\sqrt a\,u-y_a(u)\right)e^{-(ur)^2}.
 ```
-At r=0, this recovers the original curve exactly. The analytical Gaussian-taper argument gives a positive-definite induced metric and finite positive critical volume for every finite integer n≥1; for every a>1, the total induced volume diverges for every n≥1. The dimensional hierarchy is therefore not cut off by the fixed Gaussian taper. The central-meridian length and full global volume arguments are not yet formalized in Lean.
+At r=0, this recovers the original curve exactly. The current Gaussian-taper development has Lean-verified foundations for the central-section identity, the exact radial Gram determinant, the derivative identities, radial-block positive definiteness, and the critical profile slope-excess integrability bounds. A further proof attempt develops a four-term Gaussian majorant for the critical transformed volume density, but those new declarations are not yet accepted as Lean-verified because the latest recorded full build failed and the follow-up repair has no reported CI result. The finite-positive critical total-volume theorem and the infinite supercritical total-volume theorem therefore remain **PARTIAL**. The intended result is finite positive critical measure and infinite measure for every supercritical parameter in every finite section dimension; it is still a research target, not a certified Lean conclusion.
+
+See the [DOC-0007 verification log (PDF)](docs/0007-verification-log.pdf) and its [editable Markdown record](docs/0007-verification-log.md) for the exact build history and remaining proof programme.
 
 ## General-relativistic research programme
 
