@@ -34,7 +34,7 @@ We construct a family of spacelike hypersurfaces in flat higher-dimensional Mink
 \[
  f_a(u)=\sqrt{a u^2-\frac{1}{a u^2}},\qquad a\geq1,\quad u>a^{-1/2}.
 \]
-The transverse geometry is hyperbolic, expressed in Milne coordinates, while the additional spatial coordinate is a curve-dependent Gaussian interpolation between \(f_a(u)\) and its asymptotic profile \(\sqrt a\,u\). The taper is \(\exp(-(ur)^2)\). We give an analytic positive-definiteness estimate for the induced metric. At the critical parameter, the induced volume is finite and strictly positive for every finite hyperbolic section dimension \(n\geq1\). For every \(a>1\), the total induced volume is infinite for every \(n\geq1\). The analytic arguments in this manuscript give the finite-critical / infinite-supercritical measure classification at each finite dimensional stage. Lean now verifies the derivative identities, the radial metric block's positive definiteness, and the critical slope-excess integrability estimates used by the critical-volume majorant. The two higher-dimensional improper-volume theorems themselves remain to be formalized. The central curve, its proper-length density, and the hyperbolic radial invariant \(u^2=T^2-|\mathbf X|^2\) are retained exactly.
+The transverse geometry is hyperbolic, expressed in Milne coordinates, while the additional spatial coordinate is a curve-dependent Gaussian interpolation between \(f_a(u)\) and its asymptotic profile \(\sqrt a\,u\). The taper is \(\exp(-(ur)^2)\). Lean verifies positive definiteness of the two-coordinate radial metric block. At the critical parameter, the induced volume is finite and strictly positive for every finite hyperbolic section dimension \(n\geq1\). For every \(a>1\), the total induced volume is infinite for every \(n\geq1\). The analytic arguments in this manuscript give the finite-critical / infinite-supercritical measure classification at each finite dimensional stage. Lean now verifies the derivative identities, the radial metric block's positive definiteness, and the critical slope-excess integrability estimates used by the critical-volume majorant. The two higher-dimensional improper-volume theorems themselves remain to be formalized. The central curve, its proper-length density, and the hyperbolic radial invariant \(u^2=T^2-|\mathbf X|^2\) are retained exactly.
 \end{abstract}
 
 \section{The original curve}
@@ -111,7 +111,7 @@ The central meridian is therefore the original curve itself, with no change to i
 \]
 As \(r\to\infty\), the Gaussian tends to zero and \(F_a(u,r)\to g_a(u)=\sqrt a\,u\). For \(a>1\), this produces a nonzero limiting radial coefficient; this feature is responsible for the infinite supercritical transverse measure.
 
-\section{Induced metric and global spacelikeness}
+\section{Induced metric and radial-block positivity}
 
 Differentiate \(F_a\). With
 \[
