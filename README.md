@@ -1,6 +1,6 @@
 # From Zero to Infinity: A New Cosmological Model
 
-> **Research status (13 December 2026):** DOC-0007 is the active geometric construction: a Gaussian-tapered hyperbolic spacelike hypersurface family embedded in flat Minkowski space of dimension n+2. Its local geometric identities, radial-block positive definiteness, critical majorant integrability, pointwise density domination, and exact transformed critical-density integrability have passed full pinned Lean builds on PR #25. The global finite-positive critical-volume and infinite-supercritical-volume theorems remain PARTIAL. After removal of the obsolete geometric module and import, the cleaned aggregate also passed the full pinned Lean build in [workflow #178](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49118644044) on commit `65493f2945cf902d4a88292474b78bcd8279fc0c`. No completed Einstein-equation cosmological solution is claimed.
+> **Research status (13 December 2026):** DOC-0007 is the active geometric construction: a Gaussian-tapered hyperbolic spacelike hypersurface family embedded in flat Minkowski space of dimension n+2. Its local geometric identities, radial-block positive definiteness, critical majorant integrability, pointwise density domination, and exact transformed critical-density integrability are included in `main`; the pointwise original-to-transformed density identity is additionally verified by full pinned Lean workflow [#183](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49123194673). The global finite-positive critical-volume and infinite-supercritical-volume theorems remain PARTIAL. After removal of the obsolete geometric module and import, the cleaned aggregate also passed the full pinned Lean build in [workflow #178](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49118644044) on commit `65493f2945cf902d4a88292474b78bcd8279fc0c`. No completed Einstein-equation cosmological solution is claimed.
 
 ## Current target
 
@@ -10,7 +10,7 @@ For every finite integer hyperbolic section dimension n ≥ 1, the target total-
 0\lt V(1,n)\lt\infty,\qquad V(a,n)=\infty\quad\text{for every }a>1.
 ```
 
-Here V(a,n) is the induced volume over the full unbounded DOC-0007 hypersurface. The exact transformed critical density is Lean-integrable in the chosen coordinates, but transferring that result to the complete geometric volume, proving strict positivity, and proving the supercritical infinite tail remain outstanding.
+Here V(a,n) is the induced volume over the full unbounded DOC-0007 hypersurface. The exact transformed critical density is Lean-integrable, and the original/transformed densities satisfy a Lean-verified pointwise Jacobian identity. The measure-theoretic integral substitution, strict positivity, and supercritical infinite tail remain outstanding.
 
 ## Verification status
 
@@ -67,9 +67,9 @@ f_a(u)=\sqrt{a u^2-\frac{1}{a u^2}}.
 
 At the centre, where the radial coordinate is zero, the profile recovers the original meridian exactly: `F_a(u,0)=f_a(u)`.
 
-The Lean development verifies the central-section identity, exact radial Gram determinant factorization, derivative identities, radial-block positive definiteness, profile-gap and slope-excess estimates, and critical slope-excess integrability (TAPER-001–004 and TAPER-009–010). On PR #25, full pinned workflows [#165](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49114273828) and [#171](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49115810628) additionally verify TAPER-011 through TAPER-013: integrability of the separated Gaussian majorant, pointwise domination of the transformed critical density, and integrability of that exact transformed density over the parameter quadrant.
+The Lean development verifies the central-section identity, exact radial Gram determinant factorization, derivative identities, radial-block positive definiteness, profile-gap and slope-excess estimates, and critical slope-excess integrability (TAPER-001–004 and TAPER-009–010). Full pinned workflows [#165](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49114273828) and [#171](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49115810628) additionally verify TAPER-011 through TAPER-013: integrability of the separated Gaussian majorant, pointwise domination of the transformed critical density, and integrability of that exact transformed density over the parameter quadrant. TAPER-014, the exact relation between original and transformed critical densities under `w = u r`, passed the full main-branch Lean build #183.
 
-These are rigorous intermediate results, not yet the complete volume classification. The full geometric measure transfer, strict positivity of V(1,n), and divergence of V(a,n) for every a greater than 1 remain to be proved. Global injectivity, smooth extension through the hyperbolic centre, curvature, and global spacetime foliation also remain separate questions.
+These are rigorous intermediate results, not yet the complete volume classification. The measure-theoretic integral substitution and full geometric measure transfer, strict positivity of V(1,n), and divergence of V(a,n) for every a greater than 1 remain to be proved. Global injectivity, smooth extension through the hyperbolic centre, curvature, and global spacetime foliation also remain separate questions.
 
 See the [DOC-0007 verification log (PDF)](docs/0007-verification-log.pdf) and its [editable Markdown record](docs/0007-verification-log.md) for the claim-by-claim verification history.
 
@@ -110,4 +110,4 @@ Certified mathematical-note releases are compiled only when their overall ledger
 
 DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 establish the divergent and finite regimes of the one-dimensional proper length. DOC-0007 is the active higher-dimensional Gaussian-tapered geometric construction and the subject of current formal proof development in PR #25.
 
-The original curve and its one-dimensional length classification are formalized. For DOC-0007, TAPER-011, TAPER-012, and TAPER-013 are Lean-verified on the PR #25 branch. The higher-dimensional finite-positive critical-volume and infinite supercritical-volume theorems remain PARTIAL. No claim of novelty or completed Einstein-equation cosmological solution is made.
+The original curve and its one-dimensional length classification are formalized. For DOC-0007, TAPER-011 through TAPER-014 are Lean-verified on `main`. The higher-dimensional finite-positive critical-volume and infinite supercritical-volume theorems remain PARTIAL. No claim of novelty or completed Einstein-equation cosmological solution is made.
