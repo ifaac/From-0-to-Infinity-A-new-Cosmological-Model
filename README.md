@@ -71,7 +71,7 @@ The Lean development verifies the central-section identity, exact radial Gram de
 
 The finite-positive critical result and infinite supercritical result are both Lean-verified on the current positive branch (TAPER-016–018). The full DOC-0007 construction remains partial: the negative meridian branch, smooth extension through the hyperbolic centre, global injectivity, curvature, and global spacetime foliation remain separate questions.
 
-See the [DOC-0007 verification log (PDF)](docs/0007-verification-log.pdf) and its [editable Markdown record](docs/0007-verification-log.md) for the claim-by-claim verification history.
+See the [editable DOC-0007 verification log](docs/0007-verification-log.md) for the claim-by-claim verification history.
 
 ## General-relativistic research programme
 
