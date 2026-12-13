@@ -1552,7 +1552,7 @@ theorem criticalTransformedTotalVolume_pos {n : ℝ} (hn : 1 ≤ n) :
     exact lt_of_lt_of_le hpositive
       (MeasureTheory.measure_mono (by
         intro p hp
-        exact ⟨hsubset hp.2, hp.2⟩))
+        exact ⟨hsubset hp, hp⟩))
   have hIntegral :
       0 < ∫ p in s, f p ∂MeasureTheory.volume :=
     (MeasureTheory.setIntegral_pos_iff_support_of_nonneg_ae
@@ -1821,8 +1821,10 @@ theorem supercriticalTotalVolumeENN_eq_top
     simp
   have hconstant :
       (∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume) = ⊤ := by
+    have hcENN : ENNReal.ofReal c ≠ 0 :=
+      ne_of_gt (ENNReal.ofReal_pos.mpr hc)
     rw [MeasureTheory.setLIntegral_const, hSvol]
-    simp [ENNReal.ofReal_ne_zero.mpr (ne_of_gt hc)]
+    simp [hcENN]
   have hlower :
       (∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume) ≤
         ∫⁻ p in S,
@@ -1836,6 +1838,8 @@ theorem supercriticalTotalVolumeENN_eq_top
       (supercriticalVolumeDensity_ge_const ha hn hp.1 hp.2)
   have hsubset : S ⊆ D := by
     rintro ⟨u, r⟩ ⟨hu, hr⟩
+    change 2 < u at hu
+    change 1 < r at hr
     exact ⟨by linarith, by linarith⟩
   have htail :
       (∫⁻ p in S,
