@@ -753,4 +753,52 @@ theorem inverseFourth_integrableOn :
   exact integrableOn_Ioi_rpow_of_lt (by norm_num) (by norm_num)
 
 
+/-- On the nonnegative half-line, sinh is bounded by x times the exponential. -/
+theorem sinh_le_mul_exp_of_nonneg {x : ℝ} (hx : 0 ≤ x) :
+    Real.sinh x ≤ x * Real.exp x := by
+  have hlinear : 1 - Real.exp (-2 * x) ≤ 2 * x := by
+    have h := Real.add_one_le_exp (-2 * x)
+    linarith
+  have hmul : Real.exp x * Real.exp (-2 * x) = Real.exp (-x) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  have hfactor :
+      Real.exp x * (1 - Real.exp (-2 * x)) =
+        Real.exp x - Real.exp (-x) := by
+    calc
+      Real.exp x * (1 - Real.exp (-2 * x))
+          = Real.exp x - Real.exp x * Real.exp (-2 * x) := by ring
+      _ = Real.exp x - Real.exp (-x) := by rw [hmul]
+  have hscaled :=
+    mul_le_mul_of_nonneg_left hlinear (Real.exp_pos x).le
+  rw [hfactor] at hscaled
+  rw [Real.sinh_eq]
+  nlinarith
+
+/--
+The Milne angular-radius factor is bounded by a polynomial times a linear
+exponential in the transformed coordinate w = u*r.
+-/
+theorem milne_radiusFactor_le_gaussianMajorant {u w : ℝ}
+    (hu : 1 ≤ u) (hw : 0 ≤ w) :
+    u * Real.sinh (w / u) ≤ w * Real.exp w := by
+  have hu0 : 0 < u := by linarith
+  have hx : 0 ≤ w / u := div_nonneg hw hu0.le
+  have hsin := sinh_le_mul_exp_of_nonneg hx
+  have hdiv : w / u ≤ w := by
+    apply (div_le_iff₀ hu0).2
+    have hmul := mul_le_mul_of_nonneg_left hu.le hw
+    nlinarith
+  calc
+    u * Real.sinh (w / u)
+        ≤ u * ((w / u) * Real.exp (w / u)) :=
+          mul_le_mul_of_nonneg_left hsin hu0.le
+    _ = w * Real.exp (w / u) := by
+          field_simp [ne_of_gt hu0]
+          <;> ring
+    _ ≤ w * Real.exp w :=
+          mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hdiv) hw
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
