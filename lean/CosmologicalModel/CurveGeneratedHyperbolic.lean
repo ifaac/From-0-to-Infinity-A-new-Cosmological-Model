@@ -788,8 +788,7 @@ theorem milne_radiusFactor_le_gaussianMajorant {u w : ℝ}
   have hsin := sinh_le_mul_exp_of_nonneg hx
   have hdiv : w / u ≤ w := by
     apply (div_le_iff₀ hu0).2
-    have hmul := mul_le_mul_of_nonneg_left hu.le hw
-    nlinarith
+    nlinarith [mul_nonneg hw (sub_nonneg.mpr hu)]
   calc
     u * Real.sinh (w / u)
         ≤ u * ((w / u) * Real.exp (w / u)) :=
