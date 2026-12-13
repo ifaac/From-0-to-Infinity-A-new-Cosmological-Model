@@ -984,4 +984,100 @@ theorem sqrt_criticalRadialFactor_le_basic {u w : ℝ} (hu : 1 < u) :
   rw [Real.sqrt_le_iff]
   exact ⟨hsum, by nlinarith [hupper, hsquare, hcross]⟩
 
+
+
+/-- A one-dimensional majorant for the square root of the critical radial factor. -/
+noncomputable def criticalRadialRootMajorant (u w : ℝ) : ℝ :=
+  Real.exp (-(w ^ 2) / 2) *
+      (Real.sqrt (2 * slopeExcess 1 u) + 2 * w / u ^ 2)
+    + Real.exp (-(w ^ 2)) *
+      (slopeExcess 1 u + 2 * w ^ 2 / u ^ 4)
+
+/--
+The critical radial square root is bounded by the sum of its two Gaussian
+meridian contributions, uniformly for u>1 and w≥0.
+-/
+theorem sqrt_criticalRadialFactor_le_rootMajorant {u w : ℝ}
+    (hu : 1 < u) (hw : 0 ≤ w) :
+    Real.sqrt (criticalRadialFactor u w)
+      ≤ criticalRadialRootMajorant u w := by
+  have hu0 : 0 < u := by linarith
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  let A := taperWeight u (w / u)
+  let b := radialIncrement 1 u (w / u)
+  let k := slopeExcess 1 u
+  let G := Real.exp (-(w ^ 2) / 2)
+  let S := Real.sqrt (2 * k) + 2 * w / u ^ 2
+  have harg : taperArgument u (w / u) = w := by
+    unfold taperArgument
+    field_simp [ne_of_gt hu0]
+  have hApos : 0 < A := by
+    dsimp [A]
+    exact taperWeight_pos u (w / u)
+  have hbpos : 0 < b := by
+    dsimp [b]
+    exact radialIncrement_pos (a := 1) (u := u) (r := w / u)
+      (by norm_num) hu0 hdom
+  have hkpos : 0 < k := by
+    dsimp [k]
+    exact slopeExcess_pos (a := 1) (u := u) (by norm_num) hu0 hdom
+  have hAexp : A = Real.exp (-(w ^ 2)) := by
+    dsimp [A]
+    simp [taperWeight, harg, taperArgument]
+  have hGsq : G ^ 2 = A := by
+    dsimp [G]
+    have hExpSq :
+        Real.exp (-(w ^ 2) / 2) ^ 2 = Real.exp (-(w ^ 2)) := by
+      change Real.exp (-(w ^ 2) / 2) * Real.exp (-(w ^ 2) / 2)
+        = Real.exp (-(w ^ 2))
+      rw [← Real.exp_add]
+      congr 1
+      ring
+    exact hExpSq.trans hAexp.symm
+  have hbUpper :
+      b ≤ k + 2 * w ^ 2 / u ^ 4 := by
+    dsimp [b, k]
+    exact radialIncrement_one_upper_bound hu
+  have hSsquare :
+      2 * b ≤ S ^ 2 := by
+    have hsqrt :
+        Real.sqrt (2 * k) ^ 2 = 2 * k :=
+      Real.sq_sqrt (le_of_lt (mul_pos (by norm_num) hkpos))
+    have hcross : 0 ≤
+        2 * Real.sqrt (2 * k) * (2 * w / u ^ 2) := by
+      positivity
+    dsimp [S]
+    nlinarith [hbUpper, hsqrt, hcross]
+  have htwo :
+      2 * A * b ≤ (G * S) ^ 2 := by
+    calc
+      2 * A * b ≤ A * S ^ 2 :=
+        mul_le_mul_of_nonneg_left hSsquare (le_of_lt hApos)
+      _ = (G * S) ^ 2 := by
+        rw [mul_pow, hGsq]
+  have hGS : 0 ≤ G * S := by
+    dsimp [G, S]
+    positivity
+  have hroot :
+      Real.sqrt (2 * A * b) ≤ G * S :=
+    Real.sqrt_le_iff.mpr ⟨hGS, htwo⟩
+  have hab :
+      A * b ≤ Real.exp (-(w ^ 2)) *
+        (k + 2 * w ^ 2 / u ^ 4) := by
+    calc
+      A * b ≤ A * (k + 2 * w ^ 2 / u ^ 4) :=
+        mul_le_mul_of_nonneg_left hbUpper (le_of_lt hApos)
+      _ = Real.exp (-(w ^ 2)) *
+          (k + 2 * w ^ 2 / u ^ 4) := by rw [hAexp]
+  have hbasic := sqrt_criticalRadialFactor_le_basic hu
+  calc
+    Real.sqrt (criticalRadialFactor u w)
+        ≤ Real.sqrt (2 * A * b) + A * b := by
+          simpa [A, b] using hbasic
+    _ ≤ G * S + Real.exp (-(w ^ 2)) *
+          (k + 2 * w ^ 2 / u ^ 4) :=
+        add_le_add hroot hab
+    _ = criticalRadialRootMajorant u w := by
+          simp [criticalRadialRootMajorant, A, b, k, G, S]
+
 end CosmologicalModel.CurveGeneratedHyperbolic
