@@ -4721,6 +4721,7 @@ theorem sampleTaperWeight_le :
     rw [he4]
     exact heFourth
   unfold taperWeight taperArgument
+  rw [show -(2 * 1 : ℝ) ^ 2 = (-4 : ℝ) by norm_num]
   change Real.exp (-4) ≤ (1 / 16 : ℝ)
   rw [Real.exp_neg]
   exact one_div_le_one_div_of_le (by norm_num) he4Lower
@@ -4748,6 +4749,7 @@ theorem sampleCosh_lt_twoSinh :
 negative.  This is a pointwise geometric obstruction for the synchronous
 height-driven spacetime ansatz: its Hamiltonian-constraint density is
 therefore negative at this point for every differentiable time history. -/
+set_option maxHeartbeats 1000000 in
 theorem spatialGaussScalar3D_sample_negative :
     spatialGaussScalar3D 2 2 1 0 < 0 := by
   obtain ⟨hcpLo, hcpHi, hsqrtLo, hsqrtHi, hpdLo, hpdHi,
@@ -4785,7 +4787,6 @@ theorem spatialGaussScalar3D_sample_negative :
   have hhu : heightU 2 2 1 = Real.sqrt 2 + w * (k + 4 * g) := by
     unfold heightU
     rw [hri]
-    rfl
   have hhr : heightR 2 2 1 = 8 * g * w := by
     dsimp [heightR, taperArgument, g, w]
     ring
@@ -4799,7 +4800,11 @@ theorem spatialGaussScalar3D_sample_negative :
     rw [hhu]
     have hsum : k + 4 * g < (9 / 50 : ℝ) := by
       nlinarith [hkHi, hgHi]
-    nlinarith [mul_nonneg hwLe (le_of_lt hsum), hsqrtHi]
+    have hsumPos : 0 < k + 4 * g := by positivity
+    have hproduct :
+        w * (k + 4 * g) ≤ (1 / 16 : ℝ) * (9 / 50 : ℝ) :=
+      mul_le_mul hwLe (le_of_lt hsum) (by norm_num) (le_of_lt hsumPos)
+    nlinarith [hproduct, hsqrtHi]
   have hhrPos : 0 < hr := by
     change 0 < heightR 2 2 1
     rw [hhr]
@@ -4816,12 +4821,13 @@ theorem spatialGaussScalar3D_sample_negative :
     · dsimp [B]
       nlinarith [hgHi, hkHi]
     · dsimp [B]
-      positivity
+      nlinarith [hgPos, hkPos]
   have hC : C < -(14 / 5 : ℝ) := by
     dsimp [C]
     nlinarith [hsqrtLo, hhuLower, hwPos, hgPos]
   have hhuu : heightUU 2 2 1 = w * A := by
     unfold heightUU
+    norm_num1
     change (-4 * taperWeight 2 1) * radialIncrement 2 2 1
         + taperWeight 2 1 *
           (profileDerivativeSecond 2 2
