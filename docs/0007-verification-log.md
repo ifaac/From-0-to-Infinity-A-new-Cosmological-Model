@@ -47,16 +47,11 @@ These are intermediate targets only. Once they build, they are intended to imply
 
 ## 4. Build record
 
-The latest recorded full Lean run before the repair was [workflow #158](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49109864293), on source commit `8181032f1a5beaef640e31cea8fed2f3d0bdb766`.
+The first full pinned attempt was [workflow #158](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49109864293), on source commit `8181032f1a5beaef640e31cea8fed2f3d0bdb766`. The forbidden-placeholder/user-axiom scan passed. The complete `lake build` failed due to a non-definitional equality in the product-integrability comparison, a repeated exponential rewrite, and a heartbeat timeout in the last density comparison.
 
-The forbidden-placeholder/user-axiom scan passed. The complete `lake build` failed in `CurveGeneratedHyperbolic.lean` due to:
-1. a non-definitional equality in the product-integrability comparison;
-2. a repeated exponential rewrite that no longer had a matching occurrence;
-3. a heartbeat timeout while reducing the final density comparison.
+The first repair, source commit `5291dc5d17efbc602d4fdf61d9fe2dd8e8581a9e`, normalized the product-integrability equality, applied each exponential rewrite once, and simplified the final equality. Full pinned [workflow #160](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49112932750) on source commit `9f1fc97039b892a3b56138fa0b0efe43c4e23384` passed the forbidden-placeholder/user-axiom scan but failed during `lake build` at the final density-to-majorant equality. The preceding radial and Gaussian comparisons had progressed to that last identification.
 
-A follow-up repair commit, `5291dc5d17efbc602d4fdf61d9fe2dd8e8581a9e`, was pushed to the same PR branch. It normalizes the function equality, applies each exponential rewrite once, and uses simplification plus ring normalization for the final equality.
-
-**At the time this log was written, no workflow run or status check had been reported for commit `5291dc5d17efbc602d4fdf61d9fe2dd8e8581a9e`. The repair is therefore not yet verified.** A passing full pinned build of that exact source commit is required before either intermediate declaration can be promoted to FORMALIZED.
+A second proof-script revision is in source commit `52b5c8b277983e268a92355cf3c2824a74b9ee6c`. It keeps `criticalVolumeMajorant` opaque until the final comparison, then explicitly normalizes the inverse-power and half-Gaussian exponent expressions. Full pinned Lean [workflow #161](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49113220876) was in progress when this log was updated. Its final result is not yet known, so the two intermediate lemmas remain unverified.
 
 ## 5. Remaining proof programme
 
