@@ -2448,6 +2448,47 @@ coordinates (u, r, theta), before integration over theta. -/
 noncomputable def spatialVolumeDensity3D (a u r : ℝ) : ℝ :=
   Real.sqrt (radialGramDeterminant a u r) * (u * Real.sinh r)
 
+/-- Determinant of the complete three-dimensional induced spatial
+metric in coordinates (u,r,theta). -/
+noncomputable def spatialMetric3DDeterminant (a u r : ℝ) : ℝ :=
+  ((heightU a u r ^ 2 - 1) * (u ^ 2 + heightR a u r ^ 2)
+    - (heightU a u r * heightR a u r) ^ 2) *
+      (u * Real.sinh r) ^ 2
+
+/-- The 3x3 metric determinant factors into the radial Gram determinant
+times the squared angular scale. -/
+theorem spatialMetric3DDeterminant_eq_radialGramDeterminant
+    (a u r : ℝ) :
+    spatialMetric3DDeterminant a u r =
+      radialGramDeterminant a u r * (u * Real.sinh r) ^ 2 := by
+  unfold spatialMetric3DDeterminant radialGramDeterminant
+  ring
+
+/-- The full spatial metric determinant is strictly positive on the
+interior polar chart. -/
+theorem spatialMetric3DDeterminant_pos
+    {a u r : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) (hsinh : 0 < Real.sinh r) :
+    0 < spatialMetric3DDeterminant a u r := by
+  rw [spatialMetric3DDeterminant_eq_radialGramDeterminant]
+  exact mul_pos
+    (radialGramDeterminant_pos (a := a) (u := u) (r := r) ha hu hdom)
+    (sq_pos_of_ne_zero (mul_ne_zero hu.ne' hsinh.ne'))
+
+/-- The previously used local volume density is exactly the square root
+of the determinant of the complete 3x3 spatial metric, expressed as a
+squared identity to avoid choosing a square-root branch implicitly. -/
+theorem spatialVolumeDensity3D_sq_eq_spatialMetric3DDeterminant
+    {a u r : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) (hsinh : 0 < Real.sinh r) :
+    (spatialVolumeDensity3D a u r) ^ 2 =
+      spatialMetric3DDeterminant a u r := by
+  have hrad : 0 < radialGramDeterminant a u r :=
+    radialGramDeterminant_pos (a := a) (u := u) (r := r) ha hu hdom
+  rw [spatialVolumeDensity3D,
+    spatialMetric3DDeterminant_eq_radialGramDeterminant,
+    mul_pow, Real.sq_sqrt (le_of_lt hrad)]
+
 /-- The n = 2 radial density of the three-dimensional spatial metric
 is exactly the already formalized induced-volume density. The finite angular
 factor 2*pi is omitted here, as in the dimension-parameterized classification. -/
