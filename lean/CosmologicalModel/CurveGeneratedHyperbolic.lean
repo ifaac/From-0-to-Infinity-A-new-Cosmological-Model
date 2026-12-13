@@ -800,4 +800,65 @@ theorem milne_radiusFactor_le_gaussianMajorant {u w : ℝ}
           mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hdiv) hw
 
 
+
+
+/-- Four separated terms controlling the critical higher-dimensional volume density. -/
+noncomputable def criticalVolumeMajorant (n u w : ℝ) : ℝ :=
+  Real.sqrt (slopeExcess 1 u) *
+      (Real.sqrt 2 * w ^ (n - 1) *
+        Real.exp ((n - 1) * w - (1 / 2 : ℝ) * w ^ 2))
+    + u ^ (-2 : ℝ) *
+      (2 * w ^ n *
+        Real.exp ((n - 1) * w - (1 / 2 : ℝ) * w ^ 2))
+    + slopeExcess 1 u *
+      (w ^ (n - 1) * Real.exp ((n - 1) * w - w ^ 2))
+    + u ^ (-4 : ℝ) *
+      (2 * w ^ (n + 1) * Real.exp ((n - 1) * w - w ^ 2))
+
+/--
+For every real dimension parameter n ≥ 1, the four-term separated critical
+volume majorant is integrable on the meridian/transverse parameter quadrant.
+-/
+theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
+    MeasureTheory.IntegrableOn
+      (fun p : ℝ × ℝ => criticalVolumeMajorant n p.1 p.2)
+      (Set.Ioi 1 ×ˢ Set.Ioi 0) MeasureTheory.volume := by
+  have hn0 : 0 ≤ n - 1 := by linarith
+  have hs₁ : -1 < n - 1 := by linarith
+  have hs₂ : -1 < n := by linarith
+  have hs₄ : -1 < n + 1 := by linarith
+  have hU₁ := sqrt_slopeExcess_one_integrableOn
+  have hU₂ := inverseSquare_integrableOn
+  have hU₃ := slopeExcess_one_integrableOn
+  have hU₄ := inverseFourth_integrableOn
+  have hW₁ := weightedGaussianShift_integrableOn
+    (m := n - 1) (s := n - 1) (b := (1 / 2 : ℝ)) hs₁ (by norm_num)
+  have hW₂ := weightedGaussianShift_integrableOn
+    (m := n - 1) (s := n) (b := (1 / 2 : ℝ)) hs₂ (by norm_num)
+  have hW₃ := weightedGaussianShift_integrableOn
+    (m := n - 1) (s := n - 1) (b := (1 : ℝ)) hs₁ (by norm_num)
+  have hW₄ := weightedGaussianShift_integrableOn
+    (m := n - 1) (s := n + 1) (b := (1 : ℝ)) hs₄ (by norm_num)
+  have hW₁' := hW₁.const_mul (Real.sqrt 2)
+  have hW₂' := hW₂.const_mul (2 : ℝ)
+  have hW₄' := hW₄.const_mul (2 : ℝ)
+  have hP₁ := integrableOn_mul_separable_Ioi hU₁ hW₁'
+  have hP₂ := integrableOn_mul_separable_Ioi hU₂ hW₂'
+  have hP₃ := integrableOn_mul_separable_Ioi hU₃ hW₃
+  have hP₄ := integrableOn_mul_separable_Ioi hU₄ hW₄'
+  change MeasureTheory.IntegrableOn
+    (fun p : ℝ × ℝ =>
+      Real.sqrt (slopeExcess 1 p.1) *
+          (Real.sqrt 2 * p.2 ^ (n - 1) *
+            Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2))
+        + p.1 ^ (-2 : ℝ) *
+          (2 * p.2 ^ n *
+            Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2))
+        + slopeExcess 1 p.1 *
+          (p.2 ^ (n - 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2))
+        + p.1 ^ (-4 : ℝ) *
+          (2 * p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))
+    (Set.Ioi 1 ×ˢ Set.Ioi 0) MeasureTheory.volume
+  exact hP₁.add (hP₂.add (hP₃.add hP₄))
+
 end CosmologicalModel.CurveGeneratedHyperbolic
