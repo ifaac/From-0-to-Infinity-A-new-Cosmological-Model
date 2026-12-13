@@ -1350,4 +1350,65 @@ theorem criticalTransformedVolumeDensity_le_majorant
                 ring
               rw [hExpHalf]
 
+
+/-- The critical transformed volume density is nonnegative on the open quadrant. -/
+theorem criticalTransformedVolumeDensity_nonneg
+    {n u w : ℝ} (hu : 1 < u) (hw : 0 ≤ w) :
+    0 ≤ criticalTransformedVolumeDensity n u w := by
+  have hu0 : 0 < u := by linarith
+  have hradial : 0 < criticalRadialFactor u w :=
+    criticalRadialFactor_pos hu
+  have hsinh : 0 ≤ Real.sinh (w / u) :=
+    Real.sinh_nonneg_iff.mpr (div_nonneg hw hu0.le)
+  have hbase : 0 ≤ u * Real.sinh (w / u) :=
+    mul_nonneg (le_of_lt hu0) hsinh
+  unfold criticalTransformedVolumeDensity
+  exact mul_nonneg (Real.sqrt_nonneg _)
+    (Real.rpow_nonneg hbase _)
+
+/-- The four-term critical Gaussian majorant is nonnegative on the open quadrant. -/
+theorem criticalVolumeMajorant_nonneg
+    {n u w : ℝ} (hn : 1 ≤ n) (hu : 1 < u) (hw : 0 ≤ w) :
+    0 ≤ criticalVolumeMajorant n u w := by
+  have hu0 : 0 < u := by linarith
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  have hk : 0 < slopeExcess 1 u :=
+    slopeExcess_pos (a := 1) (u := u) (by norm_num) hu0 hdom
+  unfold criticalVolumeMajorant
+  positivity
+
+/--
+The exact transformed critical induced-volume density is integrable over
+the full meridian/transverse quadrant for every finite section dimension
+parameter n ≥ 1.
+-/
+theorem criticalTransformedVolumeDensity_integrableOn
+    {n : ℝ} (hn : 1 ≤ n) :
+    MeasureTheory.IntegrableOn
+      (fun p : ℝ × ℝ => criticalTransformedVolumeDensity n p.1 p.2)
+      (Set.Ioi 1 ×ˢ Set.Ioi 0) MeasureTheory.volume := by
+  have hmajorant := criticalVolumeMajorant_integrableOn hn
+  have hmeas :
+      Measurable
+        (fun p : ℝ × ℝ => criticalTransformedVolumeDensity n p.1 p.2) := by
+    unfold criticalTransformedVolumeDensity criticalRadialFactor
+      criticalVolumeMajorant
+    fun_prop
+  refine hmajorant.mono' hmeas.aestronglyMeasurable ?_
+  filter_upwards
+    [MeasureTheory.ae_restrict_mem
+      (measurableSet_Ioi.prod measurableSet_Ioi)] with p hp
+  have hu : 1 < p.1 := hp.1
+  have hw : 0 < p.2 := hp.2
+  have hbound :=
+    criticalTransformedVolumeDensity_le_majorant hn hu (le_of_lt hw)
+  have hden :
+      0 ≤ criticalTransformedVolumeDensity n p.1 p.2 :=
+    criticalTransformedVolumeDensity_nonneg hu (le_of_lt hw)
+  have hmaj :
+      0 ≤ criticalVolumeMajorant n p.1 p.2 :=
+    criticalVolumeMajorant_nonneg hn hu (le_of_lt hw)
+  simpa only [Real.norm_eq_abs, abs_of_nonneg hden, abs_of_nonneg hmaj]
+    using hbound
+
 end CosmologicalModel.CurveGeneratedHyperbolic
