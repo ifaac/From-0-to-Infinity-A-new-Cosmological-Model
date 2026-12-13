@@ -2187,7 +2187,7 @@ theorem rapidImmersion_branches_disjoint
   have hZ := congrArg (fun p : ℝ × (ℝ × ℝ) => p.2.2) h
   dsimp [positiveRapidImmersion, negativeRapidImmersion,
     reflectedSurfaceHeight] at hZ
-  have hpos := surfaceHeight_pos ha hu hdomu
+  have hpos := surfaceHeight_pos (a := a) (u := u) (r := eta) ha hu hdomu
   linarith
 
 
