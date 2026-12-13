@@ -845,19 +845,26 @@ theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
   have hP₂ := integrableOn_mul_separable_Ioi hU₂ hW₂'
   have hP₃ := integrableOn_mul_separable_Ioi hU₃ hW₃
   have hP₄ := integrableOn_mul_separable_Ioi hU₄ hW₄'
-  change MeasureTheory.IntegrableOn
-    (fun p : ℝ × ℝ =>
-      Real.sqrt (slopeExcess 1 p.1) *
-          (Real.sqrt 2 * (p.2 ^ (n - 1) *
-            Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))
-        + p.1 ^ (-2 : ℝ) *
-          (2 * (p.2 ^ n *
-            Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))
-        + slopeExcess 1 p.1 *
-          (p.2 ^ (n - 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2))
-        + p.1 ^ (-4 : ℝ) *
-          (2 * (p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2))))
-    (Set.Ioi 1 ×ˢ Set.Ioi 0) MeasureTheory.volume
+  have hsum :
+      (fun p : ℝ × ℝ => criticalVolumeMajorant n p.1 p.2) =
+        ((fun p : ℝ × ℝ =>
+            Real.sqrt (slopeExcess 1 p.1) *
+              (Real.sqrt 2 * (p.2 ^ (n - 1) *
+                Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2))))
+          + (fun p : ℝ × ℝ =>
+              p.1 ^ (-2 : ℝ) *
+                (2 * (p.2 ^ n *
+                  Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2))))
+          + (fun p : ℝ × ℝ =>
+              slopeExcess 1 p.1 *
+                (p.2 ^ (n - 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))
+          + (fun p : ℝ × ℝ =>
+              p.1 ^ (-4 : ℝ) *
+                (2 * (p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))) := by
+    funext p
+    simp [criticalVolumeMajorant]
+    ring
+  rw [hsum]
   exact ((hP₁.add hP₂).add hP₃).add hP₄
 
 
@@ -902,7 +909,8 @@ theorem radialIncrement_one_upper_bound {u w : ℝ} (hu : 1 < u) :
         = slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u) := by ring
     _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) :=
       add_le_add_left
-        (mul_le_mul_of_nonneg_left hquot' (by positivity)) _
+        (mul_le_mul_of_nonneg_left hquot' (by positivity))
+        (slopeExcess 1 u)
     _ = slopeExcess 1 u + 2 * w ^ 2 / u ^ 4 := by ring
 
 /-- The normalized radial Gram determinant in the critical transformed coordinates. -/
@@ -968,7 +976,7 @@ theorem sqrt_criticalRadialFactor_le_basic {u w : ℝ} (hu : 1 < u) :
           (2 * taperWeight u (w / u) * radialIncrement 1 u (w / u))
         + taperWeight u (w / u) * radialIncrement 1 u (w / u) := by
     positivity
-  have hupper := criticalRadialFactor_le_quadraticUpper hu
+  have hupper := criticalRadialFactor_le_quadraticUpper (u := u) (w := w) hu
   have hsquare :
       Real.sqrt
           (2 * taperWeight u (w / u) * radialIncrement 1 u (w / u)) ^ 2
@@ -1020,15 +1028,13 @@ theorem sqrt_criticalRadialFactor_le_rootMajorant {u w : ℝ}
     dsimp [k]
     exact slopeExcess_pos (a := 1) (u := u) (by norm_num) hu0 hdom
   have hAexp : A = Real.exp (-(w ^ 2)) := by
-    dsimp [A]
-    simp [taperWeight, harg, taperArgument]
+    dsimp [A, taperWeight]
+    rw [harg]
   have hGsq : G ^ 2 = A := by
     dsimp [G]
     have hExpSq :
         Real.exp (-(w ^ 2) / 2) ^ 2 = Real.exp (-(w ^ 2)) := by
-      change Real.exp (-(w ^ 2) / 2) * Real.exp (-(w ^ 2) / 2)
-        = Real.exp (-(w ^ 2))
-      rw [← Real.exp_add]
+      rw [pow_two, ← Real.exp_add]
       congr 1
       ring
     exact hExpSq.trans hAexp.symm
@@ -1044,12 +1050,16 @@ theorem sqrt_criticalRadialFactor_le_rootMajorant {u w : ℝ}
     have hcross : 0 ≤
         2 * Real.sqrt (2 * k) * (2 * w / u ^ 2) := by
       positivity
+    have hlast : (2 * w / u ^ 2) ^ 2 = 4 * w ^ 2 / u ^ 4 := by
+      field_simp [ne_of_gt hu0]
+      <;> ring
     dsimp [S]
-    nlinarith [hbUpper, hsqrt, hcross]
+    nlinarith [hbUpper, hsqrt, hcross, hlast]
   have htwo :
       2 * A * b ≤ (G * S) ^ 2 := by
     calc
-      2 * A * b ≤ A * S ^ 2 :=
+      2 * A * b = A * (2 * b) := by ring
+      _ ≤ A * S ^ 2 :=
         mul_le_mul_of_nonneg_left hSsquare (le_of_lt hApos)
       _ = (G * S) ^ 2 := by
         rw [mul_pow, hGsq]
