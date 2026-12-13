@@ -3151,7 +3151,8 @@ theorem reflectedSpatialImmersion3D_hasDerivAt_u
     · ext v
       simp only [id_eq]
     · ring
-  have hZ := reflectedSurfaceHeight_hasDerivAt_u ha hu hdom
+  have hZ := reflectedSurfaceHeight_hasDerivAt_u
+    (a := a) (u := u) (r := r) ha hu hdom
   change HasDerivAt
     (fun v : ℝ => (v * Real.cosh r,
       ((v * Real.sinh r) * Real.cos theta,
@@ -3305,8 +3306,11 @@ theorem reflectedSpatialEmbeddingUnitNormal3D_minkowskiNorm
       (reflectedSpatialEmbeddingUnitNormal3D a u r theta)
       (reflectedSpatialEmbeddingUnitNormal3D a u r theta) = -1 := by
   unfold minkowskiInnerProduct3D reflectedSpatialEmbeddingUnitNormal3D
-  have h := spatialEmbeddingNormal_minkowskiNorm_eq_neg_one ha hu hdom
-  nlinarith [h]
+  have h := spatialEmbeddingNormal_minkowskiNorm_eq_neg_one
+    (a := a) (u := u) (r := r) ha hu hdom
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq theta]
+  nlinarith [h, htrig]
 
 /-- The reflected unit normal is orthogonal to the meridian tangent. -/
 theorem reflectedSpatialEmbeddingNormal_orthogonal_tangentU3D
@@ -3315,14 +3319,21 @@ theorem reflectedSpatialEmbeddingNormal_orthogonal_tangentU3D
     minkowskiInnerProduct3D
       (reflectedSpatialEmbeddingUnitNormal3D a u r theta)
       (reflectedSpatialImmersionTangentU3D a u r theta) = 0 := by
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq theta]
   unfold minkowskiInnerProduct3D reflectedSpatialEmbeddingUnitNormal3D
     reflectedSpatialImmersionTangentU3D
-  have hcosh :
-      -spatialEmbeddingNormalTime a u r * Real.cosh r
+  calc
+    _ = -spatialEmbeddingNormalTime a u r * Real.cosh r
+        + spatialEmbeddingNormalRadial a u r * Real.sinh r *
+          (Real.cos theta ^ 2 + Real.sin theta ^ 2)
+        + spatialEmbeddingNormalHeight a u r * heightU a u r := by ring
+    _ = -spatialEmbeddingNormalTime a u r * Real.cosh r
         + spatialEmbeddingNormalRadial a u r * Real.sinh r
-        + spatialEmbeddingNormalHeight a u r * heightU a u r = 0 :=
-    spatialEmbeddingNormal_orthogonal_meridian ha hu hdom
-  nlinarith [hcosh]
+        + spatialEmbeddingNormalHeight a u r * heightU a u r := by
+          rw [htrig]
+          ring
+    _ = 0 := spatialEmbeddingNormal_orthogonal_meridian ha hu hdom
 
 /-- The reflected unit normal is orthogonal to the radial tangent. -/
 theorem reflectedSpatialEmbeddingNormal_orthogonal_tangentR3D
@@ -3331,14 +3342,21 @@ theorem reflectedSpatialEmbeddingNormal_orthogonal_tangentR3D
     minkowskiInnerProduct3D
       (reflectedSpatialEmbeddingUnitNormal3D a u r theta)
       (reflectedSpatialImmersionTangentR3D a u r theta) = 0 := by
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq theta]
   unfold minkowskiInnerProduct3D reflectedSpatialEmbeddingUnitNormal3D
     reflectedSpatialImmersionTangentR3D
-  have hradial :
-      -spatialEmbeddingNormalTime a u r * (u * Real.sinh r)
+  calc
+    _ = -spatialEmbeddingNormalTime a u r * (u * Real.sinh r)
+        + spatialEmbeddingNormalRadial a u r * (u * Real.cosh r) *
+          (Real.cos theta ^ 2 + Real.sin theta ^ 2)
+        + spatialEmbeddingNormalHeight a u r * heightR a u r := by ring
+    _ = -spatialEmbeddingNormalTime a u r * (u * Real.sinh r)
         + spatialEmbeddingNormalRadial a u r * (u * Real.cosh r)
-        + spatialEmbeddingNormalHeight a u r * heightR a u r = 0 :=
-    spatialEmbeddingNormal_orthogonal_radial ha hu hdom
-  nlinarith [hradial]
+        + spatialEmbeddingNormalHeight a u r * heightR a u r := by
+          rw [htrig]
+          ring
+    _ = 0 := spatialEmbeddingNormal_orthogonal_radial ha hu hdom
 
 /-- The reflected unit normal is orthogonal to the angular tangent. -/
 theorem reflectedSpatialEmbeddingNormal_orthogonal_tangentTheta3D
