@@ -4644,8 +4644,8 @@ theorem sampleProfileData_bounds :
       ∧ slopeExcess 2 2 < 3 / 50
       ∧ profileDerivativeSecond 2 2 < -(3 / 50) := by
   have hcpPos : 0 < curveProfile 2 2 := by
-    apply Real.sqrt_pos.2
     unfold curveProfile
+    apply Real.sqrt_pos.2
     norm_num
   have hcpSq : curveProfile 2 2 ^ 2 = (63 / 8 : ℝ) := by
     unfold curveProfile
@@ -4720,6 +4720,7 @@ theorem sampleTaperWeight_le :
   have he4Lower : (16 : ℝ) ≤ Real.exp 4 := by
     rw [he4]
     exact heFourth
+  unfold taperWeight taperArgument
   change Real.exp (-4) ≤ (1 / 16 : ℝ)
   rw [Real.exp_neg]
   exact one_div_le_one_div_of_le (by norm_num) he4Lower
@@ -4740,7 +4741,7 @@ theorem sampleCosh_lt_twoSinh :
       mul_le_mul_of_nonneg_right he (le_of_lt hemPos)
     rw [hemul] at hmul
     nlinarith
-  unfold Real.cosh Real.sinh
+  rw [Real.cosh_eq, Real.sinh_eq]
   nlinarith [he, hemLe]
 
 /-- At the sample point, the intrinsic spatial Gauss scalar is strictly
@@ -4789,20 +4790,22 @@ theorem spatialGaussScalar3D_sample_negative :
     dsimp [heightR, taperArgument, g, w]
     ring
   have hhuLower : Real.sqrt 2 < hu := by
+    change Real.sqrt 2 < heightU 2 2 1
     rw [hhu]
     have hsum : 0 < k + 4 * g := by positivity
-    dsimp [hu]
     nlinarith [mul_pos hwPos hsum]
   have hhuHi : hu < (3 / 2 : ℝ) := by
+    change heightU 2 2 1 < (3 / 2 : ℝ)
     rw [hhu]
     have hsum : k + 4 * g < (9 / 50 : ℝ) := by
       nlinarith [hkHi, hgHi]
-    dsimp [hu]
     nlinarith [mul_nonneg hwLe (le_of_lt hsum), hsqrtHi]
   have hhrPos : 0 < hr := by
+    change 0 < heightR 2 2 1
     rw [hhr]
     positivity
   have hhrHi : hr < (3 / 200 : ℝ) := by
+    change heightR 2 2 1 < (3 / 200 : ℝ)
     rw [hhr]
     nlinarith [hgHi, hwLe]
   have hA : A < -(3 / 50 : ℝ) := by
@@ -4819,15 +4822,18 @@ theorem spatialGaussScalar3D_sample_negative :
     nlinarith [hsqrtLo, hhuLower, hwPos, hgPos]
   have hhuu : heightUU 2 2 1 = w * A := by
     unfold heightUU
+    change (-4 * taperWeight 2 1) * radialIncrement 2 2 1
+        + taperWeight 2 1 *
+          (profileDerivativeSecond 2 2
+            + 2 * (profileGap 2 2 - 2 * slopeExcess 2 2)) =
+        taperWeight 2 1 *
+          (profileDerivativeSecond 2 2 - 14 * profileGap 2 2
+            - 8 * slopeExcess 2 2)
     rw [hri]
-    change (-4 * w) * (k + 4 * g)
-        + w * (p2 + 2 * (g - 2 * k)) = w * A
-    dsimp [A]
     ring
   have hBuu :
       spatialSecondFundamentalForm3DUU 2 2 1 0 = n * (w * A) := by
     rw [spatialSecondFundamentalForm3DUU_eq, hhuu]
-    rfl
   have hBur :
       spatialSecondFundamentalForm3DUR 2 2 1 0 = n * (w * B) := by
     rw [spatialSecondFundamentalForm3DUR_eq
@@ -4855,8 +4861,12 @@ theorem spatialGaussScalar3D_sample_negative :
     rcases hB with ⟨hBlo, hBneg⟩
     nlinarith
   have hwbSq : w * B ^ 2 < (1089 / 10000 : ℝ) := by
-    have hmul := mul_lt_mul_of_nonneg_left hBsq (le_of_lt hwPos)
-    have hupper := mul_le_mul_of_nonneg_right hwLe (sq_nonneg B)
+    have hmul : w * B ^ 2 < w * (33 / 25 : ℝ) ^ 2 :=
+      mul_lt_mul_of_pos_left hBsq hwPos
+    have hupper :
+        w * (33 / 25 : ℝ) ^ 2 ≤
+          (1 / 16 : ℝ) * (33 / 25 : ℝ) ^ 2 :=
+      mul_le_mul_of_nonneg_right hwLe (sq_nonneg (33 / 25 : ℝ))
     nlinarith
   have hAC : (21 / 125 : ℝ) < A * C := by
     have hA' : (3 / 50 : ℝ) < -A := by linarith
@@ -4889,22 +4899,30 @@ theorem spatialGaussScalar3D_sample_negative :
     (4 + hr ^ 2) * (w * A)
       - 2 * hu * hr * (w * B) + (hu ^ 2 - 1) * C
   have hFirst : (4 + hr ^ 2) * (w * A) ≤ 0 := by
-    apply mul_nonpos_of_nonneg_of_nonpos
-    · positivity
-    · exact mul_nonpos_of_nonpos_of_nonneg hA.le hwPos.le
+    have hwA : w * A ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos hwPos.le hA.le
+    exact mul_nonpos_of_nonneg_of_nonpos (by positivity) hwA
+  have hsqrtSq : (Real.sqrt 2) ^ 2 = 2 :=
+    Real.sq_sqrt (by norm_num)
   have hH11 : 1 ≤ hu ^ 2 - 1 := by
     nlinarith [hhuLower, hsqrtSq]
-  have hLast : (hu ^ 2 - 1) * C ≤ C :=
-    mul_le_mul_of_nonpos_right hH11 hC.le
+  have hLast : (hu ^ 2 - 1) * C ≤ C := by
+    calc
+      (hu ^ 2 - 1) * C ≤ 1 * C :=
+        mul_le_mul_of_nonpos_right hH11 hC.le
+      _ = C := by ring
   have hcrossBound :
       -2 * hu * hr * (w * B) < (3 / 50 : ℝ) := by
     have hnegB : 0 < -B := by linarith [hB.2]
     have hwBpos : 0 < w * (-B) := mul_pos hwPos hnegB
     have hwBbound :
         w * (-B) ≤ (1 / 16 : ℝ) * (33 / 25 : ℝ) := by
-      exact mul_le_mul_of_nonneg_left
-        (le_of_lt (by linarith [hB.1])) (le_of_lt hwPos) |>.trans
-          (by norm_num)
+      have hBabs : -B ≤ (33 / 25 : ℝ) := by linarith [hB.1]
+      calc
+        w * (-B) ≤ (1 / 16 : ℝ) * (-B) :=
+          mul_le_mul_of_nonneg_right hwLe (le_of_lt hnegB)
+        _ ≤ (1 / 16 : ℝ) * (33 / 25 : ℝ) :=
+          mul_le_mul_of_nonneg_left hBabs (by norm_num)
     have hhrwB :
         hr * (w * (-B)) ≤
           (3 / 200 : ℝ) * ((1 / 16 : ℝ) * (33 / 25 : ℝ)) := by
@@ -4954,9 +4972,8 @@ theorem spatialGaussScalar3D_sample_negative :
     have hcross2 :
         2 * hr * Real.sinh 1 <
           (3 / 100 : ℝ) * Real.sinh 1 := by
-      have hh := mul_lt_mul_of_pos_right hhrHi (by norm_num : (0 : ℝ) < 2)
-      have := mul_lt_mul_of_pos_right hhrHi hsinhPos
-      nlinarith
+      have hh : 2 * hr < (3 / 100 : ℝ) := by linarith [hhrHi]
+      exact mul_lt_mul_of_pos_right hh hsinhPos
     have hbase :
         (3 / 100 : ℝ) * Real.sinh 1 <
           2 * hu * Real.sinh 1 := by
