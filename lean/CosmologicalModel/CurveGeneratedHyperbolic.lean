@@ -4482,7 +4482,7 @@ theorem extrinsicCurvature3DUU_eq_timeDerivative
           (fun _ : ℝ => (1 : ℝ)) := by
     funext s
     rfl
-  rw [hfun] at hdiff
+  rw [← hfun] at hdiff
   have hderiv := hdiff.deriv
   unfold extrinsicCurvature3DUU
   rw [hderiv]
@@ -4503,7 +4503,7 @@ theorem extrinsicCurvature3DUR_eq_timeDerivative
           (fun s : ℝ => heightR (a s) u r) := by
     funext s
     rfl
-  rw [hfun] at hprod
+  rw [← hfun] at hprod
   have hderiv := hprod.deriv
   unfold extrinsicCurvature3DUR
   rw [hderiv]
@@ -4527,7 +4527,7 @@ theorem extrinsicCurvature3DRR_eq_timeDerivative
           (fun s : ℝ => heightR (a s) u r ^ 2) := by
     funext s
     rfl
-  rw [hfun] at hadd
+  rw [← hfun] at hadd
   have hderiv := hadd.deriv
   unfold extrinsicCurvature3DRR
   rw [hderiv]
@@ -4619,7 +4619,7 @@ theorem admRequiredEnergyDensity3D_neg_of_spatialGauss_neg
       admHamiltonianConstraintScalar3D a t u r theta /
           (16 * Real.pi) < 0 := by
     apply (div_lt_iff₀ hden).2
-    exact lt_of_le_of_lt hconstraint hGauss
+    simpa using lt_of_le_of_lt hconstraint hGauss
   simpa [admRequiredEnergyDensity3D] using hnegative
 
 
