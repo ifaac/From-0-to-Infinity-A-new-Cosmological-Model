@@ -2817,12 +2817,18 @@ theorem spatialImmersion3D_hasDerivAt_u
       (fun v : ℝ => (v * Real.sinh r) * Real.cos theta)
       (Real.sinh r * Real.cos theta) u := by
     convert ((hasDerivAt_id u).mul_const (Real.sinh r)).mul_const
-      (Real.cos theta) using 1 <;> ring
+      (Real.cos theta) using 1
+    · ext v
+      ring
+    · ring
   have hY : HasDerivAt
       (fun v : ℝ => (v * Real.sinh r) * Real.sin theta)
       (Real.sinh r * Real.sin theta) u := by
     convert ((hasDerivAt_id u).mul_const (Real.sinh r)).mul_const
-      (Real.sin theta) using 1 <;> ring
+      (Real.sin theta) using 1
+    · ext v
+      ring
+    · ring
   have hZ := surfaceHeight_hasDerivAt_u
     (a := a) (u := u) (r := r) ha hu hdom
   change HasDerivAt
