@@ -803,15 +803,15 @@ theorem milne_radiusFactor_le_gaussianMajorant {u w : ℝ}
 /-- Four separated terms controlling the critical higher-dimensional volume density. -/
 noncomputable def criticalVolumeMajorant (n u w : ℝ) : ℝ :=
   Real.sqrt (slopeExcess 1 u) *
-      (Real.sqrt 2 * w ^ (n - 1) *
-        Real.exp ((n - 1) * w - (1 / 2 : ℝ) * w ^ 2))
+      (Real.sqrt 2 * (w ^ (n - 1) *
+        Real.exp ((n - 1) * w - (1 / 2 : ℝ) * w ^ 2)))
     + u ^ (-2 : ℝ) *
-      (2 * w ^ n *
-        Real.exp ((n - 1) * w - (1 / 2 : ℝ) * w ^ 2))
+      (2 * (w ^ n *
+        Real.exp ((n - 1) * w - (1 / 2 : ℝ) * w ^ 2)))
     + slopeExcess 1 u *
       (w ^ (n - 1) * Real.exp ((n - 1) * w - w ^ 2))
     + u ^ (-4 : ℝ) *
-      (2 * w ^ (n + 1) * Real.exp ((n - 1) * w - w ^ 2))
+      (2 * (w ^ (n + 1) * Real.exp ((n - 1) * w - w ^ 2)))
 
 /--
 For every real dimension parameter n ≥ 1, the four-term separated critical
@@ -847,15 +847,15 @@ theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
   change MeasureTheory.IntegrableOn
     (fun p : ℝ × ℝ =>
       Real.sqrt (slopeExcess 1 p.1) *
-          (Real.sqrt 2 * p.2 ^ (n - 1) *
-            Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2))
+          (Real.sqrt 2 * (p.2 ^ (n - 1) *
+            Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))
         + p.1 ^ (-2 : ℝ) *
-          (2 * p.2 ^ n *
-            Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2))
+          (2 * (p.2 ^ n *
+            Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))
         + slopeExcess 1 p.1 *
           (p.2 ^ (n - 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2))
         + p.1 ^ (-4 : ℝ) *
-          (2 * p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))
+          (2 * (p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2))))
     (Set.Ioi 1 ×ˢ Set.Ioi 0) MeasureTheory.volume
   exact ((hP₁.add hP₂).add hP₃).add hP₄
 
