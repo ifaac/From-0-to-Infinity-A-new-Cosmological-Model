@@ -167,6 +167,36 @@ theorem curveProfile_strictMono_parameter
   exact Real.sqrt_lt_sqrt (le_of_lt hrad₁) hradlt
 
 
+/--
+The original Gaussian-tapered meridian family with its parameter promoted
+to a function of proper time. This is a geometric deformation parameter,
+not an externally imposed scale factor.
+-/
+noncomputable def timeDependentSurfaceHeight
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  surfaceHeight (a t) u r
+
+/-- At every time, the time-dependent meridian is exactly the original
+curve evaluated at the current parameter a(t). -/
+theorem timeDependentSurfaceHeight_on_meridian
+    (a : ℝ → ℝ) (t u : ℝ) :
+    timeDependentSurfaceHeight a t u 0 = curveProfile (a t) u := by
+  exact surfaceHeight_on_meridian (a t) u
+
+/-- Whenever a(t) increases, the original meridian height increases
+strictly at each fixed admissible positive u. -/
+theorem timeDependentMeridian_strictMono
+    {a : ℝ → ℝ} {t₁ t₂ u : ℝ}
+    (hu : 0 < u) (ha₁ : 0 < a t₁)
+    (haa : a t₁ < a t₂)
+    (hdom : 1 < a t₁ * u ^ 2) :
+    timeDependentSurfaceHeight a t₁ u 0 <
+      timeDependentSurfaceHeight a t₂ u 0 := by
+  rw [timeDependentSurfaceHeight_on_meridian,
+    timeDependentSurfaceHeight_on_meridian]
+  exact curveProfile_strictMono_parameter hu ha₁ haa hdom
+
+
 /-- Rationalization of the positive profile gap. -/
 theorem profileGap_rationalized {a u : ℝ}
     (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
@@ -2314,6 +2344,72 @@ theorem spatialVolumeDensity3D_pos
   have hdet := radialGramDeterminant_pos (a := a) (u := u) (r := r) ha hu hdom
   unfold spatialVolumeDensity3D
   exact mul_pos (Real.sqrt_pos.2 hdet) (mul_pos hu hsinh)
+
+
+/-- The spatial metric with the geometric parameter promoted to a
+proper-time function a(t). -/
+noncomputable def timeDependentSpatialMetric3DQuadraticForm
+    (a : ℝ → ℝ) (t u r du dr dtheta : ℝ) : ℝ :=
+  spatialMetric3DQuadraticForm (a t) u r du dr dtheta
+
+/-- Every time slice remains strictly Riemannian on the interior polar
+chart whenever a(t) >= 1 and the original radial-domain hypotheses hold. -/
+theorem timeDependentSpatialMetric3DQuadraticForm_pos
+    {a : ℝ → ℝ} {t u r du dr dtheta : ℝ}
+    (ha : 1 ≤ a t) (hu : 0 < u) (hdom : 1 < a t * u ^ 2)
+    (hsinh : 0 < Real.sinh r)
+    (hnonzero : du ≠ 0 ∨ dr ≠ 0 ∨ dtheta ≠ 0) :
+    0 < timeDependentSpatialMetric3DQuadraticForm
+      a t u r du dr dtheta := by
+  exact spatialMetric3DQuadraticForm_pos ha hu hdom hsinh hnonzero
+
+/-- The corresponding proper spatial-volume density on each time slice. -/
+noncomputable def timeDependentSpatialVolumeDensity3D
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  spatialVolumeDensity3D (a t) u r
+
+theorem timeDependentSpatialVolumeDensity3D_pos
+    {a : ℝ → ℝ} {t u r : ℝ}
+    (ha : 1 ≤ a t) (hu : 0 < u)
+    (hdom : 1 < a t * u ^ 2) (hsinh : 0 < Real.sinh r) :
+    0 < timeDependentSpatialVolumeDensity3D a t u r := by
+  exact spatialVolumeDensity3D_pos ha hu hdom hsinh
+
+/--
+A first genuine 3+1 spacetime ansatz in synchronous (unit-lapse, zero-shift)
+coordinates, in units c = 1:
+  ds^2 = -dt^2 + h_ij(a(t),u,r,theta) dq^i dq^j.
+The spatial geometry is the previously derived 3D metric, not a rescaled
+Euclidean metric and not a hypersurface identified with the whole spacetime.
+Einstein's equations will determine the allowed a(t) and source.
+-/
+noncomputable def spacetimeMetric3DQuadraticForm
+    (a : ℝ → ℝ) (t u r dt du dr dtheta : ℝ) : ℝ :=
+  -(dt ^ 2) +
+    timeDependentSpatialMetric3DQuadraticForm
+      a t u r du dr dtheta
+
+/-- The proper-time coordinate direction is timelike. -/
+theorem spacetimeMetric3D_time_direction_negative
+    (a : ℝ → ℝ) (t u r dt : ℝ) (hdt : dt ≠ 0) :
+    spacetimeMetric3DQuadraticForm a t u r dt 0 0 0 < 0 := by
+  simp [spacetimeMetric3DQuadraticForm,
+    timeDependentSpatialMetric3DQuadraticForm,
+    spatialMetric3DQuadraticForm]
+  nlinarith [sq_pos_of_ne_zero hdt]
+
+/-- Every nonzero purely spatial direction is spacelike on an admissible
+time slice. Together with the negative proper-time direction this gives
+the (-,+,+,+) signature in synchronous coordinates. -/
+theorem spacetimeMetric3D_spatial_direction_positive
+    {a : ℝ → ℝ} {t u r du dr dtheta : ℝ}
+    (ha : 1 ≤ a t) (hu : 0 < u) (hdom : 1 < a t * u ^ 2)
+    (hsinh : 0 < Real.sinh r)
+    (hnonzero : du ≠ 0 ∨ dr ≠ 0 ∨ dtheta ≠ 0) :
+    0 < spacetimeMetric3DQuadraticForm a t u r 0 du dr dtheta := by
+  simpa [spacetimeMetric3DQuadraticForm] using
+    timeDependentSpatialMetric3DQuadraticForm_pos
+      ha hu hdom hsinh hnonzero
 
 
 end CosmologicalModel.CurveGeneratedHyperbolic
