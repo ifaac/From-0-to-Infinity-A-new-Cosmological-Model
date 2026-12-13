@@ -3902,9 +3902,8 @@ theorem profileDerivative_hasDerivAt {a u : ℝ}
     (fun s : ℝ => (a * s + 1 / (a * s ^ 3)) / curveProfile a s)
     (profileDerivativeSecond a u) u
   convert hquot using 1
-  · rfl
-  · field_simp [ne_of_gt hcurvepos]
-    <;> ring
+  field_simp [ne_of_gt hcurvepos]
+  <;> ring
 
 /-- The slope excess has derivative equal to the second derivative of the
 original profile. -/
@@ -3914,10 +3913,14 @@ theorem slopeExcess_hasDerivAt {a u : ℝ}
   have hprofile := profileDerivative_hasDerivAt ha hu hdom
   have hconstant : HasDerivAt (fun _ : ℝ => Real.sqrt a) 0 u :=
     hasDerivAt_const u _
-  change HasDerivAt
-    (fun s : ℝ => profileDerivative a s - Real.sqrt a)
-    (profileDerivativeSecond a u) u
-  exact hprofile.sub hconstant
+  have hresult := hprofile.sub hconstant
+  have hfun :
+      profileDerivative a - (fun _ : ℝ => Real.sqrt a) =
+        (fun s : ℝ => profileDerivative a s - Real.sqrt a) := by
+    funext s
+    rfl
+  rw [hfun] at hresult
+  simpa using hresult
 
 /-- Differentiating the radial increment in the meridian coordinate. -/
 theorem radialIncrement_hasDerivAt_u {a u r : ℝ}
@@ -3937,7 +3940,8 @@ theorem radialIncrement_hasDerivAt_u {a u r : ℝ}
     · simp [radialIncrement, taperArgument]
       field_simp [hs]
       <;> ring
-  · ring_nf
+  · simp only [id_eq]
+    ring
 
 /-- The second meridian derivative of the Gaussian-tapered height. -/
 noncomputable def heightUU (a u r : ℝ) : ℝ :=
@@ -3957,7 +3961,10 @@ theorem heightU_hasDerivAt_u {a u r : ℝ}
       (radialIncrement_hasDerivAt_u (a := a) (u := u) (r := r)
         ha hu hdom)
   have hsum := hconstant.add hproduct
-  simpa [heightU, heightUU] using hsum
+  change HasDerivAt
+    (fun s : ℝ => Real.sqrt a + taperWeight s r * radialIncrement a s r)
+    (heightUU a u r) u
+  simpa [heightUU] using hsum
 
 /-- The uu second derivative vector of the positive spatial immersion. -/
 noncomputable def spatialImmersionSecondTangentUU3D
