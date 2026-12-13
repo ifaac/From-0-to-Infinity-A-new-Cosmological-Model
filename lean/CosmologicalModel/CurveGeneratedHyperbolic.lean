@@ -2649,4 +2649,105 @@ theorem criticalTwoBranchSpatialRadialVolume3D_pos :
 
 
 
+
+/-! ## The unit normal of the embedded three-dimensional spatial slice
+
+This is the timelike unit normal to the n = 2 spatial hypersurface in
+flat 3+1-dimensional Minkowski space. It is not the ADM unit normal to a
+constant-time slice of the evolving four-dimensional spacetime.
+We write its spatial components in the rotationally symmetric radial basis.
+-/
+
+/-- Time component of the unit Minkowski normal to the spatial embedding. -/
+noncomputable def spatialEmbeddingNormalTime (a u r : ℝ) : ℝ :=
+  (u * heightU a u r * Real.cosh r -
+    heightR a u r * Real.sinh r) /
+    Real.sqrt (radialGramDeterminant a u r)
+
+/-- Radial spatial component of the unit Minkowski normal. -/
+noncomputable def spatialEmbeddingNormalRadial (a u r : ℝ) : ℝ :=
+  (u * heightU a u r * Real.sinh r -
+    heightR a u r * Real.cosh r) /
+    Real.sqrt (radialGramDeterminant a u r)
+
+/-- Final-coordinate component of the unit Minkowski normal. -/
+noncomputable def spatialEmbeddingNormalHeight (a u r : ℝ) : ℝ :=
+  u / Real.sqrt (radialGramDeterminant a u r)
+
+/-- The normal has Minkowski norm -1 on every admissible interior point. -/
+theorem spatialEmbeddingNormal_minkowskiNorm_eq_neg_one
+    {a u r : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    -(spatialEmbeddingNormalTime a u r) ^ 2
+      + (spatialEmbeddingNormalRadial a u r) ^ 2
+      + (spatialEmbeddingNormalHeight a u r) ^ 2 = -1 := by
+  have hdet : 0 < radialGramDeterminant a u r :=
+    radialGramDeterminant_pos ha hu hdom
+  have hsqrt : 0 < Real.sqrt (radialGramDeterminant a u r) :=
+    Real.sqrt_pos.2 hdet
+  have hsqrtSq :
+      Real.sqrt (radialGramDeterminant a u r) ^ 2 =
+        radialGramDeterminant a u r :=
+    Real.sq_sqrt (le_of_lt hdet)
+  have hdiff :
+      (u * heightU a u r * Real.cosh r -
+        heightR a u r * Real.sinh r) ^ 2
+      - (u * heightU a u r * Real.sinh r -
+        heightR a u r * Real.cosh r) ^ 2
+      = (u * heightU a u r) ^ 2 - heightR a u r ^ 2 := by
+    calc
+      _ = ((u * heightU a u r) ^ 2 - heightR a u r ^ 2) *
+          (Real.cosh r ^ 2 - Real.sinh r ^ 2) := by ring
+      _ = (u * heightU a u r) ^ 2 - heightR a u r ^ 2 := by
+        rw [Real.cosh_sq_sub_sinh_sq]
+        ring
+  have hnum :
+      -(u * heightU a u r * Real.cosh r -
+          heightR a u r * Real.sinh r) ^ 2
+        + (u * heightU a u r * Real.sinh r -
+          heightR a u r * Real.cosh r) ^ 2
+        + u ^ 2 = -radialGramDeterminant a u r := by
+    unfold radialGramDeterminant
+    nlinarith [hdiff]
+  unfold spatialEmbeddingNormalTime spatialEmbeddingNormalRadial
+    spatialEmbeddingNormalHeight
+  field_simp [ne_of_gt hsqrt]
+  rw [hsqrtSq]
+  exact hnum
+
+/-- The spatial unit normal is orthogonal to the meridian tangent. -/
+theorem spatialEmbeddingNormal_orthogonal_meridian
+    {a u r : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    -spatialEmbeddingNormalTime a u r * Real.cosh r
+      + spatialEmbeddingNormalRadial a u r * Real.sinh r
+      + spatialEmbeddingNormalHeight a u r * heightU a u r = 0 := by
+  have hdet : 0 < radialGramDeterminant a u r :=
+    radialGramDeterminant_pos ha hu hdom
+  have hsqrt : 0 < Real.sqrt (radialGramDeterminant a u r) :=
+    Real.sqrt_pos.2 hdet
+  unfold spatialEmbeddingNormalTime spatialEmbeddingNormalRadial
+    spatialEmbeddingNormalHeight
+  field_simp [ne_of_gt hsqrt]
+  rw [Real.cosh_sq_sub_sinh_sq]
+  ring
+
+/-- The spatial unit normal is orthogonal to the hyperbolic radial tangent. -/
+theorem spatialEmbeddingNormal_orthogonal_radial
+    {a u r : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    -spatialEmbeddingNormalTime a u r * (u * Real.sinh r)
+      + spatialEmbeddingNormalRadial a u r * (u * Real.cosh r)
+      + spatialEmbeddingNormalHeight a u r * heightR a u r = 0 := by
+  have hdet : 0 < radialGramDeterminant a u r :=
+    radialGramDeterminant_pos ha hu hdom
+  have hsqrt : 0 < Real.sqrt (radialGramDeterminant a u r) :=
+    Real.sqrt_pos.2 hdet
+  unfold spatialEmbeddingNormalTime spatialEmbeddingNormalRadial
+    spatialEmbeddingNormalHeight
+  field_simp [ne_of_gt hsqrt]
+  rw [Real.cosh_sq_sub_sinh_sq]
+  ring
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
