@@ -1661,6 +1661,9 @@ theorem criticalOriginalVolumeDensity_integrableOn
     exact hm.aestronglyMeasurable
   have hO : MeasureTheory.Integrable fO (μ.prod ν) :=
     (MeasureTheory.integrable_prod_iff hOmeas).2 ⟨hSlices, hOuter⟩
+  have hμν : μ.prod ν = MeasureTheory.volume.restrict s := by
+    dsimp [μ, ν, s]
+    rw [MeasureTheory.Measure.prod_restrict, ← MeasureTheory.Measure.volume_eq_prod]
   change MeasureTheory.Integrable
     (fun p : ℝ × ℝ => criticalOriginalVolumeDensity n p.1 p.2)
     (MeasureTheory.volume.restrict s)
@@ -1687,7 +1690,7 @@ theorem criticalOriginalTotalVolume_eq_transformed
     fun p => criticalTransformedVolumeDensity n p.1 p.2
   have hμν : μ.prod ν = MeasureTheory.volume.restrict s := by
     dsimp [μ, ν, s]
-    rw [← MeasureTheory.Measure.prod_restrict, ← MeasureTheory.Measure.volume_eq_prod]
+    rw [MeasureTheory.Measure.prod_restrict, ← MeasureTheory.Measure.volume_eq_prod]
   have hO : MeasureTheory.Integrable fO (μ.prod ν) := by
     have h := criticalOriginalVolumeDensity_integrableOn (n := n) hn
     rw [MeasureTheory.IntegrableOn, MeasureTheory.Measure.volume_eq_prod,
