@@ -48,6 +48,8 @@ Full pinned Lean [workflow #171](https://github.com/ifaac/From-0-to-Infinity-A-n
 
 These three results are Lean-verified on the PR branch, but have not yet been merged into `main`. They establish the critical-density integrability estimates in the chosen coordinates, not the complete global hypersurface-volume classification.
 
+After removal of the obsolete geometry module and aggregate import, the cleaned active project passed the forbidden-placeholder scan and complete pinned `lake build` in [workflow #178](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49118644044) on source commit `65493f2945cf902d4a88292474b78bcd8279fc0c`. This confirms that the remaining curve, length, and DOC-0007 Lean modules build together without the removed component.
+
 ## 4. What still remains to prove
 
 1. Transfer the exact transformed-density integrability result to the global hypersurface volume, with all coordinate-domain and measure hypotheses explicit.
