@@ -4009,4 +4009,142 @@ theorem spatialSecondFundamentalForm3DUU_eq
   ring
 
 
+/-! ## Gauss-equation scalar curvature of the three-dimensional slice
+
+The radial metric block is H = [[F_u^2 - 1, F_u F_r],
+[F_u F_r, u^2 + F_r^2]], with determinant D = radialGramDeterminant.
+The angular metric coefficient is Q = (u sinh r)^2. The radial shape
+operator is H^{-1} B_radial. Its trace and determinant are computed below
+from the explicit inverse of H. The angular principal curvature is
+B_theta_theta / Q.
+
+For a spacelike hypersurface with a unit timelike normal in flat Minkowski
+space, the Gauss equation gives the scalar curvature as
+tr(S^2) - (tr S)^2. Since the angular block is decoupled, this reduces to
+-2 (det(S_radial) + lambda_theta tr(S_radial)). The definitions below
+encode this Gauss-equation expression; they are not a separate
+Christoffel-symbol/Ricci-tensor computation.
+-/
+
+/-- The uu entry of the radial shape operator H^{-1} B. -/
+noncomputable def spatialGaussRadialShapeUU3D
+    (a u r theta : ℝ) : ℝ :=
+  ((u ^ 2 + heightR a u r ^ 2) *
+      spatialSecondFundamentalForm3DUU a u r theta
+    - heightU a u r * heightR a u r *
+      spatialSecondFundamentalForm3DUR a u r theta) /
+    radialGramDeterminant a u r
+
+/-- The ur entry of the radial shape operator H^{-1} B. -/
+noncomputable def spatialGaussRadialShapeUR3D
+    (a u r theta : ℝ) : ℝ :=
+  ((u ^ 2 + heightR a u r ^ 2) *
+      spatialSecondFundamentalForm3DUR a u r theta
+    - heightU a u r * heightR a u r *
+      spatialSecondFundamentalForm3DRR a u r theta) /
+    radialGramDeterminant a u r
+
+/-- The ru entry of the radial shape operator H^{-1} B. -/
+noncomputable def spatialGaussRadialShapeRU3D
+    (a u r theta : ℝ) : ℝ :=
+  (-(heightU a u r * heightR a u r) *
+      spatialSecondFundamentalForm3DUU a u r theta
+    + (heightU a u r ^ 2 - 1) *
+      spatialSecondFundamentalForm3DUR a u r theta) /
+    radialGramDeterminant a u r
+
+/-- The rr entry of the radial shape operator H^{-1} B. -/
+noncomputable def spatialGaussRadialShapeRR3D
+    (a u r theta : ℝ) : ℝ :=
+  (-(heightU a u r * heightR a u r) *
+      spatialSecondFundamentalForm3DUR a u r theta
+    + (heightU a u r ^ 2 - 1) *
+      spatialSecondFundamentalForm3DRR a u r theta) /
+    radialGramDeterminant a u r
+
+/-- Trace of the radial 2 by 2 shape operator. -/
+noncomputable def spatialGaussRadialTrace3D
+    (a u r theta : ℝ) : ℝ :=
+  spatialGaussRadialShapeUU3D a u r theta
+    + spatialGaussRadialShapeRR3D a u r theta
+
+/-- Determinant of the radial 2 by 2 shape operator. -/
+noncomputable def spatialGaussRadialDeterminant3D
+    (a u r theta : ℝ) : ℝ :=
+  spatialGaussRadialShapeUU3D a u r theta *
+      spatialGaussRadialShapeRR3D a u r theta
+    - spatialGaussRadialShapeUR3D a u r theta *
+      spatialGaussRadialShapeRU3D a u r theta
+
+/-- The angular principal curvature B_theta_theta / Q. -/
+noncomputable def spatialGaussAngularPrincipalCurvature3D
+    (a u r theta : ℝ) : ℝ :=
+  spatialSecondFundamentalForm3DThetaTheta a u r theta /
+    (u * Real.sinh r) ^ 2
+
+/-- Scalar curvature prescribed by the timelike Gauss equation for the
+positive-branch spatial hypersurface. -/
+noncomputable def spatialGaussScalar3D
+    (a u r theta : ℝ) : ℝ :=
+  -2 * (spatialGaussRadialDeterminant3D a u r theta
+    + spatialGaussAngularPrincipalCurvature3D a u r theta *
+      spatialGaussRadialTrace3D a u r theta)
+
+/-- Algebraic form of the timelike-normal Gauss contraction for a
+block-diagonal 3-dimensional shape operator. -/
+theorem timelikeGaussScalar3D_block_identity
+    (s11 s12 s21 s22 lambda : ℝ) :
+    (s11 ^ 2 + 2 * s12 * s21 + s22 ^ 2 + lambda ^ 2)
+        - (s11 + s22 + lambda) ^ 2
+      = -2 * ((s11 * s22 - s12 * s21)
+        + lambda * (s11 + s22)) := by
+  ring
+
+/-- The radial trace is the standard closed formula obtained by applying
+the inverse radial metric block to the radial second fundamental form. -/
+theorem spatialGaussRadialTrace3D_eq_explicit
+    (a u r theta : ℝ) :
+    spatialGaussRadialTrace3D a u r theta =
+      ((u ^ 2 + heightR a u r ^ 2) *
+          spatialSecondFundamentalForm3DUU a u r theta
+        - 2 * heightU a u r * heightR a u r *
+          spatialSecondFundamentalForm3DUR a u r theta
+        + (heightU a u r ^ 2 - 1) *
+          spatialSecondFundamentalForm3DRR a u r theta) /
+        radialGramDeterminant a u r := by
+  unfold spatialGaussRadialTrace3D spatialGaussRadialShapeUU3D
+    spatialGaussRadialShapeRR3D
+  ring
+
+/-- The determinant of the radial shape operator equals det(B_radial) / det(H).
+The radial metric determinant is strictly positive on the admissible
+interior chart. -/
+theorem spatialGaussRadialDeterminant3D_eq_explicit
+    {a u r theta : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    spatialGaussRadialDeterminant3D a u r theta =
+      (spatialSecondFundamentalForm3DUU a u r theta *
+          spatialSecondFundamentalForm3DRR a u r theta
+        - spatialSecondFundamentalForm3DUR a u r theta ^ 2) /
+        radialGramDeterminant a u r := by
+  have hD : radialGramDeterminant a u r ≠ 0 :=
+    ne_of_gt (radialGramDeterminant_pos ha hu hdom)
+  unfold spatialGaussRadialDeterminant3D spatialGaussRadialShapeUU3D
+    spatialGaussRadialShapeUR3D spatialGaussRadialShapeRU3D
+    spatialGaussRadialShapeRR3D
+  field_simp [hD]
+  <;> ring
+
+/-- Both denominators in the Gauss-equation scalar are positive on the
+admissible interior chart u > 0, a u^2 > 1, r > 0. -/
+theorem spatialGaussDenominators_pos
+    {a u r : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) (hsinh : 0 < Real.sinh r) :
+    0 < radialGramDeterminant a u r
+      ∧ 0 < (u * Real.sinh r) ^ 2 := by
+  constructor
+  · exact radialGramDeterminant_pos ha hu hdom
+  · exact sq_pos_of_pos (mul_pos hu hsinh)
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
