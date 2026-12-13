@@ -138,7 +138,8 @@ The Gaussian tail decays faster than the exponential growth of every fixed finit
 - Verified source on `main`: `00ddcccfa65185e92b06155289f9711ab5d582ee`.
 - Pull-request Lean run: [#111 — successful full pinned Lean build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49042952031).
 - The run passed the forbidden-placeholder/user-axiom scan and `lake build` from `./lean/` (18,260 build jobs). It includes the DOC-0007 derivative, radial determinant, radial-block positive-definiteness, profile-bound, and critical slope-integrability declarations listed above.
-- The post-merge main-branch verification is tracked separately by GitHub Actions run #112.
+- Main-branch verification: [#112 — successful full pinned Lean build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49043152825) on `00ddcccfa65185e92b06155289f9711ab5d582ee`.
+- Run #112 passed the forbidden-placeholder/user-axiom scan and `lake build` from `./lean/` (18,260 build jobs), verifying the listed DOC-0007 helper results on the merged main branch.
 
 The overall DOC-0007 status remains **PARTIAL**. The critical finite-volume and supercritical infinite-volume theorems are not Lean-verified by these helper results.
 
