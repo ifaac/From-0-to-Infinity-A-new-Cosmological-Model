@@ -3090,4 +3090,265 @@ theorem spatialEmbeddingNormal_orthogonal_tangentTheta3D
   ring
 
 
+
+/-! ## The reflected negative-Z branch in physical 3+1 dimensions
+
+We now build the negative branch as a genuine three-dimensional spatial
+immersion in the four-dimensional Minkowski coordinate system. Its first
+three ambient coordinates are unchanged; only the final spatial height is
+reflected. The coordinate tangent vectors and metric comparison below keep
+the two branches explicit.
+-/
+
+/-- The reflected n = 2 spatial immersion in four Minkowski coordinates. -/
+noncomputable def reflectedSpatialImmersion3D
+    (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (u * Real.cosh r,
+    (u * Real.sinh r * Real.cos theta,
+      (u * Real.sinh r * Real.sin theta, reflectedSurfaceHeight a u r)))
+
+/-- Meridian tangent to the reflected three-dimensional immersion. -/
+noncomputable def reflectedSpatialImmersionTangentU3D
+    (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (Real.cosh r,
+    (Real.sinh r * Real.cos theta,
+      (Real.sinh r * Real.sin theta, -heightU a u r)))
+
+/-- Hyperbolic radial tangent to the reflected three-dimensional immersion. -/
+noncomputable def reflectedSpatialImmersionTangentR3D
+    (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (u * Real.sinh r,
+    (u * Real.cosh r * Real.cos theta,
+      (u * Real.cosh r * Real.sin theta, -heightR a u r)))
+
+/-- Angular tangent is the same on both reflected branches. -/
+noncomputable def reflectedSpatialImmersionTangentTheta3D
+    (u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  spatialImmersionTangentTheta3D u r theta
+
+/-- Meridian derivative of the reflected spatial immersion. -/
+theorem reflectedSpatialImmersion3D_hasDerivAt_u
+    {a u r theta : ℝ} (ha : 0 < a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    HasDerivAt (fun v : ℝ => reflectedSpatialImmersion3D a v r theta)
+      (reflectedSpatialImmersionTangentU3D a u r theta) u := by
+  have hT : HasDerivAt (fun v : ℝ => v * Real.cosh r)
+      (Real.cosh r) u := by
+    simpa using (hasDerivAt_id u).mul_const (Real.cosh r)
+  have hX : HasDerivAt
+      (fun v : ℝ => (v * Real.sinh r) * Real.cos theta)
+      (Real.sinh r * Real.cos theta) u := by
+    convert ((hasDerivAt_id u).mul_const (Real.sinh r)).mul_const
+      (Real.cos theta) using 1
+    · ext v
+      simp only [id_eq]
+    · ring
+  have hY : HasDerivAt
+      (fun v : ℝ => (v * Real.sinh r) * Real.sin theta)
+      (Real.sinh r * Real.sin theta) u := by
+    convert ((hasDerivAt_id u).mul_const (Real.sinh r)).mul_const
+      (Real.sin theta) using 1
+    · ext v
+      simp only [id_eq]
+    · ring
+  have hZ := reflectedSurfaceHeight_hasDerivAt_u ha hu hdom
+  change HasDerivAt
+    (fun v : ℝ => (v * Real.cosh r,
+      ((v * Real.sinh r) * Real.cos theta,
+        ((v * Real.sinh r) * Real.sin theta,
+          reflectedSurfaceHeight a v r))))
+    (reflectedSpatialImmersionTangentU3D a u r theta) u
+  exact hT.prodMk (hX.prodMk (hY.prodMk hZ))
+
+/-- Hyperbolic-r derivative of the reflected spatial immersion. -/
+theorem reflectedSpatialImmersion3D_hasDerivAt_r
+    {a u r theta : ℝ} :
+    HasDerivAt (fun v : ℝ => reflectedSpatialImmersion3D a u v theta)
+      (reflectedSpatialImmersionTangentR3D a u r theta) r := by
+  have hT : HasDerivAt (fun v : ℝ => u * Real.cosh v)
+      (u * Real.sinh r) r :=
+    (Real.hasDerivAt_cosh r).const_mul u
+  have hX : HasDerivAt
+      (fun v : ℝ => (u * Real.sinh v) * Real.cos theta)
+      (u * Real.cosh r * Real.cos theta) r := by
+    simpa using ((Real.hasDerivAt_sinh r).const_mul u).mul_const
+      (Real.cos theta)
+  have hY : HasDerivAt
+      (fun v : ℝ => (u * Real.sinh v) * Real.sin theta)
+      (u * Real.cosh r * Real.sin theta) r := by
+    simpa using ((Real.hasDerivAt_sinh r).const_mul u).mul_const
+      (Real.sin theta)
+  have hZ := reflectedSurfaceHeight_hasDerivAt_r
+    (a := a) (u := u) (r := r)
+  change HasDerivAt
+    (fun v : ℝ => (u * Real.cosh v,
+      ((u * Real.sinh v) * Real.cos theta,
+        ((u * Real.sinh v) * Real.sin theta,
+          reflectedSurfaceHeight a u v))))
+    (reflectedSpatialImmersionTangentR3D a u r theta) r
+  exact hT.prodMk (hX.prodMk (hY.prodMk hZ))
+
+/-- Angular derivative of the reflected spatial immersion. -/
+theorem reflectedSpatialImmersion3D_hasDerivAt_theta
+    (a u r theta : ℝ) :
+    HasDerivAt (fun v : ℝ => reflectedSpatialImmersion3D a u r v)
+      (reflectedSpatialImmersionTangentTheta3D u r theta) theta := by
+  have hT : HasDerivAt (fun _v : ℝ => u * Real.cosh r) 0 theta :=
+    hasDerivAt_const theta _
+  have hX : HasDerivAt
+      (fun v : ℝ => u * Real.sinh r * Real.cos v)
+      (-u * Real.sinh r * Real.sin theta) theta := by
+    convert (Real.hasDerivAt_cos theta).const_mul
+      (u * Real.sinh r) using 1 <;> ring
+  have hY : HasDerivAt
+      (fun v : ℝ => u * Real.sinh r * Real.sin v)
+      (u * Real.sinh r * Real.cos theta) theta := by
+    convert (Real.hasDerivAt_sin theta).const_mul
+      (u * Real.sinh r) using 1 <;> ring
+  have hZ : HasDerivAt
+      (fun _v : ℝ => reflectedSurfaceHeight a u r) 0 theta :=
+    hasDerivAt_const theta _
+  change HasDerivAt
+    (fun v : ℝ => (u * Real.cosh r,
+      (u * Real.sinh r * Real.cos v,
+        (u * Real.sinh r * Real.sin v, reflectedSurfaceHeight a u r))))
+    (reflectedSpatialImmersionTangentTheta3D u r theta) theta
+  exact hT.prodMk (hX.prodMk (hY.prodMk hZ))
+
+/-- Reflection of the final spatial coordinate leaves the meridian
+metric coefficient unchanged. -/
+theorem reflectedSpatialImmersionMetric_uu_eq
+    (a u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (reflectedSpatialImmersionTangentU3D a u r theta)
+      (reflectedSpatialImmersionTangentU3D a u r theta) =
+    minkowskiInnerProduct3D
+      (spatialImmersionTangentU3D a u r theta)
+      (spatialImmersionTangentU3D a u r theta) := by
+  unfold minkowskiInnerProduct3D reflectedSpatialImmersionTangentU3D
+    spatialImmersionTangentU3D
+  ring
+
+/-- Reflection of the final spatial coordinate leaves the u-r metric
+coefficient unchanged. -/
+theorem reflectedSpatialImmersionMetric_ur_eq
+    (a u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (reflectedSpatialImmersionTangentU3D a u r theta)
+      (reflectedSpatialImmersionTangentR3D a u r theta) =
+    minkowskiInnerProduct3D
+      (spatialImmersionTangentU3D a u r theta)
+      (spatialImmersionTangentR3D a u r theta) := by
+  unfold minkowskiInnerProduct3D reflectedSpatialImmersionTangentU3D
+    reflectedSpatialImmersionTangentR3D spatialImmersionTangentU3D
+    spatialImmersionTangentR3D
+  ring
+
+/-- Reflection of the final spatial coordinate leaves the radial metric
+coefficient unchanged. -/
+theorem reflectedSpatialImmersionMetric_rr_eq
+    (a u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (reflectedSpatialImmersionTangentR3D a u r theta)
+      (reflectedSpatialImmersionTangentR3D a u r theta) =
+    minkowskiInnerProduct3D
+      (spatialImmersionTangentR3D a u r theta)
+      (spatialImmersionTangentR3D a u r theta) := by
+  unfold minkowskiInnerProduct3D reflectedSpatialImmersionTangentR3D
+    spatialImmersionTangentR3D
+  ring
+
+/-- The angular metric coefficient is identical on the two branches. -/
+theorem reflectedSpatialImmersionMetric_thetaTheta_eq
+    (u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (reflectedSpatialImmersionTangentTheta3D u r theta)
+      (reflectedSpatialImmersionTangentTheta3D u r theta) =
+    minkowskiInnerProduct3D
+      (spatialImmersionTangentTheta3D u r theta)
+      (spatialImmersionTangentTheta3D u r theta) := by
+  rfl
+
+/-- The mixed angular metric components vanish on the reflected branch. -/
+theorem reflectedSpatialImmersionMetric_uTheta_eq_zero
+    (a u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (reflectedSpatialImmersionTangentU3D a u r theta)
+      (reflectedSpatialImmersionTangentTheta3D u r theta) = 0 := by
+  unfold minkowskiInnerProduct3D reflectedSpatialImmersionTangentU3D
+    reflectedSpatialImmersionTangentTheta3D spatialImmersionTangentTheta3D
+  ring
+
+theorem reflectedSpatialImmersionMetric_rTheta_eq_zero
+    (a u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (reflectedSpatialImmersionTangentR3D a u r theta)
+      (reflectedSpatialImmersionTangentTheta3D u r theta) = 0 := by
+  unfold minkowskiInnerProduct3D reflectedSpatialImmersionTangentR3D
+    reflectedSpatialImmersionTangentTheta3D spatialImmersionTangentTheta3D
+  ring
+
+/-- Cartesian representation of the reflected branch's timelike unit
+normal. Its final spatial component changes sign under Z reflection. -/
+noncomputable def reflectedSpatialEmbeddingUnitNormal3D
+    (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (spatialEmbeddingNormalTime a u r,
+    (spatialEmbeddingNormalRadial a u r * Real.cos theta,
+      (spatialEmbeddingNormalRadial a u r * Real.sin theta,
+        -spatialEmbeddingNormalHeight a u r)))
+
+/-- The reflected branch's unit normal has the same Minkowski norm -1. -/
+theorem reflectedSpatialEmbeddingUnitNormal3D_minkowskiNorm
+    {a u r theta : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    minkowskiInnerProduct3D
+      (reflectedSpatialEmbeddingUnitNormal3D a u r theta)
+      (reflectedSpatialEmbeddingUnitNormal3D a u r theta) = -1 := by
+  unfold minkowskiInnerProduct3D reflectedSpatialEmbeddingUnitNormal3D
+  have h := spatialEmbeddingNormal_minkowskiNorm_eq_neg_one ha hu hdom
+  nlinarith [h]
+
+/-- The reflected unit normal is orthogonal to the meridian tangent. -/
+theorem reflectedSpatialEmbeddingNormal_orthogonal_tangentU3D
+    {a u r theta : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    minkowskiInnerProduct3D
+      (reflectedSpatialEmbeddingUnitNormal3D a u r theta)
+      (reflectedSpatialImmersionTangentU3D a u r theta) = 0 := by
+  unfold minkowskiInnerProduct3D reflectedSpatialEmbeddingUnitNormal3D
+    reflectedSpatialImmersionTangentU3D
+  have hcosh :
+      -spatialEmbeddingNormalTime a u r * Real.cosh r
+        + spatialEmbeddingNormalRadial a u r * Real.sinh r
+        + spatialEmbeddingNormalHeight a u r * heightU a u r = 0 :=
+    spatialEmbeddingNormal_orthogonal_meridian ha hu hdom
+  nlinarith [hcosh]
+
+/-- The reflected unit normal is orthogonal to the radial tangent. -/
+theorem reflectedSpatialEmbeddingNormal_orthogonal_tangentR3D
+    {a u r theta : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    minkowskiInnerProduct3D
+      (reflectedSpatialEmbeddingUnitNormal3D a u r theta)
+      (reflectedSpatialImmersionTangentR3D a u r theta) = 0 := by
+  unfold minkowskiInnerProduct3D reflectedSpatialEmbeddingUnitNormal3D
+    reflectedSpatialImmersionTangentR3D
+  have hradial :
+      -spatialEmbeddingNormalTime a u r * (u * Real.sinh r)
+        + spatialEmbeddingNormalRadial a u r * (u * Real.cosh r)
+        + spatialEmbeddingNormalHeight a u r * heightR a u r = 0 :=
+    spatialEmbeddingNormal_orthogonal_radial ha hu hdom
+  nlinarith [hradial]
+
+/-- The reflected unit normal is orthogonal to the angular tangent. -/
+theorem reflectedSpatialEmbeddingNormal_orthogonal_tangentTheta3D
+    (a u r theta : ℝ) :
+    minkowskiInnerProduct3D
+      (reflectedSpatialEmbeddingUnitNormal3D a u r theta)
+      (reflectedSpatialImmersionTangentTheta3D u r theta) = 0 := by
+  unfold minkowskiInnerProduct3D reflectedSpatialEmbeddingUnitNormal3D
+    reflectedSpatialImmersionTangentTheta3D spatialImmersionTangentTheta3D
+  ring
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
