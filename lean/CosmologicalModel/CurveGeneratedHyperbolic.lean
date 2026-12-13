@@ -4476,10 +4476,14 @@ theorem extrinsicCurvature3DUU_eq_timeDerivative
   have hconst : HasDerivAt (fun _ : ℝ => (1 : ℝ)) 0 t :=
     hasDerivAt_const t _
   have hdiff := hpow.sub hconst
-  have hderiv :
-      deriv (fun s : ℝ => heightU (a s) u r ^ 2 - 1) t =
-        2 * heightU (a t) u r * v := by
-    simpa using hdiff.deriv
+  have hfun :
+      (fun s : ℝ => heightU (a s) u r ^ 2 - 1) =
+        (fun s : ℝ => heightU (a s) u r ^ 2) -
+          (fun _ : ℝ => (1 : ℝ)) := by
+    funext s
+    rfl
+  rw [hfun] at hdiff
+  have hderiv := hdiff.deriv
   unfold extrinsicCurvature3DUU
   rw [hderiv]
   ring
@@ -4493,10 +4497,14 @@ theorem extrinsicCurvature3DUR_eq_timeDerivative
     extrinsicCurvature3DUR a t u r =
       (v * heightR (a t) u r + heightU (a t) u r * w) / 2 := by
   have hprod := hU.mul hR
-  have hderiv :
-      deriv (fun s : ℝ => heightU (a s) u r * heightR (a s) u r) t =
-        v * heightR (a t) u r + heightU (a t) u r * w := by
-    simpa using hprod.deriv
+  have hfun :
+      (fun s : ℝ => heightU (a s) u r * heightR (a s) u r) =
+        (fun s : ℝ => heightU (a s) u r) *
+          (fun s : ℝ => heightR (a s) u r) := by
+    funext s
+    rfl
+  rw [hfun] at hprod
+  have hderiv := hprod.deriv
   unfold extrinsicCurvature3DUR
   rw [hderiv]
   ring
@@ -4513,10 +4521,14 @@ theorem extrinsicCurvature3DRR_eq_timeDerivative
   have hconst : HasDerivAt (fun _ : ℝ => u ^ 2) 0 t :=
     hasDerivAt_const t _
   have hadd := hconst.add hpow
-  have hderiv :
-      deriv (fun s : ℝ => u ^ 2 + heightR (a s) u r ^ 2) t =
-        2 * heightR (a t) u r * w := by
-    simpa using hadd.deriv
+  have hfun :
+      (fun s : ℝ => u ^ 2 + heightR (a s) u r ^ 2) =
+        (fun _ : ℝ => u ^ 2) +
+          (fun s : ℝ => heightR (a s) u r ^ 2) := by
+    funext s
+    rfl
+  rw [hfun] at hadd
+  have hderiv := hadd.deriv
   unfold extrinsicCurvature3DRR
   rw [hderiv]
   ring
@@ -4603,11 +4615,11 @@ theorem admRequiredEnergyDensity3D_neg_of_spatialGauss_neg
     admHamiltonianConstraintScalar3D_le_spatialGauss
       (theta := theta) ha hu hdom hU hR
   have hden : 0 < 16 * Real.pi := by positivity
-  unfold admRequiredEnergyDensity3D
   have hnegative :
       admHamiltonianConstraintScalar3D a t u r theta /
-          (16 * Real.pi) < 0 :=
-    div_neg (lt_of_le_of_lt hconstraint hGauss) hden
+          (16 * Real.pi) < 0 := by
+    apply (div_lt_iff₀ hden).2
+    exact lt_of_le_of_lt hconstraint hGauss
   simpa [admRequiredEnergyDensity3D] using hnegative
 
 
