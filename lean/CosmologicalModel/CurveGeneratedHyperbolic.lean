@@ -1237,6 +1237,35 @@ noncomputable def criticalTransformedVolumeDensity (n u w : ℝ) : ℝ :=
   Real.sqrt (criticalRadialFactor u w) *
     (u * Real.sinh (w / u)) ^ (n - 1)
 
+/-- The untransformed critical hypersurface-volume density in coordinates (u,r). -/
+noncomputable def criticalOriginalVolumeDensity (n u r : ℝ) : ℝ :=
+  Real.sqrt (radialGramDeterminant 1 u r) *
+    (u * Real.sinh r) ^ (n - 1)
+
+/--
+Under w = u*r, the original radial volume density is u times the transformed
+density. The factor u is exactly cancelled by dr = dw/u in the coordinate
+change; this identity records the Jacobian cancellation explicitly.
+-/
+theorem criticalOriginalVolumeDensity_transformed
+    {n u w : ℝ} (hu : 1 < u) :
+    criticalOriginalVolumeDensity n u (w / u)
+      = u * criticalTransformedVolumeDensity n u w := by
+  have hu0 : 0 < u := by linarith
+  have hdet :
+      radialGramDeterminant 1 u (w / u)
+        = u ^ 2 * criticalRadialFactor u w := by
+    rw [radialGramDeterminant_factorization]
+    exact criticalRadialFactor_eq_radialGramDeterminantFactored hu
+  unfold criticalOriginalVolumeDensity criticalTransformedVolumeDensity
+  rw [hdet]
+  have hroot :
+      Real.sqrt (u ^ 2 * criticalRadialFactor u w)
+        = u * Real.sqrt (criticalRadialFactor u w) := by
+    rw [Real.sqrt_mul (sq_nonneg u), Real.sqrt_sq_eq_abs, abs_of_pos hu0]
+  rw [hroot]
+  ring
+
 /--
 The exact transformed critical density is bounded by the separated Gaussian
 majorant for every real dimension n≥1, u>1 and w≥0.
