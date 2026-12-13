@@ -878,6 +878,19 @@ theorem radialGramDeterminantFactored_ge_supercritical
     _ = radialGramDeterminantFactored a u r := by
           simp [radialGramDeterminantFactored, A, d, w, b]
 
+/-- Four separated terms controlling the critical higher-dimensional volume density. -/
+noncomputable def criticalVolumeMajorant (n u w : ℝ) : ℝ :=
+  Real.sqrt (slopeExcess 1 u) *
+      (Real.sqrt 2 * (w ^ (n - 1) *
+        Real.exp ((n - 1) * w - (1 / 2 : ℝ) * w ^ 2)))
+    + u ^ (-2 : ℝ) *
+      (2 * (w ^ n *
+        Real.exp ((n - 1) * w - (1 / 2 : ℝ) * w ^ 2)))
+    + slopeExcess 1 u *
+      (w ^ (n - 1) * Real.exp ((n - 1) * w - w ^ 2))
+    + u ^ (-4 : ℝ) *
+      (2 * (w ^ (n + 1) * Real.exp ((n - 1) * w - w ^ 2)))
+
 set_option maxHeartbeats 10000000 in
 /--
 For every real dimension parameter n ≥ 1, the four-term separated critical
@@ -973,8 +986,8 @@ theorem radialIncrement_one_upper_bound {u w : ℝ} (hu : 1 < u) :
         slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u)
             ≤ (2 * w ^ 2) * (profileGap 1 u / u) + slopeExcess 1 u := by
               exact le_of_eq (by ring)
-        _ ≤ (2 * w ^ 2) * (1 / u ^ 4) + slopeExcess 1 u :=
-          add_le_add_right
+        _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) :=
+          add_le_add_left
             (mul_le_mul_of_nonneg_left hquot' (by positivity))
             (slopeExcess 1 u)
         _ = slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by ring
