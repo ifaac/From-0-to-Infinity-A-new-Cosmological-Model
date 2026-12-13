@@ -845,27 +845,8 @@ theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
   have hP₂ := integrableOn_mul_separable_Ioi hU₂ hW₂'
   have hP₃ := integrableOn_mul_separable_Ioi hU₃ hW₃
   have hP₄ := integrableOn_mul_separable_Ioi hU₄ hW₄'
-  have hsum :
-      (fun p : ℝ × ℝ => criticalVolumeMajorant n p.1 p.2) =
-        ((fun p : ℝ × ℝ =>
-            Real.sqrt (slopeExcess 1 p.1) *
-              (Real.sqrt 2 * (p.2 ^ (n - 1) *
-                Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2))))
-          + (fun p : ℝ × ℝ =>
-              p.1 ^ (-2 : ℝ) *
-                (2 * (p.2 ^ n *
-                  Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2))))
-          + (fun p : ℝ × ℝ =>
-              slopeExcess 1 p.1 *
-                (p.2 ^ (n - 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))
-          + (fun p : ℝ × ℝ =>
-              p.1 ^ (-4 : ℝ) *
-                (2 * (p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))) := by
-    funext p
-    simp [criticalVolumeMajorant]
-    ring
-  rw [hsum]
-  exact ((hP₁.add hP₂).add hP₃).add hP₄
+  simpa [criticalVolumeMajorant, add_assoc] using
+    ((hP₁.add hP₂).add hP₃).add hP₄
 
 
 
@@ -907,10 +888,10 @@ theorem radialIncrement_one_upper_bound {u w : ℝ} (hu : 1 < u) :
   calc
     slopeExcess 1 u + 2 * profileGap 1 u * w ^ 2 / u
         = slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u) := by ring
-    _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) :=
-      add_le_add_left
-        (mul_le_mul_of_nonneg_left hquot' (by positivity))
-        (slopeExcess 1 u)
+    _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by
+      have hcoef : 0 ≤ 2 * w ^ 2 := by positivity
+      have hmul := mul_le_mul_of_nonneg_left hquot' hcoef
+      exact add_le_add_left hmul (slopeExcess 1 u)
     _ = slopeExcess 1 u + 2 * w ^ 2 / u ^ 4 := by ring
 
 /-- The normalized radial Gram determinant in the critical transformed coordinates. -/
@@ -1053,8 +1034,18 @@ theorem sqrt_criticalRadialFactor_le_rootMajorant {u w : ℝ}
     have hlast : (2 * w / u ^ 2) ^ 2 = 4 * w ^ 2 / u ^ 4 := by
       field_simp [ne_of_gt hu0]
       <;> ring
-    dsimp [S]
-    nlinarith [hbUpper, hsqrt, hcross, hlast]
+    calc
+      2 * b ≤ 2 * k + 4 * w ^ 2 / u ^ 4 := by linarith [hbUpper]
+      _ = Real.sqrt (2 * k) ^ 2 + (2 * w / u ^ 2) ^ 2 := by
+        rw [hsqrt, hlast]
+        ring
+      _ ≤ Real.sqrt (2 * k) ^ 2
+          + 2 * Real.sqrt (2 * k) * (2 * w / u ^ 2)
+          + (2 * w / u ^ 2) ^ 2 := by
+        linarith [hcross]
+      _ = S ^ 2 := by
+        dsimp [S]
+        ring
   have htwo :
       2 * A * b ≤ (G * S) ^ 2 := by
     calc
