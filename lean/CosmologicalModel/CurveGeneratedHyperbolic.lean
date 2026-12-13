@@ -1796,10 +1796,10 @@ theorem supercriticalVolumeDensity_ge_const
         (u * Real.sinh r) ^ (n - 1) :=
       mul_le_mul hroot hpow (by norm_num) (Real.sqrt_nonneg _)
 
-/-- Extended-real induced volume of the supercritical positive-branch
-hypersurface. -/
+/-- Extended-real induced volume over the full positive meridian branch
+u > 1/sqrt(a), r > 0 of the supercritical hypersurface. -/
 noncomputable def supercriticalTotalVolumeENN (a n : ℝ) : ENNReal :=
-  ∫⁻ p in Set.Ioi 1 ×ˢ Set.Ioi 0,
+  ∫⁻ p in Set.Ioi (1 / Real.sqrt a) ×ˢ Set.Ioi 0,
     ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
 
 /-- For every real n≥1 and every a>1, the supercritical induced volume is
@@ -1809,7 +1809,7 @@ theorem supercriticalTotalVolumeENN_eq_top
     {a n : ℝ} (ha : 1 < a) (hn : 1 ≤ n) :
     supercriticalTotalVolumeENN a n = ⊤ := by
   let S : Set (ℝ × ℝ) := Set.Ioi 2 ×ˢ Set.Ioi 1
-  let D : Set (ℝ × ℝ) := Set.Ioi 1 ×ˢ Set.Ioi 0
+  let D : Set (ℝ × ℝ) := Set.Ioi (1 / Real.sqrt a) ×ˢ Set.Ioi 0
   let c : ℝ := 2 * Real.sqrt (a - 1)
   have hc : 0 < c := by
     dsimp [c]
@@ -1836,12 +1836,20 @@ theorem supercriticalTotalVolumeENN_eq_top
     change p.1 ∈ Set.Ioi 2 ∧ p.2 ∈ Set.Ioi 1 at hp
     exact ENNReal.ofReal_le_ofReal
       (supercriticalVolumeDensity_ge_const ha hn hp.1 hp.2)
+  have hsqrtSq : (Real.sqrt a) ^ 2 = a :=
+    Real.sq_sqrt (by linarith)
+  have hsqrt : 1 < Real.sqrt a := by
+    nlinarith [hsqrtSq, Real.sqrt_nonneg a]
+  have hinv : 1 / Real.sqrt a < 1 := by
+    have hsqrtPos : 0 < Real.sqrt a := by linarith
+    rw [div_lt_iff₀ hsqrtPos]
+    nlinarith
   have hsubset : S ⊆ D := by
     rintro ⟨u, r⟩ hp
     change 2 < u ∧ 1 < r at hp
     rcases hp with ⟨hu, hr⟩
-    change 1 < u ∧ 0 < r
-    exact ⟨lt_trans (by norm_num : (1 : ℝ) < 2) hu,
+    change 1 / Real.sqrt a < u ∧ 0 < r
+    exact ⟨lt_trans hinv (lt_trans (by norm_num : (1 : ℝ) < 2) hu),
       lt_trans (by norm_num : (0 : ℝ) < 1) hr⟩
   have htail :
       (∫⁻ p in S,
