@@ -3573,4 +3573,116 @@ theorem reflectedSpatialSecondFundamentalForm3DThetaTheta_eq
 
 
 
+
+/-! ## Meridional radial second derivative and B_rr
+
+The radial second derivative of the Gaussian-tapered height is still
+explicit. This gives the rr component of the spatial second fundamental
+form without yet requiring the more involved uu and ur derivatives.
+-/
+
+/-- The radial derivative of heightR, equivalently F_rr. -/
+theorem heightR_hasDerivAt_r {a u r : ℝ} :
+    HasDerivAt (fun s : ℝ => heightR a u s)
+      (2 * u ^ 2 * profileGap a u * taperWeight u r *
+        (1 - 2 * (u * r) ^ 2)) r := by
+  have harg : HasDerivAt (taperArgument u) u r := by
+    simpa [taperArgument] using (hasDerivAt_id r).const_mul u
+  have hprod :=
+    (taperWeight_hasDerivAt_r u r).mul harg
+  have hscale :=
+    hprod.const_mul (2 * u * profileGap a u)
+  convert hscale using 1
+  · ext s
+    simp [heightR, taperArgument]
+    ring
+  · simp [taperArgument]
+    ring
+
+/-- The rr second derivative of the positive-branch spatial immersion. -/
+noncomputable def spatialImmersionSecondTangentRR3D
+    (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (u * Real.cosh r,
+    (u * Real.sinh r * Real.cos theta,
+      (u * Real.sinh r * Real.sin theta,
+        2 * u ^ 2 * profileGap a u * taperWeight u r *
+          (1 - 2 * (u * r) ^ 2))))
+
+/-- Differentiating the r-coordinate tangent in r gives the rr second
+derivative vector. -/
+theorem spatialImmersionTangentR3D_hasDerivAt_r
+    {a u r theta : ℝ} :
+    HasDerivAt (fun s : ℝ => spatialImmersionTangentR3D a u s theta)
+      (spatialImmersionSecondTangentRR3D a u r theta) r := by
+  have hT : HasDerivAt (fun s : ℝ => u * Real.sinh s)
+      (u * Real.cosh r) r :=
+    (Real.hasDerivAt_sinh r).const_mul u
+  have hX : HasDerivAt
+      (fun s : ℝ => u * Real.cosh s * Real.cos theta)
+      (u * Real.sinh r * Real.cos theta) r := by
+    simpa using ((Real.hasDerivAt_cosh r).const_mul u).mul_const
+      (Real.cos theta)
+  have hY : HasDerivAt
+      (fun s : ℝ => u * Real.cosh s * Real.sin theta)
+      (u * Real.sinh r * Real.sin theta) r := by
+    simpa using ((Real.hasDerivAt_cosh r).const_mul u).mul_const
+      (Real.sin theta)
+  have hZ := heightR_hasDerivAt_r (a := a) (u := u) (r := r)
+  change HasDerivAt
+    (fun s : ℝ => (u * Real.sinh s,
+      (u * Real.cosh s * Real.cos theta,
+        (u * Real.cosh s * Real.sin theta, heightR a u s))))
+    (spatialImmersionSecondTangentRR3D a u r theta) r
+  exact hT.prodMk (hX.prodMk (hY.prodMk hZ))
+
+/-- The rr component of the spatial second fundamental form. -/
+noncomputable def spatialSecondFundamentalForm3DRR
+    (a u r theta : ℝ) : ℝ :=
+  minkowskiInnerProduct3D
+    (spatialEmbeddingUnitNormal3D a u r theta)
+    (spatialImmersionSecondTangentRR3D a u r theta)
+
+/-- Closed formula for B_rr in terms of the unit normal and the height
+derivatives: B_rr = N_Z (F_rr - u F_u). -/
+theorem spatialSecondFundamentalForm3DRR_eq
+    {a u r theta : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    spatialSecondFundamentalForm3DRR a u r theta =
+      spatialEmbeddingNormalHeight a u r *
+        (2 * u ^ 2 * profileGap a u * taperWeight u r *
+          (1 - 2 * (u * r) ^ 2) - u * heightU a u r) := by
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq theta]
+  have hnormal :=
+    spatialEmbeddingNormal_orthogonal_meridian
+      (a := a) (u := u) (r := r) ha hu hdom
+  have hnormal' :
+      -spatialEmbeddingNormalTime a u r * Real.cosh r
+        + spatialEmbeddingNormalRadial a u r * Real.sinh r =
+      -spatialEmbeddingNormalHeight a u r * heightU a u r := by
+    linarith
+  unfold spatialSecondFundamentalForm3DRR minkowskiInnerProduct3D
+    spatialEmbeddingUnitNormal3D spatialImmersionSecondTangentRR3D
+  calc
+    _ = u * (-spatialEmbeddingNormalTime a u r * Real.cosh r
+        + spatialEmbeddingNormalRadial a u r * Real.sinh r *
+          (Real.cos theta ^ 2 + Real.sin theta ^ 2))
+        + spatialEmbeddingNormalHeight a u r *
+          (2 * u ^ 2 * profileGap a u * taperWeight u r *
+            (1 - 2 * (u * r) ^ 2)) := by ring
+    _ = u * (-spatialEmbeddingNormalTime a u r * Real.cosh r
+        + spatialEmbeddingNormalRadial a u r * Real.sinh r)
+        + spatialEmbeddingNormalHeight a u r *
+          (2 * u ^ 2 * profileGap a u * taperWeight u r *
+            (1 - 2 * (u * r) ^ 2)) := by
+          rw [htrig]
+          ring
+    _ = spatialEmbeddingNormalHeight a u r *
+        (2 * u ^ 2 * profileGap a u * taperWeight u r *
+          (1 - 2 * (u * r) ^ 2) - u * heightU a u r) := by
+          rw [hnormal']
+          ring
+
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
