@@ -30,7 +30,6 @@ A successful build proves only declarations imported by the project. It does not
 | DOC-0001 | [0001-proposed-spacelike-curve.pdf](../docs/0001-proposed-spacelike-curve.pdf) | [0001-proposed-spacelike-curve.tex](../docs/0001-proposed-spacelike-curve.tex) | `CosmologicalModel/Curve.lean` | FORMALIZED |
 | DOC-0002 | [0002-divergence-of-proper-length-tail.pdf](../docs/0002-divergence-of-proper-length-tail.pdf) | [0002-divergence-of-proper-length-tail.tex](../docs/0002-divergence-of-proper-length-tail.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
 | DOC-0003 | [0003-finite-proper-length-at-a-one.pdf](../docs/0003-finite-proper-length-at-a-one.pdf) | [0003-finite-proper-length-at-a-one.tex](../docs/0003-finite-proper-length-at-a-one.tex) | `CosmologicalModel/Curve.lean`, `CosmologicalModel/Length.lean` | FORMALIZED |
-| DOC-0006 | [0006-spherical-minkowski-hypersurface.pdf](../docs/0006-spherical-minkowski-hypersurface.pdf) | [0006-spherical-minkowski-hypersurface.tex](../docs/0006-spherical-minkowski-hypersurface.tex) | `CosmologicalModel/SphericalEmbedding.lean` | PARTIAL |
 | DOC-0007 | [0007-curve-generated-hyperbolic-taper.pdf](../docs/0007-curve-generated-hyperbolic-taper.pdf) | [0007-curve-generated-hyperbolic-taper.tex](../docs/0007-curve-generated-hyperbolic-taper.tex) | `CosmologicalModel/CurveGeneratedHyperbolic.lean` | PARTIAL |
 
 ## DOC-0001 claim inventory
@@ -93,25 +92,9 @@ DOC-0003 establishes the finite proper length of the critical curve at a = 1. It
 
 
 
-## DOC-0006 active claim inventory — spherical Minkowski construction
+## DOC-0007 active claim inventory — curve-generated Gaussian hyperbolic taper
 
-DOC-0006 is the active geometric construction again. It defines a rotational spacelike hypersurface in flat 3+1-dimensional Minkowski space. Its prescribed time and radius speeds satisfy the local identity that preserves the original curve's meridian proper-length density. The analytic paper also argues for unbounded ambient radius, finite positive critical three-volume, and infinite supercritical three-volume. Those global integral claims have not yet been transcribed completely into Lean, so the document remains PARTIAL and its current PDF is a pre-formalization release.
-
-| Claim ID | Claim | Lean declaration | Status |
-|---|---|---|---|
-| SPHERE-001 | The prescribed radial and time-coordinate speeds induce exactly the original curve's squared proper-length density in the Minkowski radial directions. | `sphericalEmbedding_inducedRadialMetric` | FORMALIZED |
-| SPHERE-002 | The chosen time-coordinate speed and radial-coordinate speed are positive on the common branch. | `sphericalTimeSpeed_pos`, `sphericalRadiusSpeed_pos` | FORMALIZED |
-| SPHERE-003 | The global radial and time-coordinate primitives define the full rotational slice with the stated endpoint normalization. | Pending | OPEN |
-| SPHERE-004 | Every slice has unbounded ambient radius; at a = 1 the radius grows at least logarithmically, and for a > 1 it grows without bound. | Analytic estimates in DOC-0006; Lean radius-primitive proof pending | PARTIAL |
-| SPHERE-005 | The critical slice has finite, strictly positive three-dimensional volume. | Analytic argument in DOC-0006; weighted improper-integral proof pending | PARTIAL |
-| SPHERE-006 | Every supercritical slice has infinite three-dimensional volume. | Analytic argument in DOC-0006; weighted improper-integral proof pending | PARTIAL |
-| SPHERE-007 | The parameterized family is globally non-intersecting and foliates a specified Minkowski region. | Pending | OPEN |
-| SPHERE-008 | The translated hypersurfaces lie strictly inside the future light cone under the stated asymptotic normalization. | Analytic argument in DOC-0006; Lean proof pending | PARTIAL |
-
-
-## DOC-0007 provisional claim inventory — curve-generated Gaussian hyperbolic taper
-
-DOC-0007 is a new candidate and does not replace the DOC-0006 spherical baseline. It embeds the original curve as the central meridian of a hypersurface in flat Minkowski space of dimension n+2. The transverse Milne-hyperbolic directions are contracted by a Gaussian taper:
+DOC-0007 is the active geometric construction. It embeds the original curve as the central meridian of a hypersurface in flat Minkowski space of dimension n+2. The transverse Milne-hyperbolic directions are contracted by a Gaussian taper:
 
 ```math
 F_a(u,r)=\sqrt a\,u-\left(\sqrt a\,u-f_a(u)\right)e^{-(ur)^2}.
@@ -180,17 +163,11 @@ The complete current ledger remains **DOC-0007: PARTIAL**. Neither higher-dimens
 
 ## PDF acceptance gate
 
-The mathematical-notes workflow first runs the pinned Lean toolchain, the forbidden-placeholder scan, and the complete `lake build`. It then builds only documents whose overall ledger status is **FORMALIZED**. A PDF build succeeding is not itself a proof. DOC-0006 will receive a new PDF revision only after all mathematical claims in that revision have corresponding Lean declarations and the full build passes.
+The mathematical-notes workflow first runs the pinned Lean toolchain, the forbidden-placeholder scan, and the complete `lake build`. It then builds only documents whose overall ledger status is **FORMALIZED**. A PDF build succeeding is not itself a proof. DOC-0007 remains a provisional draft until every mathematical claim in its current revision has corresponding Lean declarations and the full pinned build passes.
 
 ## Verification record
 
-- Lean toolchain: `leanprover/lean4:v4.36.0`
-- Mathlib revision: `v4.36.0`
-- Verified source commit: `744a477fb2622b8fd84d4201c3e6b40aa8e9825b`
-- GitHub Actions run: [#48925469044 — successful guarded Lean build and PDF workflow](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/48925469044)
-- This run passed the forbidden-placeholder scan and the complete pinned `lake build` (18,258 build jobs) before PDF compilation. It verifies the active aggregate: the curve and one-dimensional length results, plus the DOC-0006 local radial identity and coordinate-speed positivity. It does not prove the global radius primitive, the spherical volume integrals, future-cone placement, or a global non-intersecting foliation. The same workflow compiled the FORMALIZED papers DOC-0001 through DOC-0003 and explicitly withheld DOC-0006 because its ledger status is PARTIAL.
-
-The verification record is tied to the exact source commit above. Subsequent metadata-only changes may produce a newer repository commit; the proof sources themselves must continue to pass the same pinned build and placeholder scan.
+TAPER-011 through TAPER-013 have each passed complete pinned Lean builds on PR #25, as recorded in the verified proof frontier above. The full project is being rebuilt after removal of the obsolete spherical module and its import; the exact post-cleanup result will be recorded here.
 
 ## Exact verification rule
 
