@@ -1307,7 +1307,7 @@ theorem criticalTransformedVolumeDensity_le_majorant
           * (w ^ (n - 1) * Real.exp ((n - 1) * w)) :=
       mul_le_mul_of_nonneg_left hang hmajorant
     _ = criticalVolumeMajorant n u w := by
-      unfold criticalRadialRootMajorant criticalVolumeMajorant
+      unfold criticalRadialRootMajorant
       rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
       rw [hu2, hu4]
       calc
@@ -1342,6 +1342,14 @@ theorem criticalTransformedVolumeDensity_le_majorant
               (2 * (w ^ (n + 1) * Real.exp ((n - 1) * w - w ^ 2))) := by
                 rw [hExp1, hExp2, hwPower1, hwPower2]
         _ = criticalVolumeMajorant n u w := by
-              simp [criticalVolumeMajorant] <;> ring_nf
+              unfold criticalVolumeMajorant
+              rw [← hu2, ← hu4]
+              have hExpHalf :
+                  Real.exp ((n - 1) * w - (w ^ 2) / 2)
+                    = Real.exp ((n - 1) * w - (1 / 2 : ℝ) * w ^ 2) := by
+                congr 1
+                ring
+              rw [hExpHalf]
+              ring
 
 end CosmologicalModel.CurveGeneratedHyperbolic
