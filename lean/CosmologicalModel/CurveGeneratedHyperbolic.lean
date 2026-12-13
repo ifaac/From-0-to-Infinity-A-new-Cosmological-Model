@@ -3,13 +3,18 @@ import CosmologicalModel.Length
 /-!
 # DOC-0007: curve-generated Gaussian-tapered hyperbolic hypersurfaces
 
-This module starts the formalization of a family embedded in flat
-higher-dimensional Minkowski space. The centre meridian is the original
+This module formalizes foundational geometry for a family embedded in
+flat higher-dimensional Minkowski space. The centre meridian is the original
 curve y_a. Hyperbolic transverse coordinates are tapered by exp(-(u*r)^2).
 
-Only definitions, the centre-section identity, and an exact algebraic
-factorization of the induced radial determinant are formalized here.
-Derivative, positivity, and improper-volume arguments remain to be proved.
+Lean verifies the centre-section identity, the exact radial Gram determinant
+factorization, the profile-gap and slope-excess inequalities, the derivative
+identities for the profile, Gaussian taper, and immersion height, strict
+positivity of the radial Gram determinant, positive definiteness of the
+two-coordinate radial metric block, and critical integrability of the slope
+excess and its square root. The higher-dimensional improper-volume
+classification, smooth-centre/global-embedding questions, curvature, and
+spacetime-foliation questions remain separate targets.
 -/
 
 namespace CosmologicalModel.CurveGeneratedHyperbolic

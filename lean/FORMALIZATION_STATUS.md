@@ -116,20 +116,32 @@ DOC-0007 is a new candidate and does not replace the DOC-0006 spherical baseline
 F_a(u,r)=\sqrt a\,u-\left(\sqrt a\,u-f_a(u)\right)e^{-(ur)^2}.
 ```
 
-The current TeX/PDF is explicitly a provisional analytic draft. Lean contains the central-section identity and an exact algebraic factorization of the induced radial determinant. The derivative, global spacelikeness, and improper-volume arguments remain PARTIAL.
+The current TeX/PDF remains a provisional analytic draft. Lean now checks the central-section identity; the exact radial Gram determinant factorization; profile-gap and slope-excess positivity/bounds; derivative identities for the original profile, profile gap, Gaussian taper, and both partial derivatives of the immersion height; strict positivity of the radial Gram determinant; positive definiteness of the two-coordinate radial metric block; and integrability of the critical slope excess and its square root. The higher-dimensional critical and supercritical volume integrals, angular-centre regularity, global embedding/foliation, and curvature are not yet fully formalized. DOC-0007 therefore remains PARTIAL.
 
 | Claim ID | Claim | Lean declaration / evidence | Status |
 |---|---|---|---|
 | TAPER-001 | The embedded height recovers the original profile at hyperbolic radius zero. | `surfaceHeight_center` | FORMALIZED |
 | TAPER-002 | The radial Gram determinant has the exact Gaussian-taper factorization. | `radialGramDeterminant_factorization` | FORMALIZED |
-| TAPER-003 | The displayed formulas for the two partial derivatives of the tapered profile are the actual derivatives of the immersion. | Analytic differentiation; Lean derivative proofs pending | PARTIAL |
-| TAPER-004 | The induced radial determinant is strictly positive for every a ≥ 1 and every interior point. | Analytic estimate using the rationalized profile gap; Lean proof pending | PARTIAL |
+| TAPER-003 | The displayed formulas for the profile, profile gap, Gaussian taper, and both partial derivatives of the immersion height are the actual derivatives. | `curveProfile_hasDerivAt`, `profileGap_hasDerivAt`, `taperWeight_hasDerivAt_u`, `taperWeight_hasDerivAt_r`, `surfaceHeight_hasDerivAt_u`, `surfaceHeight_hasDerivAt_r` | FORMALIZED |
+| TAPER-004 | The induced two-coordinate radial metric block is positive definite for every a ≥ 1 and every interior point. | `radialGramDeterminantFactored_pos`, `radialGramDeterminant_pos`, `radialBlockQuadraticForm_pos` | FORMALIZED |
 | TAPER-005 | At a = 1, total induced volume is finite and strictly positive for every finite integer section dimension n ≥ 1. | Gaussian domination argument in DOC-0007; Lean improper-integral proofs pending | PARTIAL |
 | TAPER-006 | For every a > 1, total induced volume is infinite for every finite integer section dimension n ≥ 1. | Positive transverse-tail limit in DOC-0007; Lean proof pending | PARTIAL |
 | TAPER-007 | The immersion is globally injective and regular, and the induced metric extends smoothly across the hyperbolic centre. | Coordinate reconstruction and smooth-centre argument; Lean proof pending | PARTIAL |
 | TAPER-008 | Curvature invariants, geodesic completeness, and any global spacetime foliation have been fully classified. | Not yet developed | OPEN |
+| TAPER-009 | The profile gap is positive, has an exact rationalized expression and inverse-cubic bound, and the profile slope excess is positive; the profile derivative agrees with the original curve derivative. | `profileGap_pos`, `profileGap_rationalized`, `profileGap_le_inverse_asymptoticProduct`, `slopeExcess_pos`, `profileDerivative_eq_curveDerivative` | FORMALIZED |
+| TAPER-010 | At the critical parameter, the profile slope excess and its square root are integrable over the full open branch, each dominated by the original proper-length density. | `slopeExcess_one_le_properLengthDensity`, `sqrt_slopeExcess_one_le_properLengthDensity`, `slopeExcess_one_integrableOn`, `sqrt_slopeExcess_one_integrableOn` | FORMALIZED |
 
-The Gaussian tail decays faster than the exponential growth of every fixed finite-dimensional hyperbolic section. This removes the dimension cutoff present in the earlier squared-sech taper experiment. The critical meridian still has finite intrinsic length and escapes to ambient infinity, so the induced metric has a finite-distance asymptotic end; this is not an artificial transverse truncation. No curvature singularity or global spacetime foliation is asserted.
+The Gaussian tail decays faster than the exponential growth of every fixed finite-dimensional hyperbolic section. This removes the dimension cutoff present in the earlier squared-sech taper experiment. Lean now verifies the derivative and radial positive-definiteness foundations, along with critical integrability of the profile slope excess and its square root. It does not yet verify the two-dimensional Gaussian majorant integral or the supercritical transverse-tail divergence. The critical meridian still has finite intrinsic length and escapes to ambient infinity, so the induced metric has a finite-distance asymptotic end; this is not an artificial transverse truncation. No curvature singularity or global spacetime foliation is asserted.
+
+## DOC-0007 verified proof frontier
+
+- Verified source on `main`: `00ddcccfa65185e92b06155289f9711ab5d582ee`.
+- Pull-request Lean run: [#111 — successful full pinned Lean build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49042952031).
+- The run passed the forbidden-placeholder/user-axiom scan and `lake build` from `./lean/` (18,260 build jobs). It includes the DOC-0007 derivative, radial determinant, radial-block positive-definiteness, profile-bound, and critical slope-integrability declarations listed above.
+- Main-branch verification: [#112 — successful full pinned Lean build](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49043152825) on `00ddcccfa65185e92b06155289f9711ab5d582ee`.
+- Run #112 passed the forbidden-placeholder/user-axiom scan and `lake build` from `./lean/` (18,260 build jobs), verifying the listed DOC-0007 helper results on the merged main branch.
+
+The overall DOC-0007 status remains **PARTIAL**. The critical finite-volume and supercritical infinite-volume theorems are not Lean-verified by these helper results.
 
 ## PDF acceptance gate
 
