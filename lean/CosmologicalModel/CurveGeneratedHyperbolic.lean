@@ -1267,7 +1267,7 @@ theorem criticalTransformedVolumeDensity_le_majorant
     calc
       u ^ (-4 : ℝ) = (u ^ (4 : ℝ))⁻¹ :=
         Real.rpow_neg (le_of_lt hu0) _
-      _ = (u ^ 4)⁻¹ := by rw [Real.rpow_natCast]
+      _ = (u ^ 4)⁻¹ := by rfl
       _ = 1 / u ^ 4 := by ring
   have hwPower1 : w * w ^ (n - 1) = w ^ n := by
     calc
@@ -1278,7 +1278,7 @@ theorem criticalTransformedVolumeDensity_le_majorant
   have hwPower2 : w ^ 2 * w ^ (n - 1) = w ^ (n + 1) := by
     calc
       w ^ 2 * w ^ (n - 1) = w ^ (2 : ℝ) * w ^ (n - 1) := by
-        rw [← Real.rpow_natCast]
+        rfl
       _ = w ^ ((2 : ℝ) + (n - 1)) :=
         (Real.rpow_add' hw (by linarith : (2 : ℝ) + (n - 1) ≠ 0)).symm
       _ = w ^ (n + 1) := by congr 1 <;> ring
@@ -1307,7 +1307,9 @@ theorem criticalTransformedVolumeDensity_le_majorant
     _ = criticalVolumeMajorant n u w := by
       unfold criticalRadialRootMajorant criticalVolumeMajorant
       rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-      rw [hu2, hu4, hwPower1, hwPower2, hExp1, hExp2]
+      rw [hu2, hu4, hExp1, hExp2]
+      ring_nf
+      rw [hwPower1, hwPower2]
       ring
 
 end CosmologicalModel.CurveGeneratedHyperbolic
