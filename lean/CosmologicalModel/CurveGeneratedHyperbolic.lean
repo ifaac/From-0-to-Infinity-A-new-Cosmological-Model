@@ -4396,8 +4396,11 @@ theorem admRequiredEnergyDensity3D_nonneg_iff
   have hden : 0 < 16 * Real.pi := by positivity
   constructor
   · intro hρ
-    rw [← admRequiredEnergyDensity3D_satisfies_hamiltonian]
-    exact mul_nonneg (le_of_lt hden) hρ
+    calc
+      0 ≤ 16 * Real.pi * admRequiredEnergyDensity3D a t u r theta :=
+        mul_nonneg (le_of_lt hden) hρ
+      _ = admHamiltonianConstraintScalar3D a t u r theta :=
+        admRequiredEnergyDensity3D_satisfies_hamiltonian a t u r theta
   · intro hH
     unfold admRequiredEnergyDensity3D
     exact div_nonneg hH (le_of_lt hden)
