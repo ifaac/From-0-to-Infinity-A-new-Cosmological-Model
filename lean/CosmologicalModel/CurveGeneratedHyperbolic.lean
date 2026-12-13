@@ -857,7 +857,7 @@ theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
         + p.1 ^ (-4 : ℝ) *
           (2 * p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))
     (Set.Ioi 1 ×ˢ Set.Ioi 0) MeasureTheory.volume
-  exact hP₁.add (hP₂.add (hP₃.add hP₄))
+  exact ((hP₁.add hP₂).add hP₃).add hP₄
 
 
 end CosmologicalModel.CurveGeneratedHyperbolic
