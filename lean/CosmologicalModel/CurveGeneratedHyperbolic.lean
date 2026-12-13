@@ -1503,22 +1503,26 @@ theorem criticalTransformedTotalVolume_pos {n : ℝ} (hn : 1 ≤ n) :
     filter_upwards
       [MeasureTheory.ae_restrict_mem
         (measurableSet_Ioi.prod measurableSet_Ioi)] with p hp
+    change p.1 ∈ Set.Ioi 1 ∧ p.2 ∈ Set.Ioi 0 at hp
+    rcases hp with ⟨hu, hw⟩
     exact criticalTransformedVolumeDensity_nonneg
-      (by linarith [hp.1]) (le_of_lt hp.2)
+      (by exact hu) (le_of_lt hw)
   have hsubset : s ⊆ Function.support f := by
     intro p hp
+    change p.1 ∈ Set.Ioi 1 ∧ p.2 ∈ Set.Ioi 0 at hp
+    rcases hp with ⟨hu, hw⟩
     rw [Function.mem_support]
-    exact (criticalTransformedVolumeDensity_pos hn hp.1 hp.2).ne'
+    exact (criticalTransformedVolumeDensity_pos hn hu hw).ne'
   have hsmeasure : 0 < MeasureTheory.volume (Function.support f ∩ s) := by
     have hopen : IsOpen s := isOpen_Ioi.prod isOpen_Ioi
-    have hpoint : (2 : ℝ, 1 : ℝ) ∈ s := by
-      simp [s]
+    have hpoint : ((2 : ℝ), (1 : ℝ)) ∈ s := by
+      norm_num [s]
     have hpositive : 0 < MeasureTheory.volume s :=
       hopen.measure_pos MeasureTheory.volume hpoint
     exact lt_of_lt_of_le hpositive
       (MeasureTheory.measure_mono (by
         intro p hp
-        exact ⟨hsubset hp, hp⟩))
+        exact ⟨hsubset hp.2, hp.2⟩))
   have hIntegral :
       0 < ∫ p in s, f p ∂MeasureTheory.volume :=
     (MeasureTheory.setIntegral_pos_iff_support_of_nonneg_ae
