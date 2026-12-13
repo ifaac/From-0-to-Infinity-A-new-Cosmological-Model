@@ -1841,7 +1841,8 @@ theorem supercriticalTotalVolumeENN_eq_top
     change 2 < u ∧ 1 < r at hp
     rcases hp with ⟨hu, hr⟩
     change 1 < u ∧ 0 < r
-    constructor <;> linarith
+    exact ⟨lt_trans (by norm_num : (1 : ℝ) < 2) hu,
+      lt_trans (by norm_num : (0 : ℝ) < 1) hr⟩
   have htail :
       (∫⁻ p in S,
         ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
