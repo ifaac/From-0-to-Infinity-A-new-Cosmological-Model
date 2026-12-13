@@ -1837,10 +1837,11 @@ theorem supercriticalTotalVolumeENN_eq_top
     exact ENNReal.ofReal_le_ofReal
       (supercriticalVolumeDensity_ge_const ha hn hp.1 hp.2)
   have hsubset : S ⊆ D := by
-    rintro ⟨u, r⟩ ⟨hu, hr⟩
-    change 2 < u at hu
-    change 1 < r at hr
-    exact ⟨by linarith, by linarith⟩
+    rintro ⟨u, r⟩ hp
+    change 2 < u ∧ 1 < r at hp
+    rcases hp with ⟨hu, hr⟩
+    change 1 < u ∧ 0 < r
+    constructor <;> linarith
   have htail :
       (∫⁻ p in S,
         ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
