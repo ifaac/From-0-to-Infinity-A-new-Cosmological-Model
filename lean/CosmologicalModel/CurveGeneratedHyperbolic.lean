@@ -1224,4 +1224,83 @@ theorem criticalRadialRootMajorant_nonneg {u w : ℝ}
   unfold criticalRadialRootMajorant
   positivity
 
+
+
+/-- The transformed critical induced-volume density in coordinates (u,w). -/
+noncomputable def criticalTransformedVolumeDensity (n u w : ℝ) : ℝ :=
+  Real.sqrt (criticalRadialFactor u w) *
+    (u * Real.sinh (w / u)) ^ (n - 1)
+
+/--
+The exact transformed critical density is bounded by the separated Gaussian
+majorant for every real dimension n≥1, u>1 and w≥0.
+-/
+theorem criticalTransformedVolumeDensity_le_majorant
+    {n u w : ℝ} (hn : 1 ≤ n) (hu : 1 < u) (hw : 0 ≤ w) :
+    criticalTransformedVolumeDensity n u w
+      ≤ criticalVolumeMajorant n u w := by
+  have hu0 : 0 < u := by linarith
+  have hroot := sqrt_criticalRadialFactor_le_rootMajorant hu hw
+  have hang := milne_radiusFactor_rpow_le hn (by linarith) hw
+  have hsin : 0 ≤ Real.sinh (w / u) :=
+    Real.sinh_nonneg_iff.mpr (div_nonneg hw hu0.le)
+  have hrad : 0 ≤ u * Real.sinh (w / u) :=
+    mul_nonneg (by linarith) hsin
+  have hangle : 0 ≤ (u * Real.sinh (w / u)) ^ (n - 1) :=
+    Real.rpow_nonneg hrad _
+  have hmajorant : 0 ≤ criticalRadialRootMajorant u w :=
+    criticalRadialRootMajorant_nonneg hu hw
+  have hu2 : u ^ (-2 : ℝ) = 1 / u ^ 2 := by
+    calc
+      u ^ (-2 : ℝ) = (u ^ (2 : ℝ))⁻¹ :=
+        Real.rpow_neg (le_of_lt hu0) _
+      _ = (u ^ 2)⁻¹ := by rw [Real.rpow_two]
+      _ = 1 / u ^ 2 := by ring
+  have hu4 : u ^ (-4 : ℝ) = 1 / u ^ 4 := by
+    calc
+      u ^ (-4 : ℝ) = (u ^ (4 : ℝ))⁻¹ :=
+        Real.rpow_neg (le_of_lt hu0) _
+      _ = (u ^ 4)⁻¹ := by rw [Real.rpow_natCast]
+      _ = 1 / u ^ 4 := by ring
+  have hwPower1 : w * w ^ (n - 1) = w ^ n := by
+    calc
+      w * w ^ (n - 1) = w ^ (1 : ℝ) * w ^ (n - 1) := by rw [Real.rpow_one]
+      _ = w ^ ((1 : ℝ) + (n - 1)) :=
+        (Real.rpow_add' hw (by linarith : (1 : ℝ) + (n - 1) ≠ 0)).symm
+      _ = w ^ n := by congr 1 <;> ring
+  have hwPower2 : w ^ 2 * w ^ (n - 1) = w ^ (n + 1) := by
+    calc
+      w ^ 2 * w ^ (n - 1) = w ^ (2 : ℝ) * w ^ (n - 1) := by
+        rw [← Real.rpow_natCast]
+      _ = w ^ ((2 : ℝ) + (n - 1)) :=
+        (Real.rpow_add' hw (by linarith : (2 : ℝ) + (n - 1) ≠ 0)).symm
+      _ = w ^ (n + 1) := by congr 1 <;> ring
+  have hExp1 :
+      Real.exp (-(w ^ 2) / 2) * Real.exp ((n - 1) * w)
+        = Real.exp ((n - 1) * w - (w ^ 2) / 2) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  have hExp2 :
+      Real.exp (-(w ^ 2)) * Real.exp ((n - 1) * w)
+        = Real.exp ((n - 1) * w - w ^ 2) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  calc
+    criticalTransformedVolumeDensity n u w
+        = Real.sqrt (criticalRadialFactor u w)
+            * (u * Real.sinh (w / u)) ^ (n - 1) := rfl
+    _ ≤ criticalRadialRootMajorant u w
+          * (u * Real.sinh (w / u)) ^ (n - 1) :=
+      mul_le_mul_of_nonneg_right hroot hangle
+    _ ≤ criticalRadialRootMajorant u w
+          * (w ^ (n - 1) * Real.exp ((n - 1) * w)) :=
+      mul_le_mul_of_nonneg_left hang hmajorant
+    _ = criticalVolumeMajorant n u w := by
+      unfold criticalRadialRootMajorant criticalVolumeMajorant
+      rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+      rw [hu2, hu4, hwPower1, hwPower2, hExp1, hExp2]
+      ring
+
 end CosmologicalModel.CurveGeneratedHyperbolic
