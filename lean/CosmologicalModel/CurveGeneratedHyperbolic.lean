@@ -2545,4 +2545,58 @@ theorem spacetimeMetric3D_spatial_direction_positive
       ha hu hdom hsinh hnonzero
 
 
+
+/-! ## ADM extrinsic curvature in synchronous proper time
+
+We use the sign convention K_ij = +(1/2) ∂_t h_ij. Since the lapse is
+one and the shift is zero, these are one half of the time derivatives of
+the spatial metric components. The definitions below keep the full
+dependence on the unknown parameter history a(t).
+-/
+
+/-- The uu component: one half the time derivative of h_uu = F_u^2 - 1. -/
+noncomputable def extrinsicCurvature3DUU
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  (1 / 2 : ℝ) *
+    deriv (fun s : ℝ => heightU (a s) u r ^ 2 - 1) t
+
+/-- The ur component: one half the time derivative of h_ur = F_u F_r. -/
+noncomputable def extrinsicCurvature3DUR
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  (1 / 2 : ℝ) *
+    deriv (fun s : ℝ =>
+      heightU (a s) u r * heightR (a s) u r) t
+
+/-- The rr component: one half the time derivative of h_rr = u^2 + F_r^2. -/
+noncomputable def extrinsicCurvature3DRR
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  (1 / 2 : ℝ) *
+    deriv (fun s : ℝ => u ^ 2 + heightR (a s) u r ^ 2) t
+
+/-- The angular metric coefficient u^2 sinh(r)^2 is independent of time. -/
+noncomputable def extrinsicCurvature3DThetaTheta
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  (1 / 2 : ℝ) *
+    deriv (fun _s : ℝ => (u * Real.sinh r) ^ 2) t
+
+theorem extrinsicCurvature3DThetaTheta_eq_zero
+    (a : ℝ → ℝ) (t u r : ℝ) :
+    extrinsicCurvature3DThetaTheta a t u r = 0 := by
+  simp [extrinsicCurvature3DThetaTheta]
+
+/--
+The trace K = h^{ij} K_ij. The angular contribution vanishes, and the
+inverse of the radial 2x2 block is written using its Gram determinant.
+-/
+noncomputable def extrinsicCurvature3DTrace
+    (a : ℝ → ℝ) (t u r : ℝ) : ℝ :=
+  ((u ^ 2 + heightR (a t) u r ^ 2) *
+      extrinsicCurvature3DUU a t u r
+    - 2 * heightU (a t) u r * heightR (a t) u r *
+      extrinsicCurvature3DUR a t u r
+    + (heightU (a t) u r ^ 2 - 1) *
+      extrinsicCurvature3DRR a t u r) /
+    radialGramDeterminant (a t) u r
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
