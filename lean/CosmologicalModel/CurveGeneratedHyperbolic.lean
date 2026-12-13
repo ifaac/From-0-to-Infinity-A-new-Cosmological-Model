@@ -1733,4 +1733,131 @@ theorem criticalOriginalTotalVolume_pos
   rw [criticalOriginalTotalVolume_eq_transformed hn]
   exact criticalTransformedTotalVolume_pos hn
 
+
+
+/-- The supercritical induced-volume density in the original (u,r)
+coordinates, with the angular sphere factor omitted. This factor is finite
+and strictly positive for every fixed finite integer n≥1, so it does not
+affect finiteness or divergence. -/
+noncomputable def supercriticalVolumeDensity (a n u r : ℝ) : ℝ :=
+  Real.sqrt (radialGramDeterminant a u r) *
+    (u * Real.sinh r) ^ (n - 1)
+
+/-- On the unbounded strip u>2, r>1, every supercritical density is bounded
+below by the same positive constant 2*sqrt(a-1), uniformly for all n≥1. -/
+theorem supercriticalVolumeDensity_ge_const
+    {a n u r : ℝ} (ha : 1 < a) (hn : 1 ≤ n)
+    (hu : 2 < u) (hr : 1 < r) :
+    2 * Real.sqrt (a - 1) ≤ supercriticalVolumeDensity a n u r := by
+  have hu0 : 0 < u := by linarith
+  have huSq : 1 < u ^ 2 := by nlinarith
+  have hdom : 1 < a * u ^ 2 := by
+    have hprod : 0 < (a - 1) * (u ^ 2 - 1) :=
+      mul_pos (by linarith) (by linarith)
+    nlinarith
+  have hdet := radialGramDeterminantFactored_ge_supercritical ha hu0 hdom
+  have hdet' :
+      u ^ 2 * (a - 1) ≤ radialGramDeterminant a u r := by
+    rw [radialGramDeterminant_factorization]
+    exact hdet
+  have hrootEq :
+      Real.sqrt (u ^ 2 * (a - 1)) = u * Real.sqrt (a - 1) := by
+    rw [Real.sqrt_mul (sq_nonneg u), Real.sqrt_sq_eq_abs,
+      abs_of_nonneg hu0.le]
+  have hroot :
+      2 * Real.sqrt (a - 1) ≤
+        Real.sqrt (radialGramDeterminant a u r) := by
+    calc
+      2 * Real.sqrt (a - 1) ≤ u * Real.sqrt (a - 1) :=
+        mul_le_mul_of_nonneg_right (by linarith) (Real.sqrt_nonneg _)
+      _ = Real.sqrt (u ^ 2 * (a - 1)) := hrootEq.symm
+      _ ≤ Real.sqrt (radialGramDeterminant a u r) :=
+        Real.sqrt_le_sqrt hdet'
+  have hsinh : 1 < Real.sinh r := by
+    have h1 : (1 : ℝ) < Real.sinh 1 :=
+      Real.self_lt_sinh_iff.mpr (by norm_num)
+    exact lt_of_lt_of_le h1 (Real.sinh_le_sinh.mpr (le_of_lt hr))
+  have hbase : 1 ≤ u * Real.sinh r := by
+    have hprod : 0 < (u - 1) * (Real.sinh r - 1) :=
+      mul_pos (by linarith) (by linarith)
+    nlinarith
+  have hpow : 1 ≤ (u * Real.sinh r) ^ (n - 1) := by
+    calc
+      (1 : ℝ) = (1 : ℝ) ^ (n - 1) := by simp
+      _ ≤ (u * Real.sinh r) ^ (n - 1) :=
+        Real.rpow_le_rpow (by norm_num) hbase (by linarith)
+  unfold supercriticalVolumeDensity
+  calc
+    2 * Real.sqrt (a - 1) =
+        (2 * Real.sqrt (a - 1)) * 1 := by ring
+    _ ≤ Real.sqrt (radialGramDeterminant a u r) *
+        (u * Real.sinh r) ^ (n - 1) :=
+      mul_le_mul hroot hpow (by norm_num) (Real.sqrt_nonneg _)
+
+/-- Extended-real induced volume of the supercritical positive-branch
+hypersurface. -/
+noncomputable def supercriticalTotalVolumeENN (a n : ℝ) : ℝ≥0∞ :=
+  ∫⁻ p in Set.Ioi 1 ×ˢ Set.Ioi 0,
+    ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+
+/-- For every real n≥1 and every a>1, the supercritical induced volume is
+infinite. A fixed positive lower bound holds on the unbounded product strip
+u>2, r>1, whose Lebesgue measure is infinite. -/
+theorem supercriticalTotalVolumeENN_eq_top
+    {a n : ℝ} (ha : 1 < a) (hn : 1 ≤ n) :
+    supercriticalTotalVolumeENN a n = ∞ := by
+  let S : Set (ℝ × ℝ) := Set.Ioi 2 ×ˢ Set.Ioi 1
+  let D : Set (ℝ × ℝ) := Set.Ioi 1 ×ˢ Set.Ioi 0
+  let c : ℝ := 2 * Real.sqrt (a - 1)
+  have hc : 0 < c := by
+    dsimp [c]
+    positivity
+  have hSvol : MeasureTheory.volume S = ∞ := by
+    dsimp [S]
+    rw [MeasureTheory.Measure.volume_eq_prod ℝ ℝ,
+      MeasureTheory.Measure.prod_prod]
+    simp
+  have hconstant :
+      (∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume) = ∞ := by
+    rw [MeasureTheory.setLIntegral_const, hSvol]
+    simp [ENNReal.ofReal_ne_zero.mpr hc.ne']
+  have hlower :
+      (∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume) ≤
+        ∫⁻ p in S,
+          ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+          ∂MeasureTheory.volume := by
+    apply MeasureTheory.setLIntegral_mono'
+      (measurableSet_Ioi.prod measurableSet_Ioi)
+    intro p hp
+    change p.1 ∈ Set.Ioi 2 ∧ p.2 ∈ Set.Ioi 1 at hp
+    exact ENNReal.ofReal_le_ofReal
+      (supercriticalVolumeDensity_ge_const ha hn hp.1 hp.2)
+  have hsubset : S ⊆ D := by
+    rintro ⟨u, r⟩ ⟨hu, hr⟩
+    exact ⟨by linarith, by linarith⟩
+  have htail :
+      (∫⁻ p in S,
+        ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+        ∂MeasureTheory.volume) ≤
+      ∫⁻ p in D,
+        ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+        ∂MeasureTheory.volume :=
+    MeasureTheory.lintegral_mono_set hsubset
+  have htotal : (∞ : ℝ≥0∞) ≤
+      ∫⁻ p in D,
+        ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+        ∂MeasureTheory.volume := by
+    calc
+      ∞ = ∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume :=
+        hconstant.symm
+      _ ≤ ∫⁻ p in S,
+          ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+          ∂MeasureTheory.volume := hlower
+      _ ≤ ∫⁻ p in D,
+          ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
+          ∂MeasureTheory.volume := htail
+  dsimp [supercriticalTotalVolumeENN, D]
+  exact top_unique htotal
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
