@@ -1755,7 +1755,8 @@ theorem supercriticalVolumeDensity_ge_const
     have hprod : 0 < (a - 1) * (u ^ 2 - 1) :=
       mul_pos (by linarith) (by linarith)
     nlinarith
-  have hdet := radialGramDeterminantFactored_ge_supercritical ha hu0 hdom
+  have hdet := radialGramDeterminantFactored_ge_supercritical
+    (a := a) (u := u) (r := r) ha hu0 hdom
   have hdet' :
       u ^ 2 * (a - 1) ≤ radialGramDeterminant a u r := by
     rw [radialGramDeterminant_factorization]
@@ -1796,7 +1797,7 @@ theorem supercriticalVolumeDensity_ge_const
 
 /-- Extended-real induced volume of the supercritical positive-branch
 hypersurface. -/
-noncomputable def supercriticalTotalVolumeENN (a n : ℝ) : ℝ≥0∞ :=
+noncomputable def supercriticalTotalVolumeENN (a n : ℝ) : ENNReal :=
   ∫⁻ p in Set.Ioi 1 ×ˢ Set.Ioi 0,
     ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
 
@@ -1820,7 +1821,7 @@ theorem supercriticalTotalVolumeENN_eq_top
   have hconstant :
       (∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume) = ∞ := by
     rw [MeasureTheory.setLIntegral_const, hSvol]
-    simp [ENNReal.ofReal_ne_zero.mpr hc.ne']
+    simp [ENNReal.ofReal_ne_zero.mpr (ne_of_gt hc)]
   have hlower :
       (∫⁻ p in S, ENNReal.ofReal c ∂MeasureTheory.volume) ≤
         ∫⁻ p in S,
@@ -1843,7 +1844,7 @@ theorem supercriticalTotalVolumeENN_eq_top
         ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
         ∂MeasureTheory.volume :=
     MeasureTheory.lintegral_mono_set hsubset
-  have htotal : (∞ : ℝ≥0∞) ≤
+  have htotal : (∞ : ENNReal) ≤
       ∫⁻ p in D,
         ENNReal.ofReal (supercriticalVolumeDensity a n p.1 p.2)
         ∂MeasureTheory.volume := by
