@@ -2814,15 +2814,15 @@ theorem spatialImmersion3D_hasDerivAt_u
       (Real.cosh r) u := by
     simpa using (hasDerivAt_id u).mul_const (Real.cosh r)
   have hX : HasDerivAt
-      (fun v : ℝ => v * Real.cos theta * Real.sinh r)
+      (fun v : ℝ => (v * Real.cos theta) * Real.sinh r)
       (Real.cos theta * Real.sinh r) u := by
-    simpa using (hasDerivAt_id u).mul_const
-      (Real.cos theta * Real.sinh r)
+    convert ((hasDerivAt_id u).mul_const (Real.cos theta)).mul_const
+      (Real.sinh r) using 1 <;> ring
   have hY : HasDerivAt
-      (fun v : ℝ => v * Real.sin theta * Real.sinh r)
+      (fun v : ℝ => (v * Real.sin theta) * Real.sinh r)
       (Real.sin theta * Real.sinh r) u := by
-    simpa using (hasDerivAt_id u).mul_const
-      (Real.sin theta * Real.sinh r)
+    convert ((hasDerivAt_id u).mul_const (Real.sin theta)).mul_const
+      (Real.sinh r) using 1 <;> ring
   have hZ := surfaceHeight_hasDerivAt_u
     (a := a) (u := u) (r := r) ha hu hdom
   simpa [spatialImmersion3D, spatialImmersionTangentU3D] using
@@ -2834,22 +2834,24 @@ theorem spatialImmersion3D_hasDerivAt_r
     HasDerivAt (fun v : ℝ => spatialImmersion3D a u v theta)
       (spatialImmersionTangentR3D a u r theta) r := by
   have hT : HasDerivAt (fun v : ℝ => u * Real.cosh v)
-      (u * Real.sinh r) r := by
-    convert (Real.hasDerivAt_cosh r).const_mul u using 1 <;> ring
+      (u * Real.sinh r) r :=
+    (Real.hasDerivAt_cosh r).const_mul u
   have hX : HasDerivAt
-      (fun v : ℝ => u * Real.cos theta * Real.sinh v)
-      (u * Real.cos theta * Real.cosh r) r := by
-    simpa using (Real.hasDerivAt_sinh r).const_mul
-      (u * Real.cos theta)
+      (fun v : ℝ => (u * Real.cos theta) * Real.sinh v)
+      (u * Real.cos theta * Real.cosh r) r :=
+    (Real.hasDerivAt_sinh r).const_mul (u * Real.cos theta)
   have hY : HasDerivAt
-      (fun v : ℝ => u * Real.sin theta * Real.sinh v)
-      (u * Real.sin theta * Real.cosh r) r := by
-    simpa using (Real.hasDerivAt_sinh r).const_mul
-      (u * Real.sin theta)
+      (fun v : ℝ => (u * Real.sin theta) * Real.sinh v)
+      (u * Real.sin theta * Real.cosh r) r :=
+    (Real.hasDerivAt_sinh r).const_mul (u * Real.sin theta)
   have hZ := surfaceHeight_hasDerivAt_r
     (a := a) (u := u) (r := r)
-  simpa [spatialImmersion3D, spatialImmersionTangentR3D] using
-    hT.prodMk (hX.prodMk (hY.prodMk hZ))
+  change HasDerivAt
+    (fun v : ℝ => (u * Real.cosh v,
+      ((u * Real.cos theta) * Real.sinh v,
+        ((u * Real.sin theta) * Real.sinh v, surfaceHeight a u v))))
+    (spatialImmersionTangentR3D a u r theta) r
+  exact hT.prodMk (hX.prodMk (hY.prodMk hZ))
 
 /-- The theta-coordinate derivative of the full spatial immersion. -/
 theorem spatialImmersion3D_hasDerivAt_theta
@@ -2870,8 +2872,12 @@ theorem spatialImmersion3D_hasDerivAt_theta
       (u * Real.sinh r) using 1 <;> ring
   have hZ : HasDerivAt (fun _v : ℝ => surfaceHeight a u r) 0 theta :=
     hasDerivAt_const theta _
-  simpa [spatialImmersion3D, spatialImmersionTangentTheta3D] using
-    hT.prodMk (hX.prodMk (hY.prodMk hZ))
+  change HasDerivAt
+    (fun v : ℝ => (u * Real.cosh r,
+      (u * Real.sinh r * Real.cos v,
+        (u * Real.sinh r * Real.sin v, surfaceHeight a u r))))
+    (spatialImmersionTangentTheta3D u r theta) theta
+  exact hT.prodMk (hX.prodMk (hY.prodMk hZ))
 
 /-- The unit timelike normal in Cartesian Minkowski coordinates. -/
 noncomputable def spatialEmbeddingUnitNormal3D
@@ -2888,8 +2894,8 @@ theorem spatialImmersionMetric_uu
       (spatialImmersionTangentU3D a u r theta)
       (spatialImmersionTangentU3D a u r theta)
       = heightU a u r ^ 2 - 1 := by
-  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 :=
-    Real.sin_sq_add_cos_sq theta
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq theta]
   have hhyper : Real.cosh r ^ 2 - Real.sinh r ^ 2 = 1 :=
     Real.cosh_sq_sub_sinh_sq r
   unfold minkowskiInnerProduct3D spatialImmersionTangentU3D
@@ -2909,8 +2915,8 @@ theorem spatialImmersionMetric_ur
       (spatialImmersionTangentU3D a u r theta)
       (spatialImmersionTangentR3D a u r theta)
       = heightU a u r * heightR a u r := by
-  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 :=
-    Real.sin_sq_add_cos_sq theta
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq theta]
   unfold minkowskiInnerProduct3D spatialImmersionTangentU3D
     spatialImmersionTangentR3D
   calc
@@ -2929,8 +2935,8 @@ theorem spatialImmersionMetric_rr
       (spatialImmersionTangentR3D a u r theta)
       (spatialImmersionTangentR3D a u r theta)
       = u ^ 2 + heightR a u r ^ 2 := by
-  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 :=
-    Real.sin_sq_add_cos_sq theta
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq theta]
   have hhyper : Real.cosh r ^ 2 - Real.sinh r ^ 2 = 1 :=
     Real.cosh_sq_sub_sinh_sq r
   unfold minkowskiInnerProduct3D spatialImmersionTangentR3D
