@@ -1392,7 +1392,6 @@ theorem criticalTransformedVolumeDensity_integrableOn
       Measurable
         (fun p : ℝ × ℝ => criticalTransformedVolumeDensity n p.1 p.2) := by
     unfold criticalTransformedVolumeDensity criticalRadialFactor
-      criticalVolumeMajorant
     fun_prop
   refine hmajorant.mono' hmeas.aestronglyMeasurable ?_
   filter_upwards
