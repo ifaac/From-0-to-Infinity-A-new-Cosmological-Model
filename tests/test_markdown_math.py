@@ -101,8 +101,8 @@ class GitHubMarkdownMathTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn(chr(96) * 3 + "math", readme)
         self.assertNotIn(chr(36) * 2, readme)
-        self.assertIn("0\\lt V(0)\\lt\\infty", readme)
-        self.assertIn("V(t)=\\infty", readme)
+        self.assertIn("0\\lt V(1,n)\\lt\\infty", readme)
+        self.assertIn("V(a,n)=\\infty", readme)
 
     def test_readme_editing_policy_is_present(self):
         policy = (ROOT / "AGENTS.md").read_text(encoding="utf-8")

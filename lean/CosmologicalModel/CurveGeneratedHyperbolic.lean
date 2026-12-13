@@ -878,83 +878,564 @@ theorem radialGramDeterminantFactored_ge_supercritical
     _ = radialGramDeterminantFactored a u r := by
           simp [radialGramDeterminantFactored, A, d, w, b]
 
+/-- Four separated terms controlling the critical higher-dimensional volume density. -/
+noncomputable def criticalVolumeMajorant (n u w : ℝ) : ℝ :=
+  Real.sqrt (slopeExcess 1 u) *
+      (Real.sqrt 2 * (w ^ (n - 1) *
+        Real.exp ((n - 1) * w - (1 / 2 : ℝ) * w ^ 2)))
+    + u ^ (-2 : ℝ) *
+      (2 * (w ^ n *
+        Real.exp ((n - 1) * w - (1 / 2 : ℝ) * w ^ 2)))
+    + slopeExcess 1 u *
+      (w ^ (n - 1) * Real.exp ((n - 1) * w - w ^ 2))
+    + u ^ (-4 : ℝ) *
+      (2 * (w ^ (n + 1) * Real.exp ((n - 1) * w - w ^ 2)))
 
-
+set_option maxHeartbeats 10000000 in
 /--
-For u≥1 and w≥1, the Milne angular-radius factor raised to dimension n−1
-is at least one.
+For every real dimension parameter n ≥ 1, the four-term separated critical
+volume majorant is integrable on the meridian/transverse parameter quadrant.
 -/
-theorem milne_radiusFactor_rpow_ge_one {n u w : ℝ}
-    (hn : 1 ≤ n) (hu : 1 ≤ u) (hw : 1 ≤ w) :
-    1 ≤ (u * Real.sinh (w / u)) ^ (n - 1) := by
+theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
+    MeasureTheory.IntegrableOn
+      (fun p : ℝ × ℝ => criticalVolumeMajorant n p.1 p.2)
+      (Set.Ioi 1 ×ˢ Set.Ioi 0) MeasureTheory.volume := by
+  have hn0 : 0 ≤ n - 1 := by linarith
+  have hs₁ : -1 < n - 1 := by linarith
+  have hs₂ : -1 < n := by linarith
+  have hs₄ : -1 < n + 1 := by linarith
+  have hU₁ := sqrt_slopeExcess_one_integrableOn
+  have hU₂ := inverseSquare_integrableOn
+  have hU₃ := slopeExcess_one_integrableOn
+  have hU₄ := inverseFourth_integrableOn
+  have hW₁ := weightedGaussianShift_integrableOn
+    (m := n - 1) (s := n - 1) (b := (1 / 2 : ℝ)) hs₁ (by norm_num)
+  have hW₂ := weightedGaussianShift_integrableOn
+    (m := n - 1) (s := n) (b := (1 / 2 : ℝ)) hs₂ (by norm_num)
+  have hW₃ := weightedGaussianShift_integrableOn
+    (m := n - 1) (s := n - 1) (b := (1 : ℝ)) hs₁ (by norm_num)
+  have hW₄ := weightedGaussianShift_integrableOn
+    (m := n - 1) (s := n + 1) (b := (1 : ℝ)) hs₄ (by norm_num)
+  have hW₁' := hW₁.const_mul (Real.sqrt 2)
+  have hW₂' := hW₂.const_mul (2 : ℝ)
+  have hW₄' := hW₄.const_mul (2 : ℝ)
+  have hP₁ := integrableOn_mul_separable_Ioi hU₁ hW₁'
+  have hP₂ := integrableOn_mul_separable_Ioi hU₂ hW₂'
+  have hP₃ := integrableOn_mul_separable_Ioi hU₃ hW₃
+  have hP₄ := integrableOn_mul_separable_Ioi hU₄ hW₄'
+  have hfun :
+      (fun p : ℝ × ℝ => criticalVolumeMajorant n p.1 p.2) =
+        (fun p : ℝ × ℝ =>
+          Real.sqrt (slopeExcess 1 p.1) *
+            (Real.sqrt 2 * (p.2 ^ (n - 1) *
+              Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))
+          + p.1 ^ (-2 : ℝ) *
+            (2 * (p.2 ^ n *
+              Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))
+          + slopeExcess 1 p.1 *
+            (p.2 ^ (n - 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2))
+          + p.1 ^ (-4 : ℝ) *
+            (2 * (p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))) := by
+    funext p
+    simp [criticalVolumeMajorant]
+  rw [hfun]
+  convert ((hP₁.add hP₂).add hP₃).add hP₄ using 1
+  ext p
+  simp [criticalVolumeMajorant] <;> ring_nf
+
+
+
+
+/-- At the critical parameter, the profile gap is bounded by the inverse cube. -/
+theorem profileGap_one_le_inv_cube {u : ℝ} (hu : 1 < u) :
+    profileGap 1 u ≤ 1 / u ^ 3 := by
   have hu0 : 0 < u := by linarith
-  have hx : 0 ≤ w / u := div_nonneg (by linarith) hu0.le
-  have hsinh : w / u ≤ Real.sinh (w / u) :=
-    (Real.self_le_sinh_iff).2 hx
-  have hrad : w ≤ u * Real.sinh (w / u) := by
-    calc
-      w = u * (w / u) := by field_simp [ne_of_gt hu0]
-      _ ≤ u * Real.sinh (w / u) :=
-        mul_le_mul_of_nonneg_left hsinh hu0.le
-  have hbase : 1 ≤ u * Real.sinh (w / u) := by linarith
-  have hdim : 0 ≤ n - 1 := by linarith
-  have hpow := Real.rpow_le_rpow_of_exponent_le hbase hdim
-  simpa using hpow
-
-/--
-After division by u, the radial metric density has a uniform positive lower
-bound in the supercritical regime.
--/
-theorem supercritical_radialDensity_ge_sqrt {a u r : ℝ}
-    (ha : 1 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
-    Real.sqrt (a - 1)
-      ≤ Real.sqrt (radialGramDeterminantFactored a u r) / u := by
-  have ha1 : 0 ≤ a - 1 := by linarith
-  have hdet := radialGramDeterminantFactored_ge_supercritical
-    (a := a) (u := u) (r := r) ha hu hdom
-  have hDpos : 0 < radialGramDeterminantFactored a u r :=
-    lt_of_lt_of_le (mul_pos (sq_pos_of_pos hu) (by linarith)) hdet
-  have hratio : a - 1 ≤
-      radialGramDeterminantFactored a u r / u ^ 2 := by
-    apply (le_div_iff₀ (sq_pos_of_pos hu)).2
-    simpa [mul_comm] using hdet
-  have hsquares :
-      Real.sqrt (a - 1) ^ 2
-        ≤ (Real.sqrt (radialGramDeterminantFactored a u r) / u) ^ 2 := by
-    rw [Real.sq_sqrt ha1, div_pow,
-      Real.sq_sqrt (le_of_lt hDpos)]
-    exact hratio
-  have hnonneg₁ : 0 ≤ Real.sqrt (a - 1) := Real.sqrt_nonneg _
-  have hnonneg₂ :
-      0 ≤ Real.sqrt (radialGramDeterminantFactored a u r) / u :=
-    div_nonneg (Real.sqrt_nonneg _) hu.le
-  exact (sq_le_sq₀ hnonneg₁ hnonneg₂).1 hsquares
-
-/--
-The transformed supercritical volume density is bounded below by
-sqrt(a−1) on the tail u≥1, w≥1, uniformly in finite dimension n≥1.
--/
-theorem supercritical_transformedDensity_ge {a n u w : ℝ}
-    (ha : 1 < a) (hn : 1 ≤ n) (hu : 1 ≤ u) (hw : 1 ≤ w)
-    (hdom : 1 < a * u ^ 2) :
-    Real.sqrt (a - 1)
-      ≤ (Real.sqrt (radialGramDeterminantFactored a u (w / u)) / u)
-          * (u * Real.sinh (w / u)) ^ (n - 1) := by
-  have hu0 : 0 < u := by linarith
-  have hrad := supercritical_radialDensity_ge_sqrt
-    (a := a) (u := u) (r := w / u) ha hu0 hdom
-  have hang := milne_radiusFactor_rpow_ge_one hn hu hw
-  have hradnonneg :
-      0 ≤ Real.sqrt (radialGramDeterminantFactored a u (w / u)) / u :=
-    div_nonneg (Real.sqrt_nonneg _) hu0.le
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  have h := profileGap_le_inverse_asymptoticProduct
+    (a := 1) (u := u) (by norm_num) hu0 hdom
+  have h' : profileGap 1 u ≤ 1 / (u ^ 2 * u) := by
+    simpa [Real.sqrt_one] using h
   calc
-    Real.sqrt (a - 1)
-        ≤ Real.sqrt (radialGramDeterminantFactored a u (w / u)) / u := by
-          exact hrad
-    _ ≤ (Real.sqrt (radialGramDeterminantFactored a u (w / u)) / u)
-          * (u * Real.sinh (w / u)) ^ (n - 1) := by
+    profileGap 1 u ≤ 1 / (u ^ 2 * u) := h'
+    _ = 1 / u ^ 3 := by congr 1 <;> ring
+
+/--
+At the critical parameter, the radial increment is bounded above by the
+slope excess plus the explicit inverse-fourth-power correction.
+-/
+theorem radialIncrement_one_upper_bound {u w : ℝ} (hu : 1 < u) :
+    radialIncrement 1 u (w / u) ≤
+      slopeExcess 1 u + 2 * w ^ 2 / u ^ 4 := by
+  have hu0 : 0 < u := by linarith
+  have hgap := profileGap_one_le_inv_cube hu
+  have hquot :
+      profileGap 1 u / u ≤ (1 / u ^ 3) / u :=
+    div_le_div_of_nonneg_right hgap (le_of_lt hu0)
+  have hquot' : profileGap 1 u / u ≤ 1 / u ^ 4 := by
+    calc
+      profileGap 1 u / u ≤ (1 / u ^ 3) / u := hquot
+      _ = 1 / u ^ 4 := by field_simp [ne_of_gt hu0] <;> ring
+  have harg : taperArgument u (w / u) = w := by
+    unfold taperArgument
+    field_simp [ne_of_gt hu0]
+  unfold radialIncrement
+  rw [harg]
+  calc
+    slopeExcess 1 u + 2 * profileGap 1 u * w ^ 2 / u
+        = slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u) := by ring
+    _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by
+      calc
+        slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u)
+            ≤ (2 * w ^ 2) * (profileGap 1 u / u) + slopeExcess 1 u := by
+              exact le_of_eq (by ring)
+        _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by
+          have hcoef : 0 ≤ 2 * w ^ 2 := by positivity
+          have hmul := mul_le_mul_of_nonneg_left hquot' hcoef
           calc
-            _ = (Real.sqrt (radialGramDeterminantFactored a u (w / u)) / u) * 1 := by ring
-            _ ≤ _ := mul_le_mul_of_nonneg_left hang hradnonneg
+            (2 * w ^ 2) * (profileGap 1 u / u) + slopeExcess 1 u
+                = slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u) := by ring
+            _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) :=
+              add_le_add_right hmul (slopeExcess 1 u)
+        _ = slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by ring
+    _ = slopeExcess 1 u + 2 * w ^ 2 / u ^ 4 := by ring
+
+/-- The normalized radial Gram determinant in the critical transformed coordinates. -/
+noncomputable def criticalRadialFactor (u w : ℝ) : ℝ :=
+  2 * taperWeight u (w / u) * radialIncrement 1 u (w / u)
+    + (taperWeight u (w / u)) ^ 2 *
+        (radialIncrement 1 u (w / u) ^ 2
+          - 4 * (profileGap 1 u) ^ 2 * w ^ 2)
+
+/-- The critical radial factor is exactly the radial Gram determinant divided by u². -/
+theorem criticalRadialFactor_eq_radialGramDeterminantFactored
+    {u w : ℝ} (hu : 1 < u) :
+    radialGramDeterminantFactored 1 u (w / u)
+      = u ^ 2 * criticalRadialFactor u w := by
+  have hu0 : 0 < u := by linarith
+  have harg : taperArgument u (w / u) = w := by
+    unfold taperArgument
+    field_simp [ne_of_gt hu0]
+  unfold radialGramDeterminantFactored criticalRadialFactor
+  rw [Real.sqrt_one, harg]
+  ring
+
+/-- The normalized critical radial Gram determinant is strictly positive. -/
+theorem criticalRadialFactor_pos {u w : ℝ} (hu : 1 < u) :
+    0 < criticalRadialFactor u w := by
+  have hu0 : 0 < u := by linarith
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  have hdet := radialGramDeterminantFactored_pos
+    (a := 1) (u := u) (r := w / u) (by norm_num) hu0 hdom
+  rw [criticalRadialFactor_eq_radialGramDeterminantFactored hu] at hdet
+  have huSq : 0 < u ^ 2 := sq_pos_of_pos hu0
+  exact (mul_pos_iff_of_pos_left huSq).mp hdet
+
+/-- The critical radial factor admits a simple quadratic upper bound. -/
+theorem criticalRadialFactor_le_quadraticUpper {u w : ℝ} (hu : 1 < u) :
+    criticalRadialFactor u w
+      ≤ 2 * taperWeight u (w / u) * radialIncrement 1 u (w / u)
+        + (taperWeight u (w / u)) ^ 2 * radialIncrement 1 u (w / u) ^ 2 := by
+  have hsq := sq_nonneg
+    (2 * taperWeight u (w / u) * profileGap 1 u * w)
+  unfold criticalRadialFactor
+  nlinarith [hsq]
+
+/--
+The square root of the critical radial factor is bounded by the square-root
+term plus the linear Gaussian-profile term.
+-/
+theorem sqrt_criticalRadialFactor_le_basic {u w : ℝ} (hu : 1 < u) :
+    Real.sqrt (criticalRadialFactor u w)
+      ≤ Real.sqrt (2 * taperWeight u (w / u) * radialIncrement 1 u (w / u))
+        + taperWeight u (w / u) * radialIncrement 1 u (w / u) := by
+  have hu0 : 0 < u := by linarith
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  have hA : 0 < taperWeight u (w / u) := taperWeight_pos u (w / u)
+  have hb : 0 < radialIncrement 1 u (w / u) :=
+    radialIncrement_pos (a := 1) (u := u) (r := w / u)
+      (by norm_num) hu0 hdom
+  have hAB :
+      0 < 2 * taperWeight u (w / u) * radialIncrement 1 u (w / u) := by
+    positivity
+  have hsum :
+      0 ≤ Real.sqrt
+          (2 * taperWeight u (w / u) * radialIncrement 1 u (w / u))
+        + taperWeight u (w / u) * radialIncrement 1 u (w / u) := by
+    positivity
+  have hupper := criticalRadialFactor_le_quadraticUpper (u := u) (w := w) hu
+  have hsquare :
+      Real.sqrt
+          (2 * taperWeight u (w / u) * radialIncrement 1 u (w / u)) ^ 2
+        = 2 * taperWeight u (w / u) * radialIncrement 1 u (w / u) :=
+    Real.sq_sqrt (le_of_lt hAB)
+  have hcross :
+      0 ≤ 2 * Real.sqrt
+          (2 * taperWeight u (w / u) * radialIncrement 1 u (w / u))
+        * (taperWeight u (w / u) * radialIncrement 1 u (w / u)) := by
+    positivity
+  rw [Real.sqrt_le_iff]
+  exact ⟨hsum, by nlinarith [hupper, hsquare, hcross]⟩
+
+
+
+/-- A one-dimensional majorant for the square root of the critical radial factor. -/
+noncomputable def criticalRadialRootMajorant (u w : ℝ) : ℝ :=
+  Real.exp (-(w ^ 2) / 2) *
+      (Real.sqrt (2 * slopeExcess 1 u) + 2 * w / u ^ 2)
+    + Real.exp (-(w ^ 2)) *
+      (slopeExcess 1 u + 2 * w ^ 2 / u ^ 4)
+
+/--
+The critical radial square root is bounded by the sum of its two Gaussian
+meridian contributions, uniformly for u>1 and w≥0.
+-/
+theorem sqrt_criticalRadialFactor_le_rootMajorant {u w : ℝ}
+    (hu : 1 < u) (hw : 0 ≤ w) :
+    Real.sqrt (criticalRadialFactor u w)
+      ≤ criticalRadialRootMajorant u w := by
+  have hu0 : 0 < u := by linarith
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  let A := taperWeight u (w / u)
+  let b := radialIncrement 1 u (w / u)
+  let k := slopeExcess 1 u
+  let G := Real.exp (-(w ^ 2) / 2)
+  let S := Real.sqrt (2 * k) + 2 * w / u ^ 2
+  have harg : taperArgument u (w / u) = w := by
+    unfold taperArgument
+    field_simp [ne_of_gt hu0]
+  have hApos : 0 < A := by
+    dsimp [A]
+    exact taperWeight_pos u (w / u)
+  have hbpos : 0 < b := by
+    dsimp [b]
+    exact radialIncrement_pos (a := 1) (u := u) (r := w / u)
+      (by norm_num) hu0 hdom
+  have hkpos : 0 < k := by
+    dsimp [k]
+    exact slopeExcess_pos (a := 1) (u := u) (by norm_num) hu0 hdom
+  have hAexp : A = Real.exp (-(w ^ 2)) := by
+    dsimp [A, taperWeight]
+    rw [harg]
+  have hGsq : G ^ 2 = A := by
+    dsimp [G]
+    have hExpSq :
+        Real.exp (-(w ^ 2) / 2) ^ 2 = Real.exp (-(w ^ 2)) := by
+      rw [pow_two, ← Real.exp_add]
+      congr 1
+      ring
+    exact hExpSq.trans hAexp.symm
+  have hbUpper :
+      b ≤ k + 2 * w ^ 2 / u ^ 4 := by
+    dsimp [b, k]
+    exact radialIncrement_one_upper_bound hu
+  have hSsquare :
+      2 * b ≤ S ^ 2 := by
+    have hsqrt :
+        Real.sqrt (2 * k) ^ 2 = 2 * k :=
+      Real.sq_sqrt (le_of_lt (mul_pos (by norm_num) hkpos))
+    have hcross : 0 ≤
+        2 * Real.sqrt (2 * k) * (2 * w / u ^ 2) := by
+      positivity
+    have hlast : (2 * w / u ^ 2) ^ 2 = 4 * w ^ 2 / u ^ 4 := by
+      field_simp [ne_of_gt hu0]
+      <;> ring
+    have hbUpper2 :
+        2 * b ≤ 2 * k + 4 * w ^ 2 / u ^ 4 := by
+      calc
+        2 * b ≤ 2 * (k + 2 * w ^ 2 / u ^ 4) :=
+          mul_le_mul_of_nonneg_left hbUpper (by norm_num)
+        _ = 2 * k + 4 * w ^ 2 / u ^ 4 := by ring
+    calc
+      2 * b ≤ 2 * k + 4 * w ^ 2 / u ^ 4 := hbUpper2
+      _ = Real.sqrt (2 * k) ^ 2 + (2 * w / u ^ 2) ^ 2 := by
+        rw [hsqrt, hlast]
+      _ ≤ Real.sqrt (2 * k) ^ 2
+          + 2 * Real.sqrt (2 * k) * (2 * w / u ^ 2)
+          + (2 * w / u ^ 2) ^ 2 := by
+        linarith [hcross]
+      _ = S ^ 2 := by
+        dsimp [S]
+        ring
+  have htwo :
+      2 * A * b ≤ (G * S) ^ 2 := by
+    calc
+      2 * A * b = A * (2 * b) := by ring
+      _ ≤ A * S ^ 2 :=
+        mul_le_mul_of_nonneg_left hSsquare (le_of_lt hApos)
+      _ = (G * S) ^ 2 := by
+        rw [mul_pow, hGsq]
+  have hGS : 0 ≤ G * S := by
+    dsimp [G, S]
+    positivity
+  have hroot :
+      Real.sqrt (2 * A * b) ≤ G * S :=
+    Real.sqrt_le_iff.mpr ⟨hGS, htwo⟩
+  have hab :
+      A * b ≤ Real.exp (-(w ^ 2)) *
+        (k + 2 * w ^ 2 / u ^ 4) := by
+    calc
+      A * b ≤ A * (k + 2 * w ^ 2 / u ^ 4) :=
+        mul_le_mul_of_nonneg_left hbUpper (le_of_lt hApos)
+      _ = Real.exp (-(w ^ 2)) *
+          (k + 2 * w ^ 2 / u ^ 4) := by rw [hAexp]
+  have hbasic := sqrt_criticalRadialFactor_le_basic (u := u) (w := w) hu
+  calc
+    Real.sqrt (criticalRadialFactor u w)
+        ≤ Real.sqrt (2 * A * b) + A * b := by
+          simpa [A, b] using hbasic
+    _ ≤ G * S + Real.exp (-(w ^ 2)) *
+          (k + 2 * w ^ 2 / u ^ 4) :=
+        add_le_add hroot hab
+    _ = criticalRadialRootMajorant u w := by
+          simp [criticalRadialRootMajorant, A, b, k, G, S]
+
+
+
+/--
+The Milne angular-radius estimate remains valid after raising both sides to
+the nonnegative real dimension exponent n-1.
+-/
+theorem milne_radiusFactor_rpow_le {n u w : ℝ}
+    (hn : 1 ≤ n) (hu : 1 ≤ u) (hw : 0 ≤ w) :
+    (u * Real.sinh (w / u)) ^ (n - 1)
+      ≤ w ^ (n - 1) * Real.exp ((n - 1) * w) := by
+  have hu0 : 0 < u := by linarith
+  have hsin : 0 ≤ Real.sinh (w / u) :=
+    Real.sinh_nonneg_iff.mpr (div_nonneg hw hu0.le)
+  have hleft : 0 ≤ u * Real.sinh (w / u) :=
+    mul_nonneg (by linarith) hsin
+  have hexp : 0 ≤ Real.exp w := (Real.exp_pos w).le
+  have hdim : 0 ≤ n - 1 := by linarith
+  have hbase := milne_radiusFactor_le_gaussianMajorant hu hw
+  calc
+    (u * Real.sinh (w / u)) ^ (n - 1)
+        ≤ (w * Real.exp w) ^ (n - 1) :=
+          Real.rpow_le_rpow hleft hbase hdim
+    _ = w ^ (n - 1) * Real.exp ((n - 1) * w) := by
+          rw [Real.mul_rpow hw hexp, ← Real.exp_mul]
+          congr 1
+          ring_nf
+
+
+
+
+/-- The two-term critical radial Gaussian majorant is nonnegative. -/
+theorem criticalRadialRootMajorant_nonneg {u w : ℝ}
+    (hu : 1 < u) (hw : 0 ≤ w) :
+    0 ≤ criticalRadialRootMajorant u w := by
+  have hu0 : 0 < u := by linarith
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  have hk : 0 < slopeExcess 1 u :=
+    slopeExcess_pos (a := 1) (u := u) (by norm_num) hu0 hdom
+  unfold criticalRadialRootMajorant
+  positivity
+
+
+
+/-- The transformed critical induced-volume density in coordinates (u,w). -/
+noncomputable def criticalTransformedVolumeDensity (n u w : ℝ) : ℝ :=
+  Real.sqrt (criticalRadialFactor u w) *
+    (u * Real.sinh (w / u)) ^ (n - 1)
+
+/--
+The exact transformed critical density is bounded by the separated Gaussian
+majorant for every real dimension n≥1, u>1 and w≥0.
+-/
+theorem criticalTransformedVolumeDensity_le_majorant
+    {n u w : ℝ} (hn : 1 ≤ n) (hu : 1 < u) (hw : 0 ≤ w) :
+    criticalTransformedVolumeDensity n u w
+      ≤ criticalVolumeMajorant n u w := by
+  have hu0 : 0 < u := by linarith
+  have hroot := sqrt_criticalRadialFactor_le_rootMajorant hu hw
+  have hang := milne_radiusFactor_rpow_le
+    (n := n) (u := u) (w := w) hn (by linarith) hw
+  have hsin : 0 ≤ Real.sinh (w / u) :=
+    Real.sinh_nonneg_iff.mpr (div_nonneg hw hu0.le)
+  have hrad : 0 ≤ u * Real.sinh (w / u) :=
+    mul_nonneg (by linarith) hsin
+  have hangle : 0 ≤ (u * Real.sinh (w / u)) ^ (n - 1) :=
+    Real.rpow_nonneg hrad _
+  have hmajorant : 0 ≤ criticalRadialRootMajorant u w :=
+    criticalRadialRootMajorant_nonneg hu hw
+  have hu2 : u ^ (-2 : ℝ) = 1 / u ^ 2 := by
+    calc
+      u ^ (-2 : ℝ) = (u ^ (2 : ℝ))⁻¹ :=
+        Real.rpow_neg (le_of_lt hu0) _
+      _ = (u ^ 2)⁻¹ := by rw [Real.rpow_two]
+      _ = 1 / u ^ 2 := by ring
+  have hu4 : u ^ (-4 : ℝ) = 1 / u ^ 4 := by
+    calc
+      u ^ (-4 : ℝ) = (u ^ (4 : ℝ))⁻¹ :=
+        Real.rpow_neg (le_of_lt hu0) _
+      _ = (u ^ 4)⁻¹ :=
+        congrArg (fun z : ℝ => z⁻¹) (Real.rpow_natCast u 4)
+      _ = 1 / u ^ 4 := by ring
+  have hwPower1 : w * w ^ (n - 1) = w ^ n := by
+    calc
+      w * w ^ (n - 1) = w ^ (1 : ℝ) * w ^ (n - 1) := by rw [Real.rpow_one]
+      _ = w ^ ((1 : ℝ) + (n - 1)) :=
+        (Real.rpow_add' hw (by linarith : (1 : ℝ) + (n - 1) ≠ 0)).symm
+      _ = w ^ n := by congr 1 <;> ring
+  have hwPower2 : w ^ 2 * w ^ (n - 1) = w ^ (n + 1) := by
+    calc
+      w ^ 2 * w ^ (n - 1) = w ^ (2 : ℝ) * w ^ (n - 1) := by
+        exact congrArg (fun z : ℝ => z * w ^ (n - 1))
+          (Real.rpow_natCast w 2).symm
+      _ = w ^ ((2 : ℝ) + (n - 1)) :=
+        (Real.rpow_add' hw (by linarith : (2 : ℝ) + (n - 1) ≠ 0)).symm
+      _ = w ^ (n + 1) := by congr 1 <;> ring
+  have hExp1 :
+      Real.exp (-(w ^ 2) / 2) * Real.exp ((n - 1) * w)
+        = Real.exp ((n - 1) * w - (w ^ 2) / 2) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  have hExp2 :
+      Real.exp (-(w ^ 2)) * Real.exp ((n - 1) * w)
+        = Real.exp ((n - 1) * w - w ^ 2) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  calc
+    criticalTransformedVolumeDensity n u w
+        = Real.sqrt (criticalRadialFactor u w)
+            * (u * Real.sinh (w / u)) ^ (n - 1) := rfl
+    _ ≤ criticalRadialRootMajorant u w
+          * (u * Real.sinh (w / u)) ^ (n - 1) :=
+      mul_le_mul_of_nonneg_right hroot hangle
+    _ ≤ criticalRadialRootMajorant u w
+          * (w ^ (n - 1) * Real.exp ((n - 1) * w)) :=
+      mul_le_mul_of_nonneg_left hang hmajorant
+    _ = criticalVolumeMajorant n u w := by
+      unfold criticalRadialRootMajorant
+      rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+      calc
+        (Real.exp (-(w ^ 2) / 2) *
+            (Real.sqrt 2 * Real.sqrt (slopeExcess 1 u) + 2 * w / u ^ 2)
+          + Real.exp (-(w ^ 2)) *
+            (slopeExcess 1 u + 2 * w ^ 2 / u ^ 4))
+            * (w ^ (n - 1) * Real.exp ((n - 1) * w))
+          =
+          Real.sqrt (slopeExcess 1 u) *
+              (Real.sqrt 2 * (w ^ (n - 1) *
+                (Real.exp (-(w ^ 2) / 2) * Real.exp ((n - 1) * w))))
+            + (1 / u ^ 2) *
+              (2 * (w * w ^ (n - 1) *
+                (Real.exp (-(w ^ 2) / 2) * Real.exp ((n - 1) * w))))
+            + slopeExcess 1 u *
+              (w ^ (n - 1) *
+                (Real.exp (-(w ^ 2)) * Real.exp ((n - 1) * w)))
+            + (1 / u ^ 4) *
+              (2 * (w ^ 2 * w ^ (n - 1) *
+                (Real.exp (-(w ^ 2)) * Real.exp ((n - 1) * w)))) := by
+                ring
+        _ = Real.sqrt (slopeExcess 1 u) *
+              (Real.sqrt 2 * (w ^ (n - 1) *
+                Real.exp ((n - 1) * w - (w ^ 2) / 2)))
+            + (1 / u ^ 2) *
+              (2 * (w ^ n *
+                Real.exp ((n - 1) * w - (w ^ 2) / 2)))
+            + slopeExcess 1 u *
+              (w ^ (n - 1) * Real.exp ((n - 1) * w - w ^ 2))
+            + (1 / u ^ 4) *
+              (2 * (w ^ (n + 1) * Real.exp ((n - 1) * w - w ^ 2))) := by
+                rw [hExp1, hExp2, hwPower1, hwPower2]
+        _ = criticalVolumeMajorant n u w := by
+              unfold criticalVolumeMajorant
+              rw [← hu2, ← hu4]
+              have hExpHalf :
+                  Real.exp ((n - 1) * w - (w ^ 2) / 2)
+                    = Real.exp ((n - 1) * w - (1 / 2 : ℝ) * w ^ 2) := by
+                congr 1
+                ring
+              rw [hExpHalf]
+
+
+/-- The critical transformed volume density is nonnegative on the open quadrant. -/
+theorem criticalTransformedVolumeDensity_nonneg
+    {n u w : ℝ} (hu : 1 < u) (hw : 0 ≤ w) :
+    0 ≤ criticalTransformedVolumeDensity n u w := by
+  have hu0 : 0 < u := by linarith
+  have hradial : 0 < criticalRadialFactor u w :=
+    criticalRadialFactor_pos hu
+  have hsinh : 0 ≤ Real.sinh (w / u) :=
+    Real.sinh_nonneg_iff.mpr (div_nonneg hw hu0.le)
+  have hbase : 0 ≤ u * Real.sinh (w / u) :=
+    mul_nonneg (le_of_lt hu0) hsinh
+  unfold criticalTransformedVolumeDensity
+  exact mul_nonneg (Real.sqrt_nonneg _)
+    (Real.rpow_nonneg hbase _)
+
+/-- The four-term critical Gaussian majorant is nonnegative on the open quadrant. -/
+theorem criticalVolumeMajorant_nonneg
+    {n u w : ℝ} (hn : 1 ≤ n) (hu : 1 < u) (hw : 0 ≤ w) :
+    0 ≤ criticalVolumeMajorant n u w := by
+  have hu0 : 0 < u := by linarith
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  have hk : 0 < slopeExcess 1 u :=
+    slopeExcess_pos (a := 1) (u := u) (by norm_num) hu0 hdom
+  unfold criticalVolumeMajorant
+  positivity
+
+/--
+The exact transformed critical induced-volume density is integrable over
+the full meridian/transverse quadrant for every finite section dimension
+parameter n ≥ 1.
+-/
+theorem criticalTransformedVolumeDensity_integrableOn
+    {n : ℝ} (hn : 1 ≤ n) :
+    MeasureTheory.IntegrableOn
+      (fun p : ℝ × ℝ => criticalTransformedVolumeDensity n p.1 p.2)
+      (Set.Ioi 1 ×ˢ Set.Ioi 0) MeasureTheory.volume := by
+  have hmajorant := criticalVolumeMajorant_integrableOn hn
+  have hgap : Measurable (fun u : ℝ => profileGap 1 u) := by
+    unfold profileGap asymptoticProfile curveProfile
+    fun_prop
+  have hslope : Measurable (fun u : ℝ => slopeExcess 1 u) := by
+    unfold slopeExcess profileDerivative curveProfile
+    fun_prop
+  have harg :
+      Measurable (fun p : ℝ × ℝ => taperArgument p.1 (p.2 / p.1)) := by
+    unfold taperArgument
+    fun_prop
+  have hweight :
+      Measurable (fun p : ℝ × ℝ => taperWeight p.1 (p.2 / p.1)) := by
+    unfold taperWeight
+    fun_prop
+  have hgap' :
+      Measurable (fun p : ℝ × ℝ => profileGap 1 p.1) :=
+    hgap.comp measurable_fst
+  have hslope' :
+      Measurable (fun p : ℝ × ℝ => slopeExcess 1 p.1) :=
+    hslope.comp measurable_fst
+  have hincrement :
+      Measurable (fun p : ℝ × ℝ => radialIncrement 1 p.1 (p.2 / p.1)) := by
+    unfold radialIncrement
+    fun_prop
+  have hfactor :
+      Measurable (fun p : ℝ × ℝ => criticalRadialFactor p.1 p.2) := by
+    unfold criticalRadialFactor
+    fun_prop
+  have hmeas :
+      Measurable
+        (fun p : ℝ × ℝ => criticalTransformedVolumeDensity n p.1 p.2) := by
+    unfold criticalTransformedVolumeDensity
+    fun_prop
+  refine hmajorant.mono' hmeas.aestronglyMeasurable ?_
+  filter_upwards
+    [MeasureTheory.ae_restrict_mem
+      (measurableSet_Ioi.prod measurableSet_Ioi)] with p hp
+  have hu : 1 < p.1 := hp.1
+  have hw : 0 < p.2 := hp.2
+  have hbound :=
+    criticalTransformedVolumeDensity_le_majorant hn hu (le_of_lt hw)
+  have hden :
+      0 ≤ criticalTransformedVolumeDensity n p.1 p.2 :=
+    criticalTransformedVolumeDensity_nonneg hu (le_of_lt hw)
+  have hmaj :
+      0 ≤ criticalVolumeMajorant n p.1 p.2 :=
+    criticalVolumeMajorant_nonneg hn hu (le_of_lt hw)
+  simpa only [Real.norm_eq_abs, abs_of_nonneg hden, abs_of_nonneg hmaj]
+    using hbound
 
 end CosmologicalModel.CurveGeneratedHyperbolic

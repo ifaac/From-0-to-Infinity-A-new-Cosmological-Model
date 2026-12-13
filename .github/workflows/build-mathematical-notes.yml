@@ -77,7 +77,6 @@ jobs:
               0001-*) doc_id="DOC-0001" ;;
               0002-*) doc_id="DOC-0002" ;;
               0003-*) doc_id="DOC-0003" ;;
-              0006-*) doc_id="DOC-0006" ;;
               0007-*) doc_id="DOC-0007" ;;
               *) echo "No document ID mapping for $source" >&2; exit 1 ;;
             esac
