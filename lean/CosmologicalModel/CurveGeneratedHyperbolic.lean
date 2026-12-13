@@ -1211,4 +1211,17 @@ theorem milne_radiusFactor_rpow_le {n u w : ℝ}
           ring_nf
 
 
+
+
+/-- The two-term critical radial Gaussian majorant is nonnegative. -/
+theorem criticalRadialRootMajorant_nonneg {u w : ℝ}
+    (hu : 1 < u) (hw : 0 ≤ w) :
+    0 ≤ criticalRadialRootMajorant u w := by
+  have hu0 : 0 < u := by linarith
+  have hdom : 1 < (1 : ℝ) * u ^ 2 := by nlinarith
+  have hk : 0 < slopeExcess 1 u :=
+    slopeExcess_pos (a := 1) (u := u) (by norm_num) hu0 hdom
+  unfold criticalRadialRootMajorant
+  positivity
+
 end CosmologicalModel.CurveGeneratedHyperbolic
