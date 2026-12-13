@@ -878,4 +878,83 @@ theorem radialGramDeterminantFactored_ge_supercritical
     _ = radialGramDeterminantFactored a u r := by
           simp [radialGramDeterminantFactored, A, d, w, b]
 
+
+
+/--
+For u≥1 and w≥1, the Milne angular-radius factor raised to dimension n−1
+is at least one.
+-/
+theorem milne_radiusFactor_rpow_ge_one {n u w : ℝ}
+    (hn : 1 ≤ n) (hu : 1 ≤ u) (hw : 1 ≤ w) :
+    1 ≤ (u * Real.sinh (w / u)) ^ (n - 1) := by
+  have hu0 : 0 < u := by linarith
+  have hx : 0 ≤ w / u := div_nonneg (by linarith) hu0.le
+  have hsinh : w / u ≤ Real.sinh (w / u) :=
+    (Real.self_le_sinh_iff).2 hx
+  have hrad : w ≤ u * Real.sinh (w / u) := by
+    calc
+      w = u * (w / u) := by field_simp [ne_of_gt hu0]
+      _ ≤ u * Real.sinh (w / u) :=
+        mul_le_mul_of_nonneg_left hsinh hu0.le
+  have hbase : 1 ≤ u * Real.sinh (w / u) := by linarith
+  have hdim : 0 ≤ n - 1 := by linarith
+  have hpow := Real.rpow_le_rpow_of_exponent_le hbase hdim
+  simpa using hpow
+
+/--
+After division by u, the radial metric density has a uniform positive lower
+bound in the supercritical regime.
+-/
+theorem supercritical_radialDensity_ge_sqrt {a u r : ℝ}
+    (ha : 1 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    Real.sqrt (a - 1)
+      ≤ Real.sqrt (radialGramDeterminantFactored a u r) / u := by
+  have ha1 : 0 ≤ a - 1 := by linarith
+  have hdet := radialGramDeterminantFactored_ge_supercritical
+    (a := a) (u := u) (r := r) ha hu hdom
+  have hDpos : 0 < radialGramDeterminantFactored a u r :=
+    lt_of_lt_of_le (mul_pos (sq_pos_of_pos hu) (by linarith)) hdet
+  have hratio : a - 1 ≤
+      radialGramDeterminantFactored a u r / u ^ 2 := by
+    apply (le_div_iff₀ (sq_pos_of_pos hu)).2
+    simpa [mul_comm] using hdet
+  have hsquares :
+      Real.sqrt (a - 1) ^ 2
+        ≤ (Real.sqrt (radialGramDeterminantFactored a u r) / u) ^ 2 := by
+    rw [Real.sq_sqrt ha1, div_pow,
+      Real.sq_sqrt (le_of_lt hDpos)]
+    exact hratio
+  have hnonneg₁ : 0 ≤ Real.sqrt (a - 1) := Real.sqrt_nonneg _
+  have hnonneg₂ :
+      0 ≤ Real.sqrt (radialGramDeterminantFactored a u r) / u :=
+    div_nonneg (Real.sqrt_nonneg _) hu.le
+  exact (sq_le_sq₀ hnonneg₁ hnonneg₂).1 hsquares
+
+/--
+The transformed supercritical volume density is bounded below by
+sqrt(a−1) on the tail u≥1, w≥1, uniformly in finite dimension n≥1.
+-/
+theorem supercritical_transformedDensity_ge {a n u w : ℝ}
+    (ha : 1 < a) (hn : 1 ≤ n) (hu : 1 ≤ u) (hw : 1 ≤ w)
+    (hdom : 1 < a * u ^ 2) :
+    Real.sqrt (a - 1)
+      ≤ (Real.sqrt (radialGramDeterminantFactored a u (w / u)) / u)
+          * (u * Real.sinh (w / u)) ^ (n - 1) := by
+  have hu0 : 0 < u := by linarith
+  have hrad := supercritical_radialDensity_ge_sqrt
+    (a := a) (u := u) (r := w / u) ha hu0 hdom
+  have hang := milne_radiusFactor_rpow_ge_one hn hu hw
+  have hradnonneg :
+      0 ≤ Real.sqrt (radialGramDeterminantFactored a u (w / u)) / u :=
+    div_nonneg (Real.sqrt_nonneg _) hu0.le
+  calc
+    Real.sqrt (a - 1)
+        ≤ Real.sqrt (radialGramDeterminantFactored a u (w / u)) / u := by
+          exact hrad
+    _ ≤ (Real.sqrt (radialGramDeterminantFactored a u (w / u)) / u)
+          * (u * Real.sinh (w / u)) ^ (n - 1) := by
+          calc
+            _ = (Real.sqrt (radialGramDeterminantFactored a u (w / u)) / u) * 1 := by ring
+            _ ≤ _ := mul_le_mul_of_nonneg_left hang hradnonneg
+
 end CosmologicalModel.CurveGeneratedHyperbolic
