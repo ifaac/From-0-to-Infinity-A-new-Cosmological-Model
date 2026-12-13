@@ -1467,4 +1467,62 @@ theorem criticalTransformedVolumeDensity_integrableOn
   simpa only [Real.norm_eq_abs, abs_of_nonneg hden, abs_of_nonneg hmaj]
     using hbound
 
+
+/-- The transformed critical density is strictly positive in the open quadrant. -/
+theorem criticalTransformedVolumeDensity_pos
+    {n u w : ℝ} (hn : 1 ≤ n) (hu : 1 < u) (hw : 0 < w) :
+    0 < criticalTransformedVolumeDensity n u w := by
+  have hu0 : 0 < u := by linarith
+  have hradial : 0 < criticalRadialFactor u w :=
+    criticalRadialFactor_pos hu
+  have hsinh : 0 < Real.sinh (w / u) :=
+    Real.sinh_pos_iff.mpr (div_pos hw hu0)
+  have hbase : 0 < u * Real.sinh (w / u) :=
+    mul_pos hu0 hsinh
+  unfold criticalTransformedVolumeDensity
+  exact mul_pos (Real.sqrt_pos.2 hradial)
+    (Real.rpow_pos_of_pos hbase (n - 1))
+
+/-- The critical total volume expressed in transformed coordinates (u,w). -/
+noncomputable def criticalTransformedTotalVolume (n : ℝ) : ℝ :=
+  ∫ p in Set.Ioi 1 ×ˢ Set.Ioi 0,
+    criticalTransformedVolumeDensity n p.1 p.2
+
+/--
+The critical transformed-coordinate total volume is strictly positive for
+every real section-dimension parameter n ≥ 1.
+-/
+theorem criticalTransformedTotalVolume_pos {n : ℝ} (hn : 1 ≤ n) :
+    0 < criticalTransformedTotalVolume n := by
+  let s : Set (ℝ × ℝ) := Set.Ioi 1 ×ˢ Set.Ioi 0
+  let f : ℝ × ℝ → ℝ :=
+    fun p => criticalTransformedVolumeDensity n p.1 p.2
+  have hfi : MeasureTheory.IntegrableOn f s MeasureTheory.volume := by
+    simpa [f, s] using criticalTransformedVolumeDensity_integrableOn hn
+  have hnonneg : 0 ≤ᵐ[MeasureTheory.volume.restrict s] f := by
+    filter_upwards
+      [MeasureTheory.ae_restrict_mem
+        (measurableSet_Ioi.prod measurableSet_Ioi)] with p hp
+    exact criticalTransformedVolumeDensity_nonneg
+      (by linarith [hp.1]) (le_of_lt hp.2)
+  have hsubset : s ⊆ Function.support f := by
+    intro p hp
+    rw [Function.mem_support]
+    exact (criticalTransformedVolumeDensity_pos hn hp.1 hp.2).ne'
+  have hsmeasure : 0 < MeasureTheory.volume (Function.support f ∩ s) := by
+    have hopen : IsOpen s := isOpen_Ioi.prod isOpen_Ioi
+    have hpoint : (2 : ℝ, 1 : ℝ) ∈ s := by
+      simp [s]
+    have hpositive : 0 < MeasureTheory.volume s :=
+      hopen.measure_pos MeasureTheory.volume hpoint
+    exact lt_of_lt_of_le hpositive
+      (MeasureTheory.measure_mono (by
+        intro p hp
+        exact ⟨hsubset hp, hp⟩))
+  have hIntegral :
+      0 < ∫ p in s, f p ∂MeasureTheory.volume :=
+    (MeasureTheory.setIntegral_pos_iff_support_of_nonneg_ae
+      hnonneg hfi).2 hsmeasure
+  simpa [criticalTransformedTotalVolume, f, s] using hIntegral
+
 end CosmologicalModel.CurveGeneratedHyperbolic
