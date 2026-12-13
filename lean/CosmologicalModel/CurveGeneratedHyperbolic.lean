@@ -1876,4 +1876,191 @@ theorem supercriticalTotalVolumeENN_eq_top
   exact top_unique htotal
 
 
+
+
+/-! ## The reflected meridian branch
+
+The map which changes the sign of the final ambient coordinate, Z ↦ -Z,
+is an isometry of the ambient Minkowski space. The following declarations
+record its effect on the immersion differential, radial Gram determinant,
+and induced-volume density. The two branch-labelled copies are kept
+separate when their total measures are added.
+-/
+
+/-- The height of the reflected (negative-Z) meridian branch. -/
+noncomputable def reflectedSurfaceHeight (a u r : ℝ) : ℝ :=
+  -surfaceHeight a u r
+
+/-- The original positive-branch height stays strictly above Z=0
+throughout the open interior parameter domain. -/
+theorem surfaceHeight_pos {a u r : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    0 < surfaceHeight a u r := by
+  have hrad := curveProfile_radicand_pos ha hu hdom
+  have hf : 0 < curveProfile a u := Real.sqrt_pos.2 hrad
+  have hd := profileGap_pos ha hu hdom
+  have hA := taperWeight_le_one u r
+  have hterm :
+      0 ≤ profileGap a u * (1 - taperWeight u r) :=
+    mul_nonneg hd.le (sub_nonneg.mpr hA)
+  have hdecomp :
+      surfaceHeight a u r =
+        curveProfile a u + profileGap a u * (1 - taperWeight u r) := by
+    unfold surfaceHeight profileGap
+    ring
+  rw [hdecomp]
+  linarith
+
+/-- The reflected branch stays strictly below Z=0 on the same open domain. -/
+theorem reflectedSurfaceHeight_neg {a u r : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    reflectedSurfaceHeight a u r < 0 := by
+  have h := surfaceHeight_pos ha hu hdom
+  unfold reflectedSurfaceHeight
+  linarith
+
+/-- At fixed Milne parameters, the positive and reflected branch heights
+are distinct; they lie on opposite sides of the plane Z=0. -/
+theorem reflectedBranches_height_ne {a u r : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    surfaceHeight a u r ≠ reflectedSurfaceHeight a u r := by
+  have h := surfaceHeight_pos ha hu hdom
+  unfold reflectedSurfaceHeight
+  intro heq
+  linarith
+
+/-- The reflected immersion has the negative of the positive-branch
+partial derivative in the meridian coordinate. -/
+theorem reflectedSurfaceHeight_hasDerivAt_u {a u r : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    HasDerivAt (fun s : ℝ => reflectedSurfaceHeight a s r)
+      (-heightU a u r) u := by
+  simpa [reflectedSurfaceHeight] using
+    (surfaceHeight_hasDerivAt_u ha hu hdom).neg
+
+/-- The reflected immersion has the negative of the positive-branch
+partial derivative in the transverse coordinate. -/
+theorem reflectedSurfaceHeight_hasDerivAt_r {a u r : ℝ} :
+    HasDerivAt (reflectedSurfaceHeight a u)
+      (-heightR a u r) r := by
+  simpa [reflectedSurfaceHeight] using
+    (surfaceHeight_hasDerivAt_r (a := a) (u := u) (r := r)).neg
+
+/-- Radial Gram determinant computed using the reflected height derivatives. -/
+noncomputable def reflectedRadialGramDeterminant (a u r : ℝ) : ℝ :=
+  u ^ 2 * ((-heightU a u r) ^ 2 - 1) - (-heightR a u r) ^ 2
+
+/-- Reflection in Z leaves the induced radial Gram determinant unchanged. -/
+theorem reflectedRadialGramDeterminant_eq (a u r : ℝ) :
+    reflectedRadialGramDeterminant a u r =
+      radialGramDeterminant a u r := by
+  unfold reflectedRadialGramDeterminant radialGramDeterminant
+  ring
+
+/-- Induced-volume density computed from the reflected immersion. -/
+noncomputable def reflectedVolumeDensity (a n u r : ℝ) : ℝ :=
+  Real.sqrt (reflectedRadialGramDeterminant a u r) *
+    (u * Real.sinh r) ^ (n - 1)
+
+/-- The positive and reflected branches have exactly the same local
+induced-volume density, including the hyperbolic angular factor. -/
+theorem reflectedVolumeDensity_eq_supercritical (a n u r : ℝ) :
+    reflectedVolumeDensity a n u r =
+      supercriticalVolumeDensity a n u r := by
+  unfold reflectedVolumeDensity supercriticalVolumeDensity
+  rw [reflectedRadialGramDeterminant_eq]
+
+/-- At the critical parameter, the reflected density is exactly the
+already formalized original-coordinate critical density. -/
+theorem reflectedCriticalVolumeDensity_eq (n u r : ℝ) :
+    reflectedVolumeDensity 1 n u r =
+      criticalOriginalVolumeDensity n u r := by
+  rw [reflectedVolumeDensity_eq_supercritical]
+  rfl
+
+/-- Total critical volume on the reflected branch, using the same open
+meridian/transverse quadrant as the positive branch. -/
+noncomputable def reflectedCriticalTotalVolume (n : ℝ) : ℝ :=
+  ∫ p in Set.Ioi 1 ×ˢ Set.Ioi 0,
+    reflectedVolumeDensity 1 n p.1 p.2
+
+/-- Reflection preserves the full critical branch integral exactly. -/
+theorem reflectedCriticalTotalVolume_eq (n : ℝ) :
+    reflectedCriticalTotalVolume n = criticalOriginalTotalVolume n := by
+  unfold reflectedCriticalTotalVolume criticalOriginalTotalVolume
+  apply MeasureTheory.setIntegral_congr_fun
+    (measurableSet_Ioi.prod measurableSet_Ioi)
+  intro p hp
+  exact reflectedCriticalVolumeDensity_eq n p.1 p.2
+
+/-- The branch-labelled critical total is the sum of the positive and
+negative meridian branch measures. -/
+noncomputable def twoBranchCriticalTotalVolume (n : ℝ) : ℝ :=
+  criticalOriginalTotalVolume n + reflectedCriticalTotalVolume n
+
+/-- The two critical branch measures add to exactly twice the one-branch
+measure; no factor of two is assumed or inserted into either density. -/
+theorem twoBranchCriticalTotalVolume_eq_two (n : ℝ) :
+    twoBranchCriticalTotalVolume n =
+      2 * criticalOriginalTotalVolume n := by
+  unfold twoBranchCriticalTotalVolume
+  rw [reflectedCriticalTotalVolume_eq]
+  ring
+
+/-- The two-branch critical volume is finite and strictly positive:
+finiteness follows from the real-valued integrable branch integral, and
+strict positivity follows from the positive-branch theorem. -/
+theorem twoBranchCriticalTotalVolume_pos
+    {n : ℝ} (hn : 1 ≤ n) :
+    0 < twoBranchCriticalTotalVolume n := by
+  rw [twoBranchCriticalTotalVolume_eq_two]
+  exact mul_pos (by norm_num) (criticalOriginalTotalVolume_pos hn)
+
+/-- Extended-real total volume on the reflected supercritical branch,
+over the full natural domain u > 1/sqrt(a), r > 0. -/
+noncomputable def reflectedSupercriticalTotalVolumeENN
+    (a n : ℝ) : ENNReal :=
+  ∫⁻ p in Set.Ioi (1 / Real.sqrt a) ×ˢ Set.Ioi 0,
+    ENNReal.ofReal (reflectedVolumeDensity a n p.1 p.2)
+
+/-- The reflected supercritical branch has exactly the same extended-real
+volume as the positive branch, by pointwise equality of the densities. -/
+theorem reflectedSupercriticalTotalVolumeENN_eq
+    {a n : ℝ} (ha : 1 < a) :
+    reflectedSupercriticalTotalVolumeENN a n =
+      supercriticalTotalVolumeENN a n := by
+  unfold reflectedSupercriticalTotalVolumeENN supercriticalTotalVolumeENN
+  apply MeasureTheory.setLIntegral_congr_fun
+    (measurableSet_Ioi.prod measurableSet_Ioi)
+  intro p hp
+  exact congrArg ENNReal.ofReal
+    (reflectedVolumeDensity_eq_supercritical a n p.1 p.2)
+
+/-- The branch-labelled supercritical total is the sum of the two reflected
+branch measures. -/
+noncomputable def twoBranchSupercriticalTotalVolumeENN
+    (a n : ℝ) : ENNReal :=
+  supercriticalTotalVolumeENN a n +
+    reflectedSupercriticalTotalVolumeENN a n
+
+/-- The two supercritical branch measures add to exactly twice the
+positive-branch measure. -/
+theorem twoBranchSupercriticalTotalVolumeENN_eq_two
+    {a n : ℝ} (ha : 1 < a) :
+    twoBranchSupercriticalTotalVolumeENN a n =
+      2 * supercriticalTotalVolumeENN a n := by
+  unfold twoBranchSupercriticalTotalVolumeENN
+  rw [reflectedSupercriticalTotalVolumeENN_eq ha]
+  exact (two_mul (supercriticalTotalVolumeENN a n)).symm
+
+/-- The full two-branch supercritical volume is infinite for every a>1
+and every finite section dimension n≥1. -/
+theorem twoBranchSupercriticalTotalVolumeENN_eq_top
+    {a n : ℝ} (ha : 1 < a) (hn : 1 ≤ n) :
+    twoBranchSupercriticalTotalVolumeENN a n = ⊤ := by
+  rw [twoBranchSupercriticalTotalVolumeENN_eq_two ha,
+    supercriticalTotalVolumeENN_eq_top ha hn]
+  simp
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
