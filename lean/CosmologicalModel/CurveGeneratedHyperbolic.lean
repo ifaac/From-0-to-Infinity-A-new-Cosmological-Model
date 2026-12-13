@@ -847,17 +847,20 @@ theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
   have hP₄ := integrableOn_mul_separable_Ioi hU₄ hW₄'
   have hfun :
       (fun p : ℝ × ℝ => criticalVolumeMajorant n p.1 p.2) =
-        (fun p : ℝ × ℝ =>
-          Real.sqrt (slopeExcess 1 p.1) *
+        (((fun p : ℝ × ℝ =>
+            Real.sqrt (slopeExcess 1 p.1) *
               (Real.sqrt 2 * (p.2 ^ (n - 1) *
-                Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))
-            + p.1 ^ (-2 : ℝ) *
-              (2 * (p.2 ^ n *
-                Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))
-            + slopeExcess 1 p.1 *
-              (p.2 ^ (n - 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2))
-            + p.1 ^ (-4 : ℝ) *
-              (2 * (p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))) := by
+                Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2))))
+          + (fun p : ℝ × ℝ =>
+              p.1 ^ (-2 : ℝ) *
+                (2 * (p.2 ^ n *
+                  Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))))
+          + (fun p : ℝ × ℝ =>
+              slopeExcess 1 p.1 *
+                (p.2 ^ (n - 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))
+          + (fun p : ℝ × ℝ =>
+              p.1 ^ (-4 : ℝ) *
+                (2 * (p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2))) := by
     funext p
     rfl
   rw [hfun]
@@ -904,9 +907,14 @@ theorem radialIncrement_one_upper_bound {u w : ℝ} (hu : 1 < u) :
     slopeExcess 1 u + 2 * profileGap 1 u * w ^ 2 / u
         = slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u) := by ring
     _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by
-      have hcoef : 0 ≤ 2 * w ^ 2 := by positivity
-      have hmul := mul_le_mul_of_nonneg_left hquot' hcoef
-      exact add_le_add_right hmul (slopeExcess 1 u)
+      calc
+        slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u)
+            ≤ (2 * w ^ 2) * (profileGap 1 u / u) + slopeExcess 1 u := by ring
+        _ ≤ (2 * w ^ 2) * (1 / u ^ 4) + slopeExcess 1 u :=
+          add_le_add_right
+            (mul_le_mul_of_nonneg_left hquot' (by positivity))
+            (slopeExcess 1 u)
+        _ = slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by ring
     _ = slopeExcess 1 u + 2 * w ^ 2 / u ^ 4 := by ring
 
 /-- The normalized radial Gram determinant in the critical transformed coordinates. -/
