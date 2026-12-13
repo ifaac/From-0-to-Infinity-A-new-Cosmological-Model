@@ -2,10 +2,11 @@
 
 **Project:** From Zero to Infinity: A New Cosmological Model  
 **Date:** 13 December 2026  
-**Active work:** PR [#25 — critical density majorant](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/pull/25)  
+**Project geometry status:** DOC-0006 remains the selected active spherical construction.  
+**Current proof-development focus:** DOC-0007, PR [#25](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/pull/25)  
 **Overall DOC-0007 status: PARTIAL**
 
-> This is a status record, not a proof. No higher-dimensional finite/infinite volume classification is claimed as Lean-verified here.
+> This is a verification record, not a proof of the complete global volume classification. DOC-0007 remains a separate provisional candidate; it does not replace the selected DOC-0006 construction.
 
 ## 1. Mathematical target
 
@@ -13,7 +14,7 @@ For every finite hyperbolic section dimension n >= 1, DOC-0007 aims to prove:
 
 `0 < Vol(1,n) < infinity`, and `Vol(a,n) = infinity` for every `a > 1`.
 
-The critical parameter is a = 1. The intended transition concerns the integral over the full unbounded hypersurface. It is not a claim of a local singularity or a pointwise blow-up at a finite location.
+The critical parameter is a = 1. The proposed transition concerns integration over the entire unbounded hypersurface. It is not a claim of a local singularity or a pointwise blow-up at a finite location.
 
 The active Gaussian taper is
 
@@ -25,43 +26,40 @@ with
 
 At r = 0 the construction recovers the original meridian.
 
-## 2. Accepted Lean baseline
+## 2. Accepted DOC-0007 Lean baseline
 
 The following helper results were covered by successful full pinned Lean builds on main:
 
 - **TAPER-001 through TAPER-004:** central-section recovery, exact radial Gram determinant factorization, derivative identities, and positive definiteness of the radial two-coordinate metric block.
 - **TAPER-009 through TAPER-010:** profile-gap and slope-excess bounds, plus integrability of the critical slope excess and its square root.
 
-The documented successful verification points are main commit `00ddcccfa65185e92b06155289f9711ab5d582ee`, [PR workflow #111](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49042952031), and [main workflow #112](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49043152825). Those builds verify the listed helper results only. They do not prove either higher-dimensional volume theorem.
+The documented successful main verification points are commit `00ddcccfa65185e92b06155289f9711ab5d582ee`, [PR workflow #111](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49042952031), and [main workflow #112](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49043152825). These verify the listed helper results only, not the higher-dimensional global volume theorems.
 
-## 3. Current critical-volume proof attempt
+## 3. PR #25: verified intermediate critical-density results
 
-PR #25 develops two additional declarations in `lean/CosmologicalModel/CurveGeneratedHyperbolic.lean`:
+Full pinned Lean [workflow #165](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49114273828) succeeded on source commit `62ebdd8323d52d23beedc62883dfc5ff063c629f`. It passed the forbidden-placeholder/user-axiom scan and the complete `lake build`. It verifies:
 
-- `criticalVolumeMajorant_integrableOn`: intended to prove integrability of a separated four-term Gaussian majorant over `(1,infinity) x (0,infinity)` for every real n >= 1.
-- `criticalTransformedVolumeDensity_le_majorant`: intended to bound the exact transformed critical density pointwise by that majorant for u > 1, w >= 0, and n >= 1.
+- **TAPER-011 — `criticalVolumeMajorant_integrableOn`:** the separated four-term Gaussian majorant is integrable on the meridian/transverse parameter quadrant for every real n >= 1.
+- **TAPER-012 — `criticalTransformedVolumeDensity_le_majorant`:** the exact transformed critical induced-volume density is pointwise bounded by that majorant for u > 1, w >= 0, n >= 1.
 
-The proof strategy factors the majorant into four products. Its meridian factors are the square root of the critical slope excess, inverse-square, critical slope excess, and inverse-fourth-power terms. Its transverse factors are polynomial weights multiplied by shifted Gaussian tails. Product integrability then follows from the one-dimensional integrability results.
+Full pinned Lean [workflow #171](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49115810628) succeeded on source commit `568a6a9140c10c7466b4b525a88b7b42ea6c68ab`. It passed the forbidden-placeholder/user-axiom scan and the complete `lake build`. It verifies:
 
-These are intermediate targets only. Once they build, they are intended to imply finite critical total volume. Strict positivity of that volume still needs its own lower-bound argument on a nonempty open parameter region.
+- **TAPER-013 — `criticalTransformedVolumeDensity_integrableOn`:** the exact transformed critical density is integrable over the full meridian/transverse parameter quadrant for every real n >= 1.
 
-## 4. Build record
+These three results are Lean-verified on the PR branch, but have not yet been merged into `main`. They establish the critical-density integrability estimates in the chosen coordinates, not the complete global hypersurface-volume classification.
 
-The first full pinned attempt was [workflow #158](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49109864293), on source commit `8181032f1a5beaef640e31cea8fed2f3d0bdb766`. The forbidden-placeholder/user-axiom scan passed. The complete `lake build` failed due to a non-definitional equality in the product-integrability comparison, a repeated exponential rewrite, and a heartbeat timeout in the last density comparison.
+## 4. What still remains to prove
 
-The first repair, source commit `5291dc5d17efbc602d4fdf61d9fe2dd8e8581a9e`, normalized the product-integrability equality, applied each exponential rewrite once, and simplified the final equality. Full pinned [workflow #160](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49112932750) on source commit `9f1fc97039b892a3b56138fa0b0efe43c4e23384` passed the forbidden-placeholder/user-axiom scan but failed during `lake build` at the final density-to-majorant equality. The preceding radial and Gaussian comparisons had progressed to that last identification.
+1. Transfer the exact transformed-density integrability result to the global hypersurface volume, with all coordinate-domain and measure hypotheses explicit.
+2. Prove **strict positivity** of the critical total volume using a positive lower bound on a nonempty open parameter region.
+3. For each a > 1, prove a uniform positive lower bound for the radial determinant on a compact meridian interval and a sufficiently distant transverse tail. Integrate over that unbounded tail to prove infinite total volume for every finite n >= 1.
+4. Formalize global injectivity and smooth extension over the hyperbolic centre. Treat the negative meridian branch as a separate exact-reflection extension; volume doubling is conditional on that mirror construction and cannot replace the volume proof.
+5. Only after these geometric results, investigate curvature invariants, geodesic completeness, and any global spacetime foliation.
 
-A second proof-script revision was committed as `52b5c8b277983e268a92355cf3c2824a74b9ee6c`. Full pinned Lean [workflow #161](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49113220876) passed the forbidden-placeholder/user-axiom scan but failed during `lake build`: the inverse-power rewrite was applied to the radial-root expression, which already used division notation. The current correction is source commit `fb98b7834fcd0e683719fef9b16761a4fe94fea9`. It removes that misplaced rewrite from the radial-root stage and retains inverse-power conversions only in the final comparison after the volume majorant is unfolded. A fresh full pinned build on this exact revision had not yet been reported when this record was updated. The two intermediate lemmas remain **WORKING / UNVERIFIED**.
+The global results TAPER-005 and TAPER-006 remain **PARTIAL**. TAPER-007 remains partial, and TAPER-008 remains open.
 
-## 5. Remaining proof programme
+## 5. Scope distinction
 
-1. Obtain a passing full pinned Lean build for the majorant-integrability and pointwise-density-bound declarations. Fix any remaining compiler errors without weakening the theorem statements or adding proof placeholders.
-2. Combine the exact pointwise density bound with product integrability to prove finite critical total volume.
-3. Prove strict positivity of the critical total volume using a positive lower bound on an open parameter region.
-4. For every a > 1, prove a positive lower bound for the radial determinant on a compact meridian interval and a sufficiently distant transverse tail. Integrate this bound to prove infinite total volume for every finite n >= 1.
-5. Formalize global injectivity and smooth extension over the hyperbolic centre. Treat the negative meridian branch as a separate exact-reflection extension; volume doubling is conditional on that mirror construction and must not be used to replace the volume proof.
-6. Only after these geometric results, investigate curvature invariants, geodesic completeness, and any global spacetime foliation.
+DOC-0006 remains the selected active geometric construction in the project README. Its local induced-metric identity is Lean-verified, while global radius and three-dimensional volume-integral claims remain PARTIAL; the global non-intersecting family remains OPEN.
 
-## 6. Status rule
-
-DOC-0007 remains **PARTIAL** until the exact finite-positive critical-volume and infinite supercritical-volume theorems, with all definitions and hypotheses, are included in Lean and the complete pinned project passes the placeholder scan and `lake build` on the same source commit. A successful LaTeX/PDF build, an analytic argument in the manuscript, or a successful build of helper lemmas alone does not qualify as Lean verification.
+DOC-0007 is a separate provisional higher-dimensional candidate and the focus of current proof-development work in PR #25. Work on DOC-0007 does not change DOC-0006's status. No claim of novelty or completed Einstein-equation cosmological solution is made.
