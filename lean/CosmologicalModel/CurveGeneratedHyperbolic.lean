@@ -1349,6 +1349,5 @@ theorem criticalTransformedVolumeDensity_le_majorant
                 congr 1
                 ring
               rw [hExpHalf]
-              ring
 
 end CosmologicalModel.CurveGeneratedHyperbolic
