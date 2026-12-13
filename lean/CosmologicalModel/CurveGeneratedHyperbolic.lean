@@ -1547,7 +1547,7 @@ theorem criticalTransformedTotalVolume_pos {n : ℝ} (hn : 1 ≤ n) :
     have hpoint : ((2 : ℝ), (1 : ℝ)) ∈ s := by
       norm_num [s]
     have hpositive : 0 < MeasureTheory.volume s :=
-      hopen.measure_pos MeasureTheory.volume ⟨(2 : ℝ, 1 : ℝ), hpoint⟩
+      hopen.measure_pos MeasureTheory.volume ⟨(2, 1), hpoint⟩
     exact lt_of_lt_of_le hpositive
       (MeasureTheory.measure_mono (by
         intro p hp
