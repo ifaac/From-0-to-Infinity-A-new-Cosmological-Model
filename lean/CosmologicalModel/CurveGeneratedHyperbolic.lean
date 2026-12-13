@@ -941,7 +941,7 @@ theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
   rw [hfun]
   convert ((hP₁.add hP₂).add hP₃).add hP₄ using 1
   ext p
-  rfl
+  simp [criticalVolumeMajorant] <;> ring_nf
 
 
 
@@ -1340,8 +1340,8 @@ theorem criticalTransformedVolumeDensity_le_majorant
               (w ^ (n - 1) * Real.exp ((n - 1) * w - w ^ 2))
             + (1 / u ^ 4) *
               (2 * (w ^ (n + 1) * Real.exp ((n - 1) * w - w ^ 2))) := by
-                rw [hExp1, hExp1, hExp2, hExp2, hwPower1, hwPower2]
+                rw [hExp1, hExp2, hwPower1, hwPower2]
         _ = criticalVolumeMajorant n u w := by
-              rfl
+              simp [criticalVolumeMajorant] <;> ring_nf
 
 end CosmologicalModel.CurveGeneratedHyperbolic
