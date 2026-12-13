@@ -2773,8 +2773,8 @@ The following tangent vectors are its coordinate derivatives.
 noncomputable def spatialImmersion3D (a u r theta : ℝ) :
     ℝ × (ℝ × (ℝ × ℝ)) :=
   (u * Real.cosh r,
-    (Real.cos theta * u * Real.sinh r,
-      (Real.sin theta * u * Real.sinh r, surfaceHeight a u r)))
+    (u * Real.sinh r * Real.cos theta,
+      (u * Real.sinh r * Real.sin theta, surfaceHeight a u r)))
 
 /-- Minkowski inner product on four-coordinate vectors, with signature
 (-,+,+,+). -/
@@ -2787,15 +2787,15 @@ def minkowskiInnerProduct3D
 noncomputable def spatialImmersionTangentU3D
     (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
   (Real.cosh r,
-    (Real.cos theta * Real.sinh r,
-      (Real.sin theta * Real.sinh r, heightU a u r)))
+    (Real.sinh r * Real.cos theta,
+      (Real.sinh r * Real.sin theta, heightU a u r)))
 
 /-- Coordinate tangent in the hyperbolic-r direction. -/
 noncomputable def spatialImmersionTangentR3D
     (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
   (u * Real.sinh r,
-    (u * Real.cos theta * Real.cosh r,
-      (u * Real.sin theta * Real.cosh r, heightR a u r)))
+    (u * Real.cosh r * Real.cos theta,
+      (u * Real.cosh r * Real.sin theta, heightR a u r)))
 
 /-- Coordinate tangent in the angular direction. -/
 noncomputable def spatialImmersionTangentTheta3D
@@ -2814,21 +2814,21 @@ theorem spatialImmersion3D_hasDerivAt_u
       (Real.cosh r) u := by
     simpa using (hasDerivAt_id u).mul_const (Real.cosh r)
   have hX : HasDerivAt
-      (fun v : ℝ => (Real.cos theta * v) * Real.sinh r)
-      (Real.cos theta * Real.sinh r) u := by
-    simpa [id] using ((hasDerivAt_id u).const_mul
-      (Real.cos theta)).mul_const (Real.sinh r)
+      (fun v : ℝ => (v * Real.sinh r) * Real.cos theta)
+      (Real.sinh r * Real.cos theta) u := by
+    convert ((hasDerivAt_id u).mul_const (Real.sinh r)).mul_const
+      (Real.cos theta) using 1 <;> ring
   have hY : HasDerivAt
-      (fun v : ℝ => (Real.sin theta * v) * Real.sinh r)
-      (Real.sin theta * Real.sinh r) u := by
-    simpa [id] using ((hasDerivAt_id u).const_mul
-      (Real.sin theta)).mul_const (Real.sinh r)
+      (fun v : ℝ => (v * Real.sinh r) * Real.sin theta)
+      (Real.sinh r * Real.sin theta) u := by
+    convert ((hasDerivAt_id u).mul_const (Real.sinh r)).mul_const
+      (Real.sin theta) using 1 <;> ring
   have hZ := surfaceHeight_hasDerivAt_u
     (a := a) (u := u) (r := r) ha hu hdom
   change HasDerivAt
     (fun v : ℝ => (v * Real.cosh r,
-      ((v * Real.cos theta) * Real.sinh r,
-        ((v * Real.sin theta) * Real.sinh r, surfaceHeight a v r))))
+      ((v * Real.sinh r) * Real.cos theta,
+        ((v * Real.sinh r) * Real.sin theta, surfaceHeight a v r))))
     (spatialImmersionTangentU3D a u r theta) u
   exact hT.prodMk (hX.prodMk (hY.prodMk hZ))
 
@@ -2841,19 +2841,21 @@ theorem spatialImmersion3D_hasDerivAt_r
       (u * Real.sinh r) r :=
     (Real.hasDerivAt_cosh r).const_mul u
   have hX : HasDerivAt
-      (fun v : ℝ => (u * Real.cos theta) * Real.sinh v)
-      (u * Real.cos theta * Real.cosh r) r :=
-    (Real.hasDerivAt_sinh r).const_mul (u * Real.cos theta)
+      (fun v : ℝ => (u * Real.sinh v) * Real.cos theta)
+      (u * Real.cosh r * Real.cos theta) r := by
+    simpa using ((Real.hasDerivAt_sinh r).const_mul u).mul_const
+      (Real.cos theta)
   have hY : HasDerivAt
-      (fun v : ℝ => (u * Real.sin theta) * Real.sinh v)
-      (u * Real.sin theta * Real.cosh r) r :=
-    (Real.hasDerivAt_sinh r).const_mul (u * Real.sin theta)
+      (fun v : ℝ => (u * Real.sinh v) * Real.sin theta)
+      (u * Real.cosh r * Real.sin theta) r := by
+    simpa using ((Real.hasDerivAt_sinh r).const_mul u).mul_const
+      (Real.sin theta)
   have hZ := surfaceHeight_hasDerivAt_r
     (a := a) (u := u) (r := r)
   change HasDerivAt
     (fun v : ℝ => (u * Real.cosh v,
-      ((Real.cos theta * u) * Real.sinh v,
-        ((Real.sin theta * u) * Real.sinh v, surfaceHeight a u v))))
+      ((u * Real.sinh v) * Real.cos theta,
+        ((u * Real.sinh v) * Real.sin theta, surfaceHeight a u v))))
     (spatialImmersionTangentR3D a u r theta) r
   exact hT.prodMk (hX.prodMk (hY.prodMk hZ))
 
