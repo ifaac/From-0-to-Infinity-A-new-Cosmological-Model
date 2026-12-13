@@ -912,20 +912,17 @@ theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
   have hP₄ := integrableOn_mul_separable_Ioi hU₄ hW₄'
   have hfun :
       (fun p : ℝ × ℝ => criticalVolumeMajorant n p.1 p.2) =
-        (((fun p : ℝ × ℝ =>
-            Real.sqrt (slopeExcess 1 p.1) *
-              (Real.sqrt 2 * (p.2 ^ (n - 1) *
-                Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2))))
-          + (fun p : ℝ × ℝ =>
-              p.1 ^ (-2 : ℝ) *
-                (2 * (p.2 ^ n *
-                  Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))))
-          + (fun p : ℝ × ℝ =>
-              slopeExcess 1 p.1 *
-                (p.2 ^ (n - 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))
-          + (fun p : ℝ × ℝ =>
-              p.1 ^ (-4 : ℝ) *
-                (2 * (p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2))) := by
+        (fun p : ℝ × ℝ =>
+          Real.sqrt (slopeExcess 1 p.1) *
+            (Real.sqrt 2 * (p.2 ^ (n - 1) *
+              Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))
+          + p.1 ^ (-2 : ℝ) *
+            (2 * (p.2 ^ n *
+              Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))
+          + slopeExcess 1 p.1 *
+            (p.2 ^ (n - 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2))
+          + p.1 ^ (-4 : ℝ) *
+            (2 * (p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))) := by
     funext p
     rfl
   rw [hfun]
@@ -974,7 +971,8 @@ theorem radialIncrement_one_upper_bound {u w : ℝ} (hu : 1 < u) :
     _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by
       calc
         slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u)
-            ≤ (2 * w ^ 2) * (profileGap 1 u / u) + slopeExcess 1 u := by ring
+            ≤ (2 * w ^ 2) * (profileGap 1 u / u) + slopeExcess 1 u := by
+              exact le_of_eq (by ring)
         _ ≤ (2 * w ^ 2) * (1 / u ^ 4) + slopeExcess 1 u :=
           add_le_add_right
             (mul_le_mul_of_nonneg_left hquot' (by positivity))
@@ -1161,7 +1159,7 @@ theorem sqrt_criticalRadialFactor_le_rootMajorant {u w : ℝ}
         mul_le_mul_of_nonneg_left hbUpper (le_of_lt hApos)
       _ = Real.exp (-(w ^ 2)) *
           (k + 2 * w ^ 2 / u ^ 4) := by rw [hAexp]
-  have hbasic := sqrt_criticalRadialFactor_le_basic hu
+  have hbasic := sqrt_criticalRadialFactor_le_basic (u := u) (w := w) hu
   calc
     Real.sqrt (criticalRadialFactor u w)
         ≤ Real.sqrt (2 * A * b) + A * b := by
@@ -1197,7 +1195,7 @@ theorem milne_radiusFactor_rpow_le {n u w : ℝ}
     _ = w ^ (n - 1) * Real.exp ((n - 1) * w) := by
           rw [Real.mul_rpow hw hexp, ← Real.exp_mul]
           congr 1
-          ring
+          ring_nf
 
 
 end CosmologicalModel.CurveGeneratedHyperbolic
