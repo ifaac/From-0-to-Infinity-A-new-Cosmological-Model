@@ -2221,7 +2221,7 @@ theorem spatialMetric3DQuadraticForm_pos
     0 < spatialMetric3DQuadraticForm a u r du dr dtheta := by
   by_cases hradial : du ≠ 0 ∨ dr ≠ 0
   · have hradialPos :=
-      radialBlockQuadraticForm_pos ha hu hdom hradial
+      radialBlockQuadraticForm_pos (a := a) (u := u) (r := r)\n        (x := du) (y := dr) ha hu hdom hradial
     have hangularNonneg :
         0 ≤ (u * Real.sinh r) ^ 2 * dtheta ^ 2 := by
       positivity
@@ -2257,7 +2257,7 @@ theorem spatialVolumeDensity3D_pos
     {a u r : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
     (hdom : 1 < a * u ^ 2) (hsinh : 0 < Real.sinh r) :
     0 < spatialVolumeDensity3D a u r := by
-  have hdet := radialGramDeterminant_pos ha hu hdom
+  have hdet := radialGramDeterminant_pos (a := a) (u := u) (r := r) ha hu hdom
   unfold spatialVolumeDensity3D
   exact mul_pos (Real.sqrt_pos.2 hdet) (mul_pos hu hsinh)
 
