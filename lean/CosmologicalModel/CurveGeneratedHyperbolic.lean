@@ -740,4 +740,17 @@ theorem integrableOn_mul_separable_Ioi {a b : ℝ} {f g : ℝ → ℝ}
     ← MeasureTheory.Measure.prod_restrict]
   exact hf.mul_prod hg
 
+/-- The inverse-square meridian weight is integrable on the critical branch. -/
+theorem inverseSquare_integrableOn :
+    MeasureTheory.IntegrableOn (fun u : ℝ => u ^ (-2 : ℝ))
+      (Set.Ioi 1) MeasureTheory.volume := by
+  exact integrableOn_Ioi_rpow_of_lt (by norm_num) (by norm_num)
+
+/-- The inverse-fourth-power meridian weight is integrable on the critical branch. -/
+theorem inverseFourth_integrableOn :
+    MeasureTheory.IntegrableOn (fun u : ℝ => u ^ (-4 : ℝ))
+      (Set.Ioi 1) MeasureTheory.volume := by
+  exact integrableOn_Ioi_rpow_of_lt (by norm_num) (by norm_num)
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
