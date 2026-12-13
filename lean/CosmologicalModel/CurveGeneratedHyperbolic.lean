@@ -4476,7 +4476,10 @@ theorem extrinsicCurvature3DUU_eq_timeDerivative
   have hconst : HasDerivAt (fun _ : ℝ => (1 : ℝ)) 0 t :=
     hasDerivAt_const t _
   have hdiff := hpow.sub hconst
-  have hderiv := hdiff.deriv
+  have hderiv :
+      deriv (fun s : ℝ => heightU (a s) u r ^ 2 - 1) t =
+        2 * heightU (a t) u r * v := by
+    simpa using hdiff.deriv
   unfold extrinsicCurvature3DUU
   rw [hderiv]
   ring
@@ -4490,7 +4493,10 @@ theorem extrinsicCurvature3DUR_eq_timeDerivative
     extrinsicCurvature3DUR a t u r =
       (v * heightR (a t) u r + heightU (a t) u r * w) / 2 := by
   have hprod := hU.mul hR
-  have hderiv := hprod.deriv
+  have hderiv :
+      deriv (fun s : ℝ => heightU (a s) u r * heightR (a s) u r) t =
+        v * heightR (a t) u r + heightU (a t) u r * w := by
+    simpa using hprod.deriv
   unfold extrinsicCurvature3DUR
   rw [hderiv]
   ring
@@ -4507,7 +4513,10 @@ theorem extrinsicCurvature3DRR_eq_timeDerivative
   have hconst : HasDerivAt (fun _ : ℝ => u ^ 2) 0 t :=
     hasDerivAt_const t _
   have hadd := hconst.add hpow
-  have hderiv := hadd.deriv
+  have hderiv :
+      deriv (fun s : ℝ => u ^ 2 + heightR (a s) u r ^ 2) t =
+        2 * heightR (a t) u r * w := by
+    simpa using hadd.deriv
   unfold extrinsicCurvature3DRR
   rw [hderiv]
   ring
@@ -4538,7 +4547,8 @@ theorem extrinsicCurvature3DRadialDeterminant_nonpos
         extrinsicCurvature3DRR a t u r
       - extrinsicCurvature3DUR a t u r ^ 2 ≤ 0 := by
   rw [extrinsicCurvature3DRadialDeterminant_eq_negative_square hU hR]
-  positivity
+  nlinarith [sq_nonneg
+    (v * heightR (a t) u r - heightU (a t) u r * w)]
 
 /-- The determinant of the mixed-index radial ADM curvature operator
 H^{-1} K is nonpositive on the admissible interior chart. -/
@@ -4590,14 +4600,15 @@ theorem admRequiredEnergyDensity3D_neg_of_spatialGauss_neg
     (hGauss : spatialGaussScalar3D (a t) u r theta < 0) :
     admRequiredEnergyDensity3D a t u r theta < 0 := by
   have hconstraint :=
-    admHamiltonianConstraintScalar3D_le_spatialGauss ha hu hdom hU hR
+    admHamiltonianConstraintScalar3D_le_spatialGauss
+      (theta := theta) ha hu hdom hU hR
   have hden : 0 < 16 * Real.pi := by positivity
   unfold admRequiredEnergyDensity3D
   have hnegative :
       admHamiltonianConstraintScalar3D a t u r theta /
           (16 * Real.pi) < 0 :=
     div_neg (lt_of_le_of_lt hconstraint hGauss) hden
-  exact hnegative
+  simpa [admRequiredEnergyDensity3D] using hnegative
 
 
 end CosmologicalModel.CurveGeneratedHyperbolic
