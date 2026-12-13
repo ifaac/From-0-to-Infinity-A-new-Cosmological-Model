@@ -3587,7 +3587,8 @@ theorem heightR_hasDerivAt_r {a u r : ℝ} :
       (2 * u ^ 2 * profileGap a u * taperWeight u r *
         (1 - 2 * (u * r) ^ 2)) r := by
   have harg : HasDerivAt (taperArgument u) u r := by
-    simpa [taperArgument] using (hasDerivAt_id r).const_mul u
+    change HasDerivAt (fun s : ℝ => u * s) u r
+    exact (hasDerivAt_id r).const_mul u
   have hprod :=
     (taperWeight_hasDerivAt_r u r).mul harg
   have hscale :=
