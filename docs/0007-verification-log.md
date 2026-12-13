@@ -2,11 +2,11 @@
 
 **Project:** From Zero to Infinity: A New Cosmological Model  
 **Date:** 13 December 2026  
-**Project geometry status:** DOC-0006 remains the selected active spherical construction.  
+**Active geometry:** DOC-0007 Gaussian-tapered hyperbolic spacelike hypersurfaces.  
 **Current proof-development focus:** DOC-0007, PR [#25](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/pull/25)  
 **Overall DOC-0007 status: PARTIAL**
 
-> This is a verification record, not a proof of the complete global volume classification. DOC-0007 remains a separate provisional candidate; it does not replace the selected DOC-0006 construction.
+> This is a verification record, not a proof of the complete global volume classification. DOC-0007 is the active geometric construction; the total-volume dichotomy remains PARTIAL.
 
 ## 1. Mathematical target
 
@@ -58,8 +58,4 @@ These three results are Lean-verified on the PR branch, but have not yet been me
 
 The global results TAPER-005 and TAPER-006 remain **PARTIAL**. TAPER-007 remains partial, and TAPER-008 remains open.
 
-## 5. Scope distinction
-
-DOC-0006 remains the selected active geometric construction in the project README. Its local induced-metric identity is Lean-verified, while global radius and three-dimensional volume-integral claims remain PARTIAL; the global non-intersecting family remains OPEN.
-
-DOC-0007 is a separate provisional higher-dimensional candidate and the focus of current proof-development work in PR #25. Work on DOC-0007 does not change DOC-0006's status. No claim of novelty or completed Einstein-equation cosmological solution is made.
+No claim of novelty or completed Einstein-equation cosmological solution is made.
