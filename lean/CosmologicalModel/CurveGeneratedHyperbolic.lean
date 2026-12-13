@@ -845,8 +845,23 @@ theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
   have hP₂ := integrableOn_mul_separable_Ioi hU₂ hW₂'
   have hP₃ := integrableOn_mul_separable_Ioi hU₃ hW₃
   have hP₄ := integrableOn_mul_separable_Ioi hU₄ hW₄'
-  simpa [criticalVolumeMajorant] using
-    hP₁.add (hP₂.add (hP₃.add hP₄))
+  have hfun :
+      (fun p : ℝ × ℝ => criticalVolumeMajorant n p.1 p.2) =
+        (fun p : ℝ × ℝ =>
+          Real.sqrt (slopeExcess 1 p.1) *
+              (Real.sqrt 2 * (p.2 ^ (n - 1) *
+                Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))
+            + p.1 ^ (-2 : ℝ) *
+              (2 * (p.2 ^ n *
+                Real.exp ((n - 1) * p.2 - (1 / 2 : ℝ) * p.2 ^ 2)))
+            + slopeExcess 1 p.1 *
+              (p.2 ^ (n - 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2))
+            + p.1 ^ (-4 : ℝ) *
+              (2 * (p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))) := by
+    funext p
+    rfl
+  rw [hfun]
+  exact ((hP₁.add hP₂).add hP₃).add hP₄
 
 
 
@@ -1034,8 +1049,14 @@ theorem sqrt_criticalRadialFactor_le_rootMajorant {u w : ℝ}
     have hlast : (2 * w / u ^ 2) ^ 2 = 4 * w ^ 2 / u ^ 4 := by
       field_simp [ne_of_gt hu0]
       <;> ring
+    have hbUpper2 :
+        2 * b ≤ 2 * k + 4 * w ^ 2 / u ^ 4 := by
+      calc
+        2 * b ≤ 2 * (k + 2 * w ^ 2 / u ^ 4) :=
+          mul_le_mul_of_nonneg_left hbUpper (by norm_num)
+        _ = 2 * k + 4 * w ^ 2 / u ^ 4 := by ring
     calc
-      2 * b ≤ 2 * k + 4 * w ^ 2 / u ^ 4 := by nlinarith [hbUpper]
+      2 * b ≤ 2 * k + 4 * w ^ 2 / u ^ 4 := hbUpper2
       _ = Real.sqrt (2 * k) ^ 2 + (2 * w / u ^ 2) ^ 2 := by
         rw [hsqrt, hlast]
       _ ≤ Real.sqrt (2 * k) ^ 2
