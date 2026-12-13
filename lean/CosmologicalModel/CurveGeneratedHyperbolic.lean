@@ -4631,7 +4631,7 @@ negative using rational bounds on the profile radicals and on exp(-4).
 The proof uses the Gauss-equation expression already defined above.
 -/
 
-/-- At (a,u,r) = (2,2,1), the radial profile data admit the following
+/-- At (a,u,r) = (2,2,1), the radial profile data satisfy the following
 strict rational bounds. -/
 theorem sampleProfileData_bounds :
     (14 / 5 : ℝ) < curveProfile 2 2
