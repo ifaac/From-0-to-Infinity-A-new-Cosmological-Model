@@ -736,7 +736,7 @@ theorem integrableOn_mul_separable_Ioi {a b : ℝ} {f g : ℝ → ℝ}
     MeasureTheory.IntegrableOn
       (fun p : ℝ × ℝ => f p.1 * g p.2)
       (Set.Ioi a ×ˢ Set.Ioi b) MeasureTheory.volume := by
-  rw [MeasureTheory.IntegrableOn, MeasureTheory.MeasureTheory.Measure.volume_eq_prod ℝ ℝ,
+  rw [MeasureTheory.IntegrableOn, MeasureTheory.Measure.volume_eq_prod ℝ ℝ,
     ← MeasureTheory.Measure.prod_restrict]
   exact hf.mul_prod hg
 
@@ -1595,7 +1595,7 @@ theorem criticalOriginalVolumeDensity_integrableOn
   have hTOn : MeasureTheory.IntegrableOn fT s MeasureTheory.volume := by
     simpa [fT, s] using criticalTransformedVolumeDensity_integrableOn hn
   have hT : MeasureTheory.Integrable fT (μ.prod ν) := by
-    rw [MeasureTheory.Measure.volume_eq_prod, ← Measure.prod_restrict] at hTOn
+    rw [MeasureTheory.Measure.volume_eq_prod, ← MeasureTheory.Measure.prod_restrict] at hTOn
     simpa [μ, ν, s] using hTOn
   have hSlices : ∀ᵐ u ∂μ,
       MeasureTheory.Integrable (fun r : ℝ => fO (u, r)) ν := by
@@ -1683,12 +1683,12 @@ theorem criticalOriginalTotalVolume_eq_transformed
   have hO : MeasureTheory.Integrable fO (μ.prod ν) := by
     have h := criticalOriginalVolumeDensity_integrableOn (n := n) hn
     rw [MeasureTheory.IntegrableOn, MeasureTheory.Measure.volume_eq_prod,
-      ← Measure.prod_restrict] at h
+      ← MeasureTheory.Measure.prod_restrict] at h
     simpa [fO, μ, ν, s] using h
   have hT : MeasureTheory.Integrable fT (μ.prod ν) := by
     have h := criticalTransformedVolumeDensity_integrableOn (n := n) hn
     rw [MeasureTheory.IntegrableOn, MeasureTheory.Measure.volume_eq_prod,
-      ← Measure.prod_restrict] at h
+      ← MeasureTheory.Measure.prod_restrict] at h
     simpa [fT, μ, ν, s] using h
   have hIter :
       (fun u : ℝ => ∫ r, fO (u, r) ∂ν) =ᵐ[μ]
@@ -1702,7 +1702,7 @@ theorem criticalOriginalTotalVolume_eq_transformed
     criticalOriginalTotalVolume n =
         ∫ p, fO p ∂(μ.prod ν) := by
       dsimp [criticalOriginalTotalVolume]
-      rw [MeasureTheory.Measure.volume_eq_prod, ← Measure.prod_restrict]
+      rw [MeasureTheory.Measure.volume_eq_prod, ← MeasureTheory.Measure.prod_restrict]
       rfl
     _ = ∫ u, ∫ r, fO (u, r) ∂ν ∂μ :=
       MeasureTheory.integral_prod fO hO
@@ -1711,7 +1711,7 @@ theorem criticalOriginalTotalVolume_eq_transformed
     _ = criticalTransformedTotalVolume n := by
       symm
       dsimp [criticalTransformedTotalVolume, fT]
-      rw [MeasureTheory.Measure.volume_eq_prod, ← Measure.prod_restrict]
+      rw [MeasureTheory.Measure.volume_eq_prod, ← MeasureTheory.Measure.prod_restrict]
       exact MeasureTheory.integral_prod fT hT
 
 /-- The original-coordinate critical total volume is strictly positive.
