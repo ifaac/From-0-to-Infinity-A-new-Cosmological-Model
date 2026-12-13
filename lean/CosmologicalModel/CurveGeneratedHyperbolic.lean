@@ -4724,7 +4724,8 @@ theorem sampleTaperWeight_le :
   rw [show -(2 * 1 : ℝ) ^ 2 = (-4 : ℝ) by norm_num]
   change Real.exp (-4) ≤ (1 / 16 : ℝ)
   rw [Real.exp_neg]
-  exact one_div_le_one_div_of_le (by norm_num) he4Lower
+  simpa [one_div] using
+    (one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 16) he4Lower)
 
 /-- The radial logarithmic derivative of the angular hyperbolic factor
 satisfies cosh(1) < 2 sinh(1). -/
@@ -4749,7 +4750,7 @@ theorem sampleCosh_lt_twoSinh :
 negative.  This is a pointwise geometric obstruction for the synchronous
 height-driven spacetime ansatz: its Hamiltonian-constraint density is
 therefore negative at this point for every differentiable time history. -/
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1000000
 theorem spatialGaussScalar3D_sample_negative :
     spatialGaussScalar3D 2 2 1 0 < 0 := by
   obtain ⟨hcpLo, hcpHi, hsqrtLo, hsqrtHi, hpdLo, hpdHi,
@@ -4802,8 +4803,12 @@ theorem spatialGaussScalar3D_sample_negative :
       nlinarith [hkHi, hgHi]
     have hsumPos : 0 < k + 4 * g := by positivity
     have hproduct :
-        w * (k + 4 * g) ≤ (1 / 16 : ℝ) * (9 / 50 : ℝ) :=
-      mul_le_mul hwLe (le_of_lt hsum) (by norm_num) (le_of_lt hsumPos)
+        w * (k + 4 * g) ≤ (1 / 16 : ℝ) * (9 / 50 : ℝ) := by
+      calc
+        w * (k + 4 * g) ≤ (1 / 16 : ℝ) * (k + 4 * g) :=
+          mul_le_mul_of_nonneg_right hwLe hsumPos.le
+        _ ≤ (1 / 16 : ℝ) * (9 / 50 : ℝ) :=
+          mul_le_mul_of_nonneg_left (le_of_lt hsum) (by norm_num)
     nlinarith [hproduct, hsqrtHi]
   have hhrPos : 0 < hr := by
     change 0 < heightR 2 2 1
@@ -4905,17 +4910,19 @@ theorem spatialGaussScalar3D_sample_negative :
     (4 + hr ^ 2) * (w * A)
       - 2 * hu * hr * (w * B) + (hu ^ 2 - 1) * C
   have hFirst : (4 + hr ^ 2) * (w * A) ≤ 0 := by
+    have hAnonpos : A ≤ 0 := by linarith [hA]
     have hwA : w * A ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos hwPos.le hA.le
+      mul_nonpos_of_nonneg_of_nonpos hwPos.le hAnonpos
     exact mul_nonpos_of_nonneg_of_nonpos (by positivity) hwA
   have hsqrtSq : (Real.sqrt 2) ^ 2 = 2 :=
     Real.sq_sqrt (by norm_num)
   have hH11 : 1 ≤ hu ^ 2 - 1 := by
     nlinarith [hhuLower, hsqrtSq]
   have hLast : (hu ^ 2 - 1) * C ≤ C := by
+    have hCnonpos : C ≤ 0 := by linarith [hC]
     calc
       (hu ^ 2 - 1) * C ≤ 1 * C :=
-        mul_le_mul_of_nonpos_right hH11 hC.le
+        mul_le_mul_of_nonpos_right hH11 hCnonpos
       _ = C := by ring
   have hcrossBound :
       -2 * hu * hr * (w * B) < (3 / 50 : ℝ) := by
@@ -4932,7 +4939,7 @@ theorem spatialGaussScalar3D_sample_negative :
     have hhrwB :
         hr * (w * (-B)) ≤
           (3 / 200 : ℝ) * ((1 / 16 : ℝ) * (33 / 25 : ℝ)) := by
-      exact mul_le_mul hhrHi.le hwBbound hhrPos.le hwBpos.le
+      exact mul_le_mul hhrHi.le hwBbound hwBpos.le hhrPos.le
     have htwoHu : 2 * hu < 3 := by linarith [hhuHi]
     have hprod :
         2 * hu * hr * (w * (-B)) <
@@ -4965,7 +4972,8 @@ theorem spatialGaussScalar3D_sample_negative :
       dsimp [E, hu, hr]
       ring
     rw [hnum]
-    exact div_neg (mul_neg_of_pos_of_neg hnPos hENeg) hDPos
+    apply (div_lt_iff₀ hDPos).2
+    simpa using (mul_neg_of_pos_of_neg hnPos hENeg)
   have hcoshSinh : Real.cosh 1 < 2 * Real.sinh 1 :=
     sampleCosh_lt_twoSinh
   have hsinhPos : 0 < Real.sinh 1 :=
