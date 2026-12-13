@@ -4623,4 +4623,366 @@ theorem admRequiredEnergyDensity3D_neg_of_spatialGauss_neg
   simpa [admRequiredEnergyDensity3D] using hnegative
 
 
+/-! ## A concrete negative-curvature point
+
+The following point is on the physical three-dimensional spatial chart:
+(a,u,r,theta) = (2,2,1,0).  Its scalar curvature is proved strictly
+negative using rational bounds on the profile radicals and on exp(-4).
+The proof uses the Gauss-equation expression already defined above.
+-/
+
+/-- At (a,u,r) = (2,2,1), the radial profile data admit the following
+strict rational bounds. -/
+theorem sampleProfileData_bounds :
+    (14 / 5 : ℝ) < curveProfile 2 2
+      ∧ curveProfile 2 2 < 281 / 100
+      ∧ (7 / 5 : ℝ) < Real.sqrt 2
+      ∧ Real.sqrt 2 < 283 / 200
+      ∧ (36 / 25 : ℝ) < profileDerivative 2 2
+      ∧ profileDerivative 2 2 < 73 / 50
+      ∧ (1 / 40 : ℝ) < slopeExcess 2 2
+      ∧ slopeExcess 2 2 < 3 / 50
+      ∧ profileDerivativeSecond 2 2 < -(3 / 50) := by
+  have hcpPos : 0 < curveProfile 2 2 := by
+    apply Real.sqrt_pos.2
+    unfold curveProfile
+    norm_num
+  have hcpSq : curveProfile 2 2 ^ 2 = (63 / 8 : ℝ) := by
+    unfold curveProfile
+    rw [Real.sq_sqrt]
+    norm_num
+    positivity
+  have hsqrtSq : (Real.sqrt 2) ^ 2 = 2 := by
+    exact Real.sq_sqrt (by norm_num)
+  have hcpLo : (14 / 5 : ℝ) < curveProfile 2 2 := by
+    nlinarith [hcpSq, hcpPos]
+  have hcpHi : curveProfile 2 2 < (281 / 100 : ℝ) := by
+    nlinarith [hcpSq, hcpPos]
+  have hsqrtLo : (7 / 5 : ℝ) < Real.sqrt 2 := by
+    nlinarith [hsqrtSq, Real.sqrt_nonneg (2 : ℝ)]
+  have hsqrtHi : Real.sqrt 2 < (283 / 200 : ℝ) := by
+    nlinarith [hsqrtSq, Real.sqrt_nonneg (2 : ℝ)]
+  have hpdEq :
+      profileDerivative 2 2 =
+        (65 / 16 : ℝ) / curveProfile 2 2 := by
+    unfold profileDerivative
+    norm_num
+  have hpdLo : (36 / 25 : ℝ) < profileDerivative 2 2 := by
+    rw [hpdEq]
+    apply (lt_div_iff₀ hcpPos).2
+    nlinarith
+  have hpdHi : profileDerivative 2 2 < (73 / 50 : ℝ) := by
+    rw [hpdEq]
+    apply (div_lt_iff₀ hcpPos).2
+    nlinarith
+  have hkLo : (1 / 40 : ℝ) < slopeExcess 2 2 := by
+    unfold slopeExcess
+    nlinarith
+  have hkHi : slopeExcess 2 2 < (3 / 50 : ℝ) := by
+    unfold slopeExcess
+    nlinarith
+  have hp2Eq :
+      profileDerivativeSecond 2 2 =
+        ((61 / 32 : ℝ) * curveProfile 2 2
+          - (65 / 16 : ℝ) * profileDerivative 2 2) /
+          curveProfile 2 2 ^ 2 := by
+    unfold profileDerivativeSecond
+    norm_num
+  have hp2Hi :
+      profileDerivativeSecond 2 2 < -(3 / 50 : ℝ) := by
+    rw [hp2Eq]
+    apply (div_lt_iff₀ (pow_pos hcpPos 2)).2
+    nlinarith [hcpHi, hpdLo, hcpPos]
+  exact ⟨hcpLo, hcpHi, hsqrtLo, hsqrtHi, hpdLo, hpdHi,
+    hkLo, hkHi, hp2Hi⟩
+
+/-- The Gaussian taper at the sample point is at most 1/16. -/
+theorem sampleTaperWeight_le :
+    taperWeight 2 1 ≤ (1 / 16 : ℝ) := by
+  have he : (2 : ℝ) ≤ Real.exp 1 := by
+    have h := Real.add_one_le_exp (1 : ℝ)
+    linarith
+  have he2 : Real.exp 2 = Real.exp 1 ^ 2 := by
+    calc
+      Real.exp 2 = Real.exp (1 + 1) := by congr 1 <;> norm_num
+      _ = Real.exp 1 * Real.exp 1 := Real.exp_add 1 1
+      _ = Real.exp 1 ^ 2 := by ring
+  have he4 : Real.exp 4 = Real.exp 1 ^ 4 := by
+    calc
+      Real.exp 4 = Real.exp (2 + 2) := by congr 1 <;> norm_num
+      _ = Real.exp 2 * Real.exp 2 := Real.exp_add 2 2
+      _ = Real.exp 1 ^ 2 * Real.exp 1 ^ 2 := by rw [he2]
+      _ = Real.exp 1 ^ 4 := by ring
+  have heSq : (4 : ℝ) ≤ Real.exp 1 ^ 2 := by
+    nlinarith [sq_nonneg (Real.exp 1 - 2)]
+  have heFourth : (16 : ℝ) ≤ Real.exp 1 ^ 4 := by
+    nlinarith [sq_nonneg (Real.exp 1 ^ 2 - 4)]
+  have he4Lower : (16 : ℝ) ≤ Real.exp 4 := by
+    rw [he4]
+    exact heFourth
+  change Real.exp (-4) ≤ (1 / 16 : ℝ)
+  rw [Real.exp_neg]
+  exact one_div_le_one_div_of_le (by norm_num) he4Lower
+
+/-- The radial logarithmic derivative of the angular hyperbolic factor
+satisfies cosh(1) < 2 sinh(1). -/
+theorem sampleCosh_lt_twoSinh :
+    Real.cosh 1 < 2 * Real.sinh 1 := by
+  have he : (2 : ℝ) ≤ Real.exp 1 := by
+    have h := Real.add_one_le_exp (1 : ℝ)
+    linarith
+  have hemPos : 0 < Real.exp (-1) := Real.exp_pos _
+  have hemul : Real.exp 1 * Real.exp (-1) = 1 := by
+    rw [← Real.exp_add]
+    norm_num
+  have hemLe : Real.exp (-1) ≤ (1 / 2 : ℝ) := by
+    have hmul :=
+      mul_le_mul_of_nonneg_right he (le_of_lt hemPos)
+    rw [hemul] at hmul
+    nlinarith
+  unfold Real.cosh Real.sinh
+  nlinarith [he, hemLe]
+
+/-- At the sample point, the intrinsic spatial Gauss scalar is strictly
+negative.  This is a pointwise geometric obstruction for the synchronous
+height-driven spacetime ansatz: its Hamiltonian-constraint density is
+therefore negative at this point for every differentiable time history. -/
+theorem spatialGaussScalar3D_sample_negative :
+    spatialGaussScalar3D 2 2 1 0 < 0 := by
+  obtain ⟨hcpLo, hcpHi, hsqrtLo, hsqrtHi, hpdLo, hpdHi,
+      hkLo, hkHi, hp2Hi⟩ := sampleProfileData_bounds
+  let g : ℝ := profileGap 2 2
+  let k : ℝ := slopeExcess 2 2
+  let p2 : ℝ := profileDerivativeSecond 2 2
+  let w : ℝ := taperWeight 2 1
+  let hu : ℝ := heightU 2 2 1
+  let hr : ℝ := heightR 2 2 1
+  let n : ℝ := spatialEmbeddingNormalHeight 2 2 1
+  let A : ℝ := p2 - 14 * g - 8 * k
+  let B : ℝ := 4 * (-7 * g - 2 * k)
+  let C : ℝ := -2 * hu - 56 * g * w
+  have hgPos : 0 < g := by
+    dsimp [g]
+    exact profileGap_pos (by norm_num) (by norm_num) (by norm_num)
+  have hgHi : g < (3 / 100 : ℝ) := by
+    dsimp [g]
+    unfold profileGap asymptoticProfile
+    nlinarith
+  have hkPos : 0 < k := by
+    dsimp [k]
+    exact slopeExcess_pos (by norm_num) (by norm_num) (by norm_num)
+  have hwPos : 0 < w := by
+    dsimp [w]
+    exact taperWeight_pos 2 1
+  have hwLe : w ≤ (1 / 16 : ℝ) := by
+    dsimp [w]
+    exact sampleTaperWeight_le
+  have hri : radialIncrement 2 2 1 = k + 4 * g := by
+    dsimp [radialIncrement, taperArgument, g, k]
+    norm_num
+    <;> ring
+  have hhu : heightU 2 2 1 = Real.sqrt 2 + w * (k + 4 * g) := by
+    unfold heightU
+    rw [hri]
+    rfl
+  have hhr : heightR 2 2 1 = 8 * g * w := by
+    dsimp [heightR, taperArgument, g, w]
+    ring
+  have hhuLower : Real.sqrt 2 < hu := by
+    rw [hhu]
+    have hsum : 0 < k + 4 * g := by positivity
+    dsimp [hu]
+    nlinarith [mul_pos hwPos hsum]
+  have hhuHi : hu < (3 / 2 : ℝ) := by
+    rw [hhu]
+    have hsum : k + 4 * g < (9 / 50 : ℝ) := by
+      nlinarith [hkHi, hgHi]
+    dsimp [hu]
+    nlinarith [mul_nonneg hwLe (le_of_lt hsum), hsqrtHi]
+  have hhrPos : 0 < hr := by
+    rw [hhr]
+    positivity
+  have hhrHi : hr < (3 / 200 : ℝ) := by
+    rw [hhr]
+    nlinarith [hgHi, hwLe]
+  have hA : A < -(3 / 50 : ℝ) := by
+    dsimp [A]
+    nlinarith [hp2Hi, hgPos, hkPos]
+  have hB : -(33 / 25 : ℝ) < B ∧ B < 0 := by
+    constructor
+    · dsimp [B]
+      nlinarith [hgHi, hkHi]
+    · dsimp [B]
+      positivity
+  have hC : C < -(14 / 5 : ℝ) := by
+    dsimp [C]
+    nlinarith [hsqrtLo, hhuLower, hwPos, hgPos]
+  have hhuu : heightUU 2 2 1 = w * A := by
+    unfold heightUU
+    rw [hri]
+    change (-4 * w) * (k + 4 * g)
+        + w * (p2 + 2 * (g - 2 * k)) = w * A
+    dsimp [A]
+    ring
+  have hBuu :
+      spatialSecondFundamentalForm3DUU 2 2 1 0 = n * (w * A) := by
+    rw [spatialSecondFundamentalForm3DUU_eq, hhuu]
+    rfl
+  have hBur :
+      spatialSecondFundamentalForm3DUR 2 2 1 0 = n * (w * B) := by
+    rw [spatialSecondFundamentalForm3DUR_eq
+      (by norm_num) (by norm_num) (by norm_num)]
+    change n * (2 * 2 * 1 * w *
+      (g * (1 - 2 * 2 ^ 2 * 1 ^ 2) - 2 * k)) =
+        n * (w * B)
+    dsimp [B]
+    ring
+  have hBrr :
+      spatialSecondFundamentalForm3DRR 2 2 1 0 = n * C := by
+    rw [spatialSecondFundamentalForm3DRR_eq
+      (by norm_num) (by norm_num) (by norm_num)]
+    change n * (2 * 2 ^ 2 * g * w *
+      (1 - 2 * (2 * 1) ^ 2) - 2 * hu) = n * C
+    dsimp [C]
+    ring
+  have hDPos : 0 < radialGramDeterminant 2 2 1 :=
+    radialGramDeterminant_pos (by norm_num) (by norm_num) (by norm_num)
+  have hnPos : 0 < n := by
+    dsimp [n, spatialEmbeddingNormalHeight]
+    exact div_pos (by norm_num) (Real.sqrt_pos.2 hDPos)
+  have hAabs : (3 / 50 : ℝ) < -A := by linarith
+  have hBsq : B ^ 2 < (33 / 25 : ℝ) ^ 2 := by
+    rcases hB with ⟨hBlo, hBneg⟩
+    nlinarith
+  have hwbSq : w * B ^ 2 < (1089 / 10000 : ℝ) := by
+    have hmul := mul_lt_mul_of_nonneg_left hBsq (le_of_lt hwPos)
+    have hupper := mul_le_mul_of_nonneg_right hwLe (sq_nonneg B)
+    nlinarith
+  have hAC : (21 / 125 : ℝ) < A * C := by
+    have hA' : (3 / 50 : ℝ) < -A := by linarith
+    have hC' : (14 / 5 : ℝ) < -C := by linarith
+    have h1 : (3 / 50 : ℝ) * (14 / 5 : ℝ)
+        < (-A) * (14 / 5 : ℝ) :=
+      mul_lt_mul_of_pos_right hA' (by norm_num)
+    have h2 : (-A) * (14 / 5 : ℝ) < (-A) * (-C) :=
+      mul_lt_mul_of_pos_left hC' (by linarith)
+    nlinarith [h1, h2]
+  have hdetBPos :
+      0 < spatialSecondFundamentalForm3DUU 2 2 1 0 *
+          spatialSecondFundamentalForm3DRR 2 2 1 0
+        - spatialSecondFundamentalForm3DUR 2 2 1 0 ^ 2 := by
+    rw [hBuu, hBur, hBrr]
+    have hsmall : w * B ^ 2 < (1089 / 10000 : ℝ) := hwbSq
+    have hlarge : (21 / 125 : ℝ) < A * C := hAC
+    have hrat : (1089 / 10000 : ℝ) < (21 / 125 : ℝ) := by norm_num
+    have hcore : 0 < A * C - w * B ^ 2 := by nlinarith
+    calc
+      n * (w * A) * (n * C) - (n * (w * B)) ^ 2
+          = n ^ 2 * w * (A * C - w * B ^ 2) := by ring
+      _ > 0 := by positivity
+  have hRadialDetPos :
+      0 < spatialGaussRadialDeterminant3D 2 2 1 0 := by
+    rw [spatialGaussRadialDeterminant3D_eq_explicit
+      (by norm_num) (by norm_num) (by norm_num)]
+    exact div_pos hdetBPos hDPos
+  let E : ℝ :=
+    (4 + hr ^ 2) * (w * A)
+      - 2 * hu * hr * (w * B) + (hu ^ 2 - 1) * C
+  have hFirst : (4 + hr ^ 2) * (w * A) ≤ 0 := by
+    apply mul_nonpos_of_nonneg_of_nonpos
+    · positivity
+    · exact mul_nonpos_of_nonpos_of_nonneg hA.le hwPos.le
+  have hH11 : 1 ≤ hu ^ 2 - 1 := by
+    nlinarith [hhuLower, hsqrtSq]
+  have hLast : (hu ^ 2 - 1) * C ≤ C :=
+    mul_le_mul_of_nonpos_right hH11 hC.le
+  have hcrossBound :
+      -2 * hu * hr * (w * B) < (3 / 50 : ℝ) := by
+    have hnegB : 0 < -B := by linarith [hB.2]
+    have hwBpos : 0 < w * (-B) := mul_pos hwPos hnegB
+    have hwBbound :
+        w * (-B) ≤ (1 / 16 : ℝ) * (33 / 25 : ℝ) := by
+      exact mul_le_mul_of_nonneg_left
+        (le_of_lt (by linarith [hB.1])) (le_of_lt hwPos) |>.trans
+          (by norm_num)
+    have hhrwB :
+        hr * (w * (-B)) ≤
+          (3 / 200 : ℝ) * ((1 / 16 : ℝ) * (33 / 25 : ℝ)) := by
+      exact mul_le_mul hhrHi.le hwBbound hhrPos.le hwBpos.le
+    have htwoHu : 2 * hu < 3 := by linarith [hhuHi]
+    have hprod :
+        2 * hu * hr * (w * (-B)) <
+          3 * ((3 / 200 : ℝ) * ((1 / 16 : ℝ) * (33 / 25 : ℝ))) := by
+      calc
+        2 * hu * hr * (w * (-B))
+            ≤ 3 * (hr * (w * (-B))) := by
+              exact mul_le_mul_of_nonneg_right htwoHu.le
+                (le_of_lt (mul_pos hhrPos hwBpos))
+        _ ≤ 3 * ((3 / 200 : ℝ) * ((1 / 16 : ℝ) * (33 / 25 : ℝ))) := by
+              nlinarith [hhrwB]
+    change 2 * hu * hr * (w * (-B)) < (3 / 50 : ℝ)
+    nlinarith
+  have hENeg : E < 0 := by
+    dsimp [E]
+    linarith [hFirst, hLast, hcrossBound, hC]
+  have hTraceNeg :
+      spatialGaussRadialTrace3D 2 2 1 0 < 0 := by
+    rw [spatialGaussRadialTrace3D_eq_explicit 2 2 1 0,
+      hBuu, hBur, hBrr]
+    have hnum :
+        (4 + hr ^ 2) * (n * (w * A))
+          - 2 * hu * hr * (n * (w * B))
+          + (hu ^ 2 - 1) * (n * C) = n * E := by
+      dsimp [E]
+      ring
+    rw [hnum]
+    exact div_neg (mul_neg_of_pos_of_neg hnPos hENeg) hDPos
+  have hcoshSinh : Real.cosh 1 < 2 * Real.sinh 1 :=
+    sampleCosh_lt_twoSinh
+  have hsinhPos : 0 < Real.sinh 1 :=
+    Real.sinh_pos_iff.mpr (by norm_num)
+  have hradPos : 0 < spatialEmbeddingNormalRadial 2 2 1 := by
+    unfold spatialEmbeddingNormalRadial
+    have hcoeff : (14 / 5 : ℝ) < 2 * hu := by
+      nlinarith [hhuLower, hsqrtLo]
+    have hcross1 :
+        hr * Real.cosh 1 < 2 * hr * Real.sinh 1 := by
+      calc
+        hr * Real.cosh 1 < hr * (2 * Real.sinh 1) :=
+          mul_lt_mul_of_pos_left hcoshSinh hhrPos
+        _ = 2 * hr * Real.sinh 1 := by ring
+    have hcross2 :
+        2 * hr * Real.sinh 1 <
+          (3 / 100 : ℝ) * Real.sinh 1 := by
+      have hh := mul_lt_mul_of_pos_right hhrHi (by norm_num : (0 : ℝ) < 2)
+      have := mul_lt_mul_of_pos_right hhrHi hsinhPos
+      nlinarith
+    have hbase :
+        (3 / 100 : ℝ) * Real.sinh 1 <
+          2 * hu * Real.sinh 1 := by
+      exact mul_lt_mul_of_pos_right
+        (by linarith [hcoeff]) hsinhPos
+    have hnum :
+        0 < 2 * hu * Real.sinh 1 - hr * Real.cosh 1 := by
+      linarith
+    exact div_pos hnum (Real.sqrt_pos.2 hDPos)
+  have hLambdaNeg :
+      spatialGaussAngularPrincipalCurvature3D 2 2 1 0 < 0 := by
+    unfold spatialGaussAngularPrincipalCurvature3D
+    rw [spatialSecondFundamentalForm3DThetaTheta_eq]
+    have hnum :
+        -(2 * Real.sinh 1) *
+          spatialEmbeddingNormalRadial 2 2 1 < 0 := by
+      exact neg_lt_zero.mpr (mul_pos (by norm_num) (mul_pos hsinhPos hradPos))
+    have hden : 0 < (2 * Real.sinh 1) ^ 2 := by
+      positivity
+    exact div_neg hnum hden
+  unfold spatialGaussScalar3D
+  have hproduct :
+      0 < spatialGaussAngularPrincipalCurvature3D 2 2 1 0 *
+        spatialGaussRadialTrace3D 2 2 1 0 :=
+    mul_pos_of_neg_of_neg hLambdaNeg hTraceNeg
+  linarith [hRadialDetPos, hproduct]
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
