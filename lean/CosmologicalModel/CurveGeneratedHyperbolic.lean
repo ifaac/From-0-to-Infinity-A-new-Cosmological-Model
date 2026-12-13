@@ -1388,11 +1388,38 @@ theorem criticalTransformedVolumeDensity_integrableOn
       (fun p : ℝ × ℝ => criticalTransformedVolumeDensity n p.1 p.2)
       (Set.Ioi 1 ×ˢ Set.Ioi 0) MeasureTheory.volume := by
   have hmajorant := criticalVolumeMajorant_integrableOn hn
+  have hgap : Measurable (fun u : ℝ => profileGap 1 u) := by
+    unfold profileGap asymptoticProfile curveProfile
+    fun_prop
+  have hslope : Measurable (fun u : ℝ => slopeExcess 1 u) := by
+    unfold slopeExcess profileDerivative curveProfile
+    fun_prop
+  have harg :
+      Measurable (fun p : ℝ × ℝ => taperArgument p.1 (p.2 / p.1)) := by
+    unfold taperArgument
+    fun_prop
+  have hweight :
+      Measurable (fun p : ℝ × ℝ => taperWeight p.1 (p.2 / p.1)) := by
+    unfold taperWeight
+    fun_prop
+  have hgap' :
+      Measurable (fun p : ℝ × ℝ => profileGap 1 p.1) :=
+    hgap.comp measurable_fst
+  have hslope' :
+      Measurable (fun p : ℝ × ℝ => slopeExcess 1 p.1) :=
+    hslope.comp measurable_fst
+  have hincrement :
+      Measurable (fun p : ℝ × ℝ => radialIncrement 1 p.1 (p.2 / p.1)) := by
+    unfold radialIncrement
+    fun_prop
+  have hfactor :
+      Measurable (fun p : ℝ × ℝ => criticalRadialFactor p.1 p.2) := by
+    unfold criticalRadialFactor
+    fun_prop
   have hmeas :
       Measurable
         (fun p : ℝ × ℝ => criticalTransformedVolumeDensity n p.1 p.2) := by
-    unfold criticalTransformedVolumeDensity criticalRadialFactor
-      taperWeight taperArgument radialIncrement profileGap
+    unfold criticalTransformedVolumeDensity
     fun_prop
   refine hmajorant.mono' hmeas.aestronglyMeasurable ?_
   filter_upwards
