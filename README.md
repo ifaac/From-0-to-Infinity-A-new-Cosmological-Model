@@ -1,6 +1,6 @@
 # From Zero to Infinity: A New Cosmological Model
 
-> **Research status (13 December 2026):** DOC-0007 is the active geometric construction: a Gaussian-tapered hyperbolic spacelike hypersurface family embedded in flat Minkowski space of dimension n+2. Its local geometric identities, radial-block positive definiteness, critical majorant integrability, pointwise density domination, and exact transformed critical-density integrability have passed full pinned Lean builds on PR #25. The global finite-positive critical-volume and infinite-supercritical-volume theorems remain PARTIAL. No completed Einstein-equation cosmological solution is claimed.
+> **Research status (13 December 2026):** DOC-0007 is the active geometric construction: a Gaussian-tapered hyperbolic spacelike hypersurface family embedded in flat Minkowski space of dimension n+2. Its local geometric identities, radial-block positive definiteness, critical majorant integrability, pointwise density domination, and exact transformed critical-density integrability have passed full pinned Lean builds on PR #25. The global finite-positive critical-volume and infinite-supercritical-volume theorems remain PARTIAL. After removal of the obsolete geometric module and import, the cleaned aggregate also passed the full pinned Lean build in [workflow #178](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49118644044) on commit `65493f2945cf902d4a88292474b78bcd8279fc0c`. No completed Einstein-equation cosmological solution is claimed.
 
 ## Current target
 
