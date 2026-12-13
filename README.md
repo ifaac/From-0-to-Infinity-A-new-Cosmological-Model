@@ -16,7 +16,9 @@ Here V₊(a,n) denotes the radial part of the induced-volume integral over the c
 V_+(a,n)=\int_{(1,\infty)\times(0,\infty)}
 \sqrt{D_a(u,r)}\,(u\sinh r)^{n-1}\,du\,dr=+\infty
 \qquad\text{for every }a>1,\ n\geq1.
-``` Thus the finite-to-infinite transition is now Lean-verified on the currently formalized branch. The radial densities omit the angular unit-sphere area factor; for each finite integer n ≥ 1 this is a finite, strictly positive multiplier, so the classification is unchanged. The negative meridian branch and smooth centre extension remain planned extensions and are not silently included in the current domain.
+```
+
+Thus the finite-to-infinite transition is now Lean-verified on the currently formalized branch. The radial densities omit the angular unit-sphere area factor; for each finite integer n ≥ 1 this is a finite, strictly positive multiplier, so the classification is unchanged. The negative meridian branch and smooth centre extension remain planned extensions and are not silently included in the current domain.
 
 ## Verification status
 
