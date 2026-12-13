@@ -4252,9 +4252,7 @@ theorem admRadialKineticCombination3D_eq_two_det
     (a : ℝ → ℝ) (t u r : ℝ) :
     admRadialKineticCombination3D a t u r =
       2 * admRadialShapeDeterminant3D a t u r := by
-  unfold admRadialKineticCombination3D
-    extrinsicCurvature3DTrace_eq_radialShapeTrace
-    admRadialShapeDeterminant3D
+  unfold admRadialKineticCombination3D admRadialShapeDeterminant3D
   rw [extrinsicCurvature3DTrace_eq_radialShapeTrace]
   ring
 
