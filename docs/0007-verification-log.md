@@ -3,7 +3,7 @@
 **Project:** From Zero to Infinity: A New Cosmological Model  
 **Date:** 13 December 2026  
 **Active geometry:** DOC-0007 Gaussian-tapered hyperbolic spacelike hypersurfaces.  
-**Current proof-development focus:** DOC-0007, PR [#25](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/pull/25)  
+**Authoritative branch:** `main`  
 **Overall DOC-0007 status: PARTIAL**
 
 > This is a verification record, not a proof of the complete global volume classification. DOC-0007 is the active geometric construction; the total-volume dichotomy remains PARTIAL.
@@ -26,38 +26,45 @@ with
 
 At r = 0 the construction recovers the original meridian.
 
-## 2. Accepted DOC-0007 Lean baseline
+## 2. Verified Lean frontier on main
 
-The following helper results were covered by successful full pinned Lean builds on main:
+The active project is now on `main` at merge commit `7ba0f3537d973a9c52bfc08cf13a95b3c696015d`.
 
-- **TAPER-001 through TAPER-004:** central-section recovery, exact radial Gram determinant factorization, derivative identities, and positive definiteness of the radial two-coordinate metric block.
-- **TAPER-009 through TAPER-010:** profile-gap and slope-excess bounds, plus integrability of the critical slope excess and its square root.
+The main-branch full pinned Lean [workflow #181](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49122028556) completed successfully on that exact commit. It passed the forbidden-placeholder/user-axiom scan and the complete `lake build`.
 
-The documented successful main verification points are commit `00ddcccfa65185e92b06155289f9711ab5d582ee`, [PR workflow #111](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49042952031), and [main workflow #112](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49043152825). These verify the listed helper results only, not the higher-dimensional global volume theorems.
+The verified DOC-0007 helper results include:
 
-## 3. PR #25: verified intermediate critical-density results
-
-Full pinned Lean [workflow #165](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49114273828) succeeded on source commit `62ebdd8323d52d23beedc62883dfc5ff063c629f`. It passed the forbidden-placeholder/user-axiom scan and the complete `lake build`. It verifies:
-
+- **TAPER-001–004:** central-section recovery, exact radial Gram determinant factorization, derivative identities, and positive definiteness of the radial two-coordinate metric block.
+- **TAPER-009–010:** profile-gap and slope-excess bounds, plus integrability of the critical slope excess and its square root.
 - **TAPER-011 — `criticalVolumeMajorant_integrableOn`:** the separated four-term Gaussian majorant is integrable on the meridian/transverse parameter quadrant for every real n >= 1.
 - **TAPER-012 — `criticalTransformedVolumeDensity_le_majorant`:** the exact transformed critical induced-volume density is pointwise bounded by that majorant for u > 1, w >= 0, n >= 1.
+- **TAPER-013 — `criticalTransformedVolumeDensity_integrableOn`:** the exact transformed critical density is integrable over the full parameter quadrant for every real n >= 1.
 
-Full pinned Lean [workflow #171](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49115810628) succeeded on source commit `568a6a9140c10c7466b4b525a88b7b42ea6c68ab`. It passed the forbidden-placeholder/user-axiom scan and the complete `lake build`. It verifies:
+TAPER-011 and TAPER-012 were first verified by full pinned workflow [#165](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49114273828); TAPER-013 was first verified by [#171](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49115810628). All three are now merged into `main`, and their inclusion in the merged project is covered by successful main workflow #181.
 
-- **TAPER-013 — `criticalTransformedVolumeDensity_integrableOn`:** the exact transformed critical density is integrable over the full meridian/transverse parameter quadrant for every real n >= 1.
+The post-cleanup full pinned build [#178](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49118644044) also succeeded before the merge. The main-branch mathematical-notes/PDF workflow [#41](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49122028601) completed successfully.
 
-These three results are Lean-verified on the PR branch, but have not yet been merged into `main`. They establish the critical-density integrability estimates in the chosen coordinates, not the complete global hypersurface-volume classification.
+## 3. Exact remaining proof obligations
 
-After removal of the obsolete geometry module and aggregate import, the cleaned active project passed the forbidden-placeholder scan and complete pinned `lake build` in [workflow #178](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49118644044) on source commit `65493f2945cf902d4a88292474b78bcd8279fc0c`. This confirms that the remaining curve, length, and DOC-0007 Lean modules build together without the removed component.
+The higher-dimensional global volume classification is **not yet proved**. The next steps are:
 
-## 4. What still remains to prove
-
-1. Transfer the exact transformed-density integrability result to the global hypersurface volume, with all coordinate-domain and measure hypotheses explicit.
-2. Prove **strict positivity** of the critical total volume using a positive lower bound on a nonempty open parameter region.
-3. For each a > 1, prove a uniform positive lower bound for the radial determinant on a compact meridian interval and a sufficiently distant transverse tail. Integrate over that unbounded tail to prove infinite total volume for every finite n >= 1.
-4. Formalize global injectivity and smooth extension over the hyperbolic centre. Treat the negative meridian branch as a separate exact-reflection extension; volume doubling is conditional on that mirror construction and cannot replace the volume proof.
-5. Only after these geometric results, investigate curvature invariants, geodesic completeness, and any global spacetime foliation.
+1. **Coordinate-to-geometric volume transfer.** Make the original `(u,r)` hypersurface-volume density and the transformed `(u,w)` density explicit, including the substitution `w = u r), its Jacobian, the radial Gram determinant scaling, and the precise measure/domain hypotheses. Then prove that TAPER-013 gives finiteness of the geometric critical volume.
+2. **Strict positivity at a = 1.** Prove a positive lower bound on a nonempty open parameter rectangle and use positive measure to show the critical total volume is strictly positive.
+3. **Supercritical divergence.** For each a > 1, find a compact meridian interval on which the radial determinant has a uniform positive lower bound for all sufficiently large transverse radius. Integrating over the unbounded transverse tail should then establish infinite volume for every finite n >= 1.
+4. **Negative branch and centre.** Extend the construction to the negative meridian branch by the exact reflection intended for the complete model; separately formalize smooth extension at the hyperbolic centre and global injectivity. Do not assume volume doubling until the reflected construction and its measure relation are proved.
+5. **Later geometric analysis.** Curvature invariants, geodesic completeness, and any global spacetime foliation remain subsequent questions.
 
 The global results TAPER-005 and TAPER-006 remain **PARTIAL**. TAPER-007 remains partial, and TAPER-008 remains open.
 
+## 4. Build and document history
+
+- PR #25, source commit `62ebdd8323d52d23beedc62883dfc5ff063c629f`: full pinned Lean workflow #165 passed and verified TAPER-011 and TAPER-012.
+- PR #25, source commit `568a6a9140c10c7466b4b525a88b7b42ea6c68ab`: full pinned Lean workflow #171 passed and verified TAPER-013.
+- Cleaned active source commit `65493f2945cf902d4a88292474b78bcd8279fc0c`: full pinned Lean workflow #178 passed after removal of the obsolete geometry module and aggregate import.
+- Main merge commit `7ba0f3537d973a9c52bfc08cf13a95b3c696015d`: full pinned Lean workflow #181 passed; Markdown workflow [#82](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49122028522) passed; mathematical-notes/PDF workflow #41 passed.
+
 No claim of novelty or completed Einstein-equation cosmological solution is made.
+
+## 5. Exact verification rule
+
+A claim is called **Lean-verified** only when its exact theorem, hypotheses, and dependencies are included in the imported project, the forbidden-placeholder scan passes, and the full pinned project builds successfully. A failed or pending run never counts as verification. A successful PDF build is not itself a mathematical proof.
