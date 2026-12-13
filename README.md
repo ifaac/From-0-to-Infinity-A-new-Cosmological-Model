@@ -76,7 +76,7 @@ The parameterized family has not yet been proved globally non-intersecting or sh
 
 ## New research candidate: DOC-0007 curve-generated hyperbolic taper
 
-The new exploratory construction is recorded separately in [DOC-0007](docs/0007-curve-generated-hyperbolic-taper.pdf), with editable [TeX source](docs/0007-curve-generated-hyperbolic-taper.tex) and initial Lean definitions in [CurveGeneratedHyperbolic.lean](lean/CosmologicalModel/CurveGeneratedHyperbolic.lean). It does not silently replace DOC-0006.
+The construction is recorded in [DOC-0007](docs/0007-curve-generated-hyperbolic-taper.pdf), with editable [TeX source](docs/0007-curve-generated-hyperbolic-taper.tex) and Lean definitions in [CurveGeneratedHyperbolic.lean](lean/CosmologicalModel/CurveGeneratedHyperbolic.lean).
 
 For section dimension n, embed in flat Minkowski space of dimension n+2 using Milne coordinates and
 ```math
