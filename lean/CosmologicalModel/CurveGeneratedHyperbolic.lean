@@ -1309,7 +1309,6 @@ theorem criticalTransformedVolumeDensity_le_majorant
     _ = criticalVolumeMajorant n u w := by
       unfold criticalRadialRootMajorant
       rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-      rw [hu2, hu4]
       calc
         (Real.exp (-(w ^ 2) / 2) *
             (Real.sqrt 2 * Real.sqrt (slopeExcess 1 u) + 2 * w / u ^ 2)
