@@ -4405,4 +4405,49 @@ theorem admRequiredEnergyDensity3D_nonneg_iff
     exact div_nonneg hH (le_of_lt hden)
 
 
+/-- Strict positivity of the required density is equivalent to strict
+positivity of the Hamiltonian-constraint geometric scalar. -/
+theorem admRequiredEnergyDensity3D_pos_iff
+    (a : ℝ → ℝ) (t u r theta : ℝ) :
+    0 < admRequiredEnergyDensity3D a t u r theta
+      ↔ 0 < admHamiltonianConstraintScalar3D a t u r theta := by
+  have hden : 0 < 16 * Real.pi := by positivity
+  constructor
+  · intro hρ
+    calc
+      0 < 16 * Real.pi * admRequiredEnergyDensity3D a t u r theta :=
+        mul_pos hden hρ
+      _ = admHamiltonianConstraintScalar3D a t u r theta :=
+        admRequiredEnergyDensity3D_satisfies_hamiltonian a t u r theta
+  · intro hH
+    unfold admRequiredEnergyDensity3D
+    exact div_pos hH hden
+
+/-- Weak-energy-condition threshold in terms of the radial ADM shape
+determinant: the reconstructed density is nonnegative exactly when the
+radial kinetic determinant compensates at least half the negative spatial
+Gauss scalar, if that scalar is negative. The equivalence itself is valid
+without assuming a sign for the spatial scalar. -/
+theorem admRequiredEnergyDensity3D_nonneg_iff_radialDeterminant_bound
+    (a : ℝ → ℝ) (t u r theta : ℝ) :
+    0 ≤ admRequiredEnergyDensity3D a t u r theta
+      ↔ -(spatialGaussScalar3D (a t) u r theta) / 2
+          ≤ admRadialShapeDeterminant3D a t u r := by
+  rw [admRequiredEnergyDensity3D_nonneg_iff]
+  rw [admHamiltonianConstraintScalar3D_eq_gauss_plus_det]
+  constructor <;> intro h <;> linarith
+
+/-- Strict weak-energy threshold for a positive reconstructed density:
+the radial ADM kinetic determinant must exceed half the negative spatial
+Gauss scalar. -/
+theorem admRequiredEnergyDensity3D_pos_iff_radialDeterminant_bound
+    (a : ℝ → ℝ) (t u r theta : ℝ) :
+    0 < admRequiredEnergyDensity3D a t u r theta
+      ↔ -(spatialGaussScalar3D (a t) u r theta) / 2
+          < admRadialShapeDeterminant3D a t u r := by
+  rw [admRequiredEnergyDensity3D_pos_iff]
+  rw [admHamiltonianConstraintScalar3D_eq_gauss_plus_det]
+  constructor <;> intro h <;> linarith
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
