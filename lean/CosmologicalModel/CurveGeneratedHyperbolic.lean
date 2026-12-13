@@ -4321,4 +4321,86 @@ theorem admRequiredEnergyDensity3D_satisfies_hamiltonian
   field_simp [ne_of_gt Real.pi_pos]
 
 
+/-! ## Static-history baseline and the sign of the required density -/
+
+/-- With a constant parameter history a(t) = a₀, the uu ADM
+extrinsic-curvature component vanishes. -/
+theorem extrinsicCurvature3DUU_constHistory_eq_zero
+    (a₀ t u r : ℝ) :
+    extrinsicCurvature3DUU (fun _ : ℝ => a₀) t u r = 0 := by
+  simp [extrinsicCurvature3DUU]
+
+/-- With a constant parameter history, the ur ADM
+extrinsic-curvature component vanishes. -/
+theorem extrinsicCurvature3DUR_constHistory_eq_zero
+    (a₀ t u r : ℝ) :
+    extrinsicCurvature3DUR (fun _ : ℝ => a₀) t u r = 0 := by
+  simp [extrinsicCurvature3DUR]
+
+/-- With a constant parameter history, the rr ADM
+extrinsic-curvature component vanishes. -/
+theorem extrinsicCurvature3DRR_constHistory_eq_zero
+    (a₀ t u r : ℝ) :
+    extrinsicCurvature3DRR (fun _ : ℝ => a₀) t u r = 0 := by
+  simp [extrinsicCurvature3DRR]
+
+/-- The trace of the ADM extrinsic curvature also vanishes for a
+constant parameter history. -/
+theorem extrinsicCurvature3DTrace_constHistory_eq_zero
+    (a₀ t u r : ℝ) :
+    extrinsicCurvature3DTrace (fun _ : ℝ => a₀) t u r = 0 := by
+  simp [extrinsicCurvature3DTrace,
+    extrinsicCurvature3DUU_constHistory_eq_zero,
+    extrinsicCurvature3DUR_constHistory_eq_zero,
+    extrinsicCurvature3DRR_constHistory_eq_zero]
+
+/-- A static parameter history has zero radial ADM kinetic
+combination K^2 - K_ij K^ij. -/
+theorem admRadialKineticCombination3D_constHistory_eq_zero
+    (a₀ t u r : ℝ) :
+    admRadialKineticCombination3D (fun _ : ℝ => a₀) t u r = 0 := by
+  simp [admRadialKineticCombination3D, admRadialShapeUU3D,
+    admRadialShapeUR3D, admRadialShapeRU3D, admRadialShapeRR3D,
+    extrinsicCurvature3DTrace_constHistory_eq_zero,
+    extrinsicCurvature3DUU_constHistory_eq_zero,
+    extrinsicCurvature3DUR_constHistory_eq_zero,
+    extrinsicCurvature3DRR_constHistory_eq_zero]
+
+/-- For a static parameter history, the Hamiltonian-constraint scalar
+reduces to the intrinsic spatial scalar curvature. -/
+theorem admHamiltonianConstraintScalar3D_constHistory_eq_spatialGauss
+    (a₀ t u r theta : ℝ) :
+    admHamiltonianConstraintScalar3D (fun _ : ℝ => a₀) t u r theta =
+      spatialGaussScalar3D a₀ u r theta := by
+  unfold admHamiltonianConstraintScalar3D
+  rw [admRadialKineticCombination3D_constHistory_eq_zero]
+  simp
+
+/-- For a static parameter history, the energy density required by the
+Hamiltonian constraint is precisely R^(3)/(16 pi). -/
+theorem admRequiredEnergyDensity3D_constHistory_eq_spatialGauss
+    (a₀ t u r theta : ℝ) :
+    admRequiredEnergyDensity3D (fun _ : ℝ => a₀) t u r theta =
+      spatialGaussScalar3D a₀ u r theta / (16 * Real.pi) := by
+  unfold admRequiredEnergyDensity3D
+  rw [admHamiltonianConstraintScalar3D_constHistory_eq_spatialGauss]
+  simp
+
+/-- The sign of the constraint-reconstructed energy density is exactly
+the sign of the geometric Hamiltonian-constraint scalar, since 16*pi > 0.
+This is the first algebraic test needed for the weak energy condition. -/
+theorem admRequiredEnergyDensity3D_nonneg_iff
+    (a : ℝ → ℝ) (t u r theta : ℝ) :
+    0 ≤ admRequiredEnergyDensity3D a t u r theta
+      ↔ 0 ≤ admHamiltonianConstraintScalar3D a t u r theta := by
+  have hden : 0 < 16 * Real.pi := by positivity
+  constructor
+  · intro hρ
+    rw [← admRequiredEnergyDensity3D_satisfies_hamiltonian]
+    exact mul_nonneg (le_of_lt hden) hρ
+  · intro hH
+    unfold admRequiredEnergyDensity3D
+    exact div_nonneg hH (le_of_lt hden)
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
