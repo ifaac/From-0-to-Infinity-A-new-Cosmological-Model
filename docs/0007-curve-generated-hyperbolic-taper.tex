@@ -25,8 +25,8 @@
 \maketitle
 
 \begin{center}
-\fcolorbox{red!70!black}{red!5}{\parbox{0.92\textwidth}{\centering\textbf{PROVISIONAL ANALYTIC DRAFT -- NOT YET LEAN-VERIFIED.}\\
-The spacelikeness and volume classifications are analytic research claims. They are not yet certified by the Lean development.}}
+\fcolorbox{red!70!black}{red!5}{\parbox{0.92\textwidth}{\centering\textbf{PROVISIONAL: GLOBAL VOLUME RESULTS NOT YET LEAN-VERIFIED.}\\
+Lean verifies the profile and taper derivatives, the exact radial determinant, positive definiteness of the radial metric block, and critical slope-excess integrability. The finite/infinite volume classifications, centre regularity, and curvature are not yet Lean-certified.}}
 \end{center}
 
 \begin{abstract}
@@ -34,7 +34,7 @@ We construct a family of spacelike hypersurfaces in flat higher-dimensional Mink
 \[
  f_a(u)=\sqrt{a u^2-\frac{1}{a u^2}},\qquad a\geq1,\quad u>a^{-1/2}.
 \]
-The transverse geometry is hyperbolic, expressed in Milne coordinates, while the additional spatial coordinate is a curve-dependent Gaussian interpolation between \(f_a(u)\) and its asymptotic profile \(\sqrt a\,u\). The taper is \(\exp(-(ur)^2)\). We give an analytic positive-definiteness estimate for the induced metric. At the critical parameter, the induced volume is finite and strictly positive for every finite hyperbolic section dimension \(n\geq1\). For every \(a>1\), the total induced volume is infinite for every \(n\geq1\). The construction therefore supplies the desired finite-critical / infinite-supercritical measure classification at each finite dimensional stage. The central curve, its proper-length density, and the hyperbolic radial invariant \(u^2=T^2-|\mathbf X|^2\) are retained exactly. The document is a provisional analytic draft; derivative and improper-integral proofs remain to be formalized in Lean.
+The transverse geometry is hyperbolic, expressed in Milne coordinates, while the additional spatial coordinate is a curve-dependent Gaussian interpolation between \(f_a(u)\) and its asymptotic profile \(\sqrt a\,u\). The taper is \(\exp(-(ur)^2)\). We give an analytic positive-definiteness estimate for the induced metric. At the critical parameter, the induced volume is finite and strictly positive for every finite hyperbolic section dimension \(n\geq1\). For every \(a>1\), the total induced volume is infinite for every \(n\geq1\). The analytic arguments in this manuscript give the finite-critical / infinite-supercritical measure classification at each finite dimensional stage. Lean now verifies the derivative identities, the radial metric block's positive definiteness, and the critical slope-excess integrability estimates used by the critical-volume majorant. The two higher-dimensional improper-volume theorems themselves remain to be formalized. The central curve, its proper-length density, and the hyperbolic radial invariant \(u^2=T^2-|\mathbf X|^2\) are retained exactly.
 \end{abstract}
 
 \section{The original curve}
@@ -165,8 +165,8 @@ For the slope, put \(v=1/(a^2u^4)\in(0,1)\). Direct differentiation yields
 hence \(k_a(u)>0\).
 \end{proof}
 
-\begin{theorem}[Positive-definite induced metric]
-For every \(a\geq1\), \(u>a^{-1/2}\), and finite hyperbolic radial coordinate, the induced metric is positive definite.
+\begin{theorem}[Positive-definite radial block]
+For every \(a\geq1\), \(u>a^{-1/2}\), and finite hyperbolic radial coordinate, the two-coordinate radial \((u,r)\)-block of the induced metric is positive definite. For \(n\geq2\) and \(r>0\), the angular coefficients are positive as well; their smooth extension across the centre is a separate regularity question.
 \end{theorem}
 
 \begin{proof}
@@ -188,7 +188,7 @@ The profile-gap estimate implies
  \geq\frac{\sqrt a}{u}-\frac1{a^{3/2}u^3}
  =\frac{a^2u^2-1}{a^{3/2}u^3}>0,
 \]
-because \(u>a^{-1/2}\). Thus \(D_a>0\). The other radial diagonal entry is \(u^2+(F_a)_r^2>0\), so the radial block is positive definite. The angular coefficients are positive away from the polar centre and extend smoothly there because the Gaussian depends smoothly on \(r^2\).
+because \(u>a^{-1/2}\). Thus \(D_a>0\). The other radial diagonal entry is \(u^2+(F_a)_r^2>0\), so the radial block is positive definite. For \(n\geq2\), the angular coefficients are positive when \(r>0\). A smooth-coordinate proof across the polar centre is not included in this theorem.
 \end{proof}
 
 \section{Induced volume element}
@@ -202,7 +202,7 @@ The angular factor for \(n=1\) is the two-point sphere \(S^0\), of measure two. 
 
 \section{Finite positive critical volume in every finite dimension}
 
-\begin{theorem}
+\begin{theorem}[Analytic critical-volume target; not yet Lean-verified]
 For every finite integer \(n\geq1\),
 \[
  \boxed{0<\operatorname{Vol}_{1,n}<\infty.}
@@ -254,7 +254,7 @@ This is finite: the four meridian factors \(\sqrt{k_1}\), \(u^{-2}\), \(k_1\), a
 
 \section{Infinite supercritical volume}
 
-\begin{theorem}
+\begin{theorem}[Analytic supercritical-volume target; not yet Lean-verified]
 For every \(a>1\) and every finite integer \(n\geq1\),
 \[
  \boxed{\operatorname{Vol}_{a,n}=\infty.}
@@ -279,15 +279,21 @@ This is a kinematic embedding in flat ambient Minkowski space. It is not a matte
 
 \section{Lean formalization plan}
 
-The new Lean module currently records the profile definitions, central-section identity, and algebraic radial determinant factorization. The remaining targets are:
+The Lean module now verifies the following foundations:
 \begin{enumerate}
-\item formalize the derivative formulas for \(F_a\);
-\item prove the rationalized gap bound and positive slope excess;
-\item prove positive definiteness of the full induced metric;
-\item formalize the Gaussian-dominated critical volume integral for arbitrary finite \(n\);
-\item formalize the positive transverse-tail lower bound for all \(a>1\) and \(n\geq1\);
-\item compute intrinsic curvature and investigate the finite-distance asymptotic end.
+\item the central-section identity and exact radial Gram determinant factorization;
+\item rationalization and positivity bounds for the profile gap and slope excess;
+\item the derivative identities for the original profile, profile gap, Gaussian taper in both coordinates, and both partial derivatives of the immersion height;
+\item strict positivity of the radial Gram determinant and positive definiteness of the radial \((u,r)\)-metric block;
+\item identification of the critical profile derivative with the original curve derivative, and integrability of both the critical slope excess and its square root on \((1,\infty)\).
 \end{enumerate}
-Until these statements are represented in Lean and the complete pinned project passes, DOC-0007 remains \textbf{PARTIAL}. This PDF is a provisional working draft, not a Lean-certified publication.
+The remaining targets are:
+\begin{enumerate}
+\item formalize the Gaussian-dominated critical volume integral for every finite \(n\geq1\);
+\item formalize the supercritical transverse-tail divergence for every finite \(n\geq1\);
+\item prove global injectivity and smooth regularity across the hyperbolic centre;
+\item compute intrinsic curvature and investigate the finite-distance asymptotic end and any global spacetime foliation.
+\end{enumerate}
+DOC-0007 therefore remains \textbf{PARTIAL}; this PDF is a provisional analytic manuscript, not a Lean-certified proof of the volume classification or a solution of Einstein's field equations.
 
 \end{document}
