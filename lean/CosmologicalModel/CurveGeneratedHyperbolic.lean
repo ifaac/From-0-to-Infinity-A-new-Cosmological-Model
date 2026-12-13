@@ -677,7 +677,7 @@ theorem weightedGaussianShift_integrableOn {m s b : ℝ}
       MeasureTheory.IntegrableOn
         (fun x : ℝ => x ^ s * Real.exp (-(b / 2) * x ^ 2))
         (Set.Ioi 0) MeasureTheory.volume :=
-    MeasureTheory.integrableOn_rpow_mul_exp_neg_mul_sq
+    integrableOn_rpow_mul_exp_neg_mul_sq
       (by positivity) hs
   have hmajor :
       MeasureTheory.IntegrableOn
@@ -703,7 +703,9 @@ theorem weightedGaussianShift_integrableOn {m s b : ℝ}
           ≤ Real.exp (m ^ 2 / (2 * b) - (b / 2) * x ^ 2) :=
             Real.exp_le_exp.mpr hquad
       _ = C * Real.exp (-(b / 2) * x ^ 2) := by
-        simp [C, Real.exp_add]
+        rw [← Real.exp_add]
+        congr 1
+        ring
   have hpow : 0 ≤ x ^ s := Real.rpow_nonneg (le_of_lt hxpos) s
   have hterm :
       x ^ s * Real.exp (m * x - b * x ^ 2)
