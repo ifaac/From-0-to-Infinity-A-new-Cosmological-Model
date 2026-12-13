@@ -10,7 +10,13 @@ For every finite integer hyperbolic section dimension n ≥ 1, the target total-
 0\lt V_+(1,n)\lt\infty,\qquad V_+(a,n)=\infty\quad\text{for every }a>1.
 ```
 
-Here V₊(a,n) denotes the radial part of the induced-volume integral over the current DOC-0007 positive meridian/transverse parameter quadrant. At a = 1, the original-coordinate density is integrable on this quadrant and its total integral is strictly positive. For every a > 1, `supercriticalTotalVolumeENN_eq_top` proves that the extended-real volume integral on the same positive branch is infinite. Thus the finite-to-infinite transition is now Lean-verified on the currently formalized branch. The radial densities omit the angular unit-sphere area factor; for each finite integer n ≥ 1 this is a finite, strictly positive multiplier, so the classification is unchanged. The negative meridian branch and smooth centre extension remain planned extensions and are not silently included in the current domain.
+Here V₊(a,n) denotes the radial part of the induced-volume integral over the current DOC-0007 positive meridian/transverse parameter quadrant. At a = 1, the original-coordinate density is integrable on this quadrant and its total integral is strictly positive. Let Dₐ(u, r) denote the determinant of the induced metric in the two radial coordinates. The supercritical result is the explicit divergence statement:
+
+```math
+V_+(a,n)=\int_{(1,\infty)\times(0,\infty)}
+\sqrt{D_a(u,r)}\,(u\sinh r)^{n-1}\,du\,dr=+\infty
+\qquad\text{for every }a>1,\ n\geq1.
+``` Thus the finite-to-infinite transition is now Lean-verified on the currently formalized branch. The radial densities omit the angular unit-sphere area factor; for each finite integer n ≥ 1 this is a finite, strictly positive multiplier, so the classification is unchanged. The negative meridian branch and smooth centre extension remain planned extensions and are not silently included in the current domain.
 
 ## Verification status
 
