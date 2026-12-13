@@ -3856,5 +3856,48 @@ theorem spatialSecondFundamentalForm3DUR_eq
                     (profileGap a u * (1 - 2 * u ^ 2 * r ^ 2)
                       - u * slopeExcess a u))) := by ring
 
+/-! ## Meridian second derivative and the uu second fundamental form -/
+
+/-- The second derivative of the original meridian profile, written as the
+derivative of its displayed first-derivative quotient. -/
+noncomputable def profileDerivativeDerivative (a u : ℝ) : ℝ :=
+  (a - 3 / (a * u ^ 4)) / curveProfile a u
+    - (a * u + 1 / (a * u ^ 3)) * profileDerivative a u /
+        curveProfile a u ^ 2
+
+/-- The excess slope is differentiable on the positive interior branch. -/
+theorem slopeExcess_hasDerivAt {a u : ℝ}
+    (ha : 0 < a) (hu : 0 < u) (hdom : 1 < a * u ^ 2) :
+    HasDerivAt (slopeExcess a) (profileDerivativeDerivative a u) u := by
+  have hlinear : HasDerivAt (fun z : ℝ => a * z) a u := by
+    simpa using (hasDerivAt_id u).const_mul a
+  have hbase : HasDerivAt (fun z : ℝ => a * z ^ 3)
+      (3 * a * u ^ 2) u := by
+    convert (hasDerivAt_pow 3 u).const_mul a using 1 <;> ring
+  have hrecip0 := hbase.inv
+    (ne_of_gt (mul_pos ha (pow_pos hu 3)))
+  have hrecip : HasDerivAt (fun z : ℝ => 1 / (a * z ^ 3))
+      (-3 / (a * u ^ 4)) u := by
+    convert hrecip0 using 1
+    · ext z
+      simp only [one_div]
+    · field_simp [ne_of_gt ha, ne_of_gt hu]
+      <;> ring
+  have hnumerator := hlinear.add hrecip
+  have hcurve := curveProfile_hasDerivAt ha hu hdom
+  have hcurvePos :
+      0 < curveProfile a u :=
+    Real.sqrt_pos.2 (curveProfile_radicand_pos ha hu hdom)
+  have hcurveInv := hcurve.inv (ne_of_gt hcurvePos)
+  have hquotient := hnumerator.mul hcurveInv
+  unfold slopeExcess profileDerivative
+  convert hquotient.sub (hasDerivAt_const u (Real.sqrt a)) using 1
+  · ext z
+    simp only [one_div, div_eq_mul_inv]
+  · unfold profileDerivativeDerivative
+    simp only [div_eq_mul_inv, one_div]
+    ring
+
+
 
 end CosmologicalModel.CurveGeneratedHyperbolic
