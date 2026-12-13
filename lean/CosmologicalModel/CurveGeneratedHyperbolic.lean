@@ -2455,7 +2455,8 @@ theorem spatialVolumeDensity3D_eq_supercritical
     (a u r : ℝ) :
     spatialVolumeDensity3D a u r =
       supercriticalVolumeDensity a 2 u r := by
-  simp [spatialVolumeDensity3D, supercriticalVolumeDensity]
+  simp [spatialVolumeDensity3D, supercriticalVolumeDensity,
+    show (2 : ℝ) - 1 = 1 by norm_num]
 
 /-- At the critical parameter, the three-dimensional density agrees with
 the original-coordinate critical density for n = 2. -/
@@ -2463,7 +2464,8 @@ theorem spatialVolumeDensity3D_eq_critical
     (u r : ℝ) :
     spatialVolumeDensity3D 1 u r =
       criticalOriginalVolumeDensity 2 u r := by
-  simp [spatialVolumeDensity3D, criticalOriginalVolumeDensity]
+  simp [spatialVolumeDensity3D, criticalOriginalVolumeDensity,
+    show (2 : ℝ) - 1 = 1 by norm_num]
 
 
 /-- The three-dimensional spatial volume density is strictly positive
