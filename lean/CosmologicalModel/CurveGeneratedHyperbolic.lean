@@ -659,4 +659,66 @@ theorem sqrt_slopeExcess_one_integrableOn :
   simpa only [Real.norm_eq_abs, abs_of_nonneg hk, abs_of_nonneg hs] using hbound
 
 
+
+
+/--
+A polynomially weighted Gaussian remains integrable on the positive half-line
+after multiplication by an arbitrary linear exponential tilt.
+This estimate supplies the one-variable Gaussian factors needed for the
+critical higher-dimensional volume majorant.
+-/
+theorem weightedGaussianShift_integrableOn {m s b : ℝ}
+    (hs : -1 < s) (hb : 0 < b) :
+    MeasureTheory.IntegrableOn
+      (fun x : ℝ => x ^ s * Real.exp (m * x - b * x ^ 2))
+      (Set.Ioi 0) MeasureTheory.volume := by
+  let C : ℝ := Real.exp (m ^ 2 / (2 * b))
+  have hbase :
+      MeasureTheory.IntegrableOn
+        (fun x : ℝ => x ^ s * Real.exp (-(b / 2) * x ^ 2))
+        (Set.Ioi 0) MeasureTheory.volume :=
+    MeasureTheory.integrableOn_rpow_mul_exp_neg_mul_sq
+      (by positivity) hs
+  have hmajor :
+      MeasureTheory.IntegrableOn
+        (fun x : ℝ => C * (x ^ s * Real.exp (-(b / 2) * x ^ 2)))
+        (Set.Ioi 0) MeasureTheory.volume := by
+    exact hbase.const_mul C
+  have hmeas : Measurable
+      (fun x : ℝ => x ^ s * Real.exp (m * x - b * x ^ 2)) := by
+    fun_prop
+  refine hmajor.mono' hmeas.aestronglyMeasurable ?_
+  filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with x hx
+  have hxpos : 0 < x := by exact hx
+  have hquad₀ : m * x - (b / 2) * x ^ 2 ≤ m ^ 2 / (2 * b) := by
+    apply (le_div_iff₀ (by positivity : 0 < 2 * b)).2
+    nlinarith [sq_nonneg (b * x - m)]
+  have hquad : m * x - b * x ^ 2 ≤
+      m ^ 2 / (2 * b) - (b / 2) * x ^ 2 := by
+    linarith
+  have hexp : Real.exp (m * x - b * x ^ 2) ≤
+      C * Real.exp (-(b / 2) * x ^ 2) := by
+    calc
+      Real.exp (m * x - b * x ^ 2)
+          ≤ Real.exp (m ^ 2 / (2 * b) - (b / 2) * x ^ 2) :=
+            Real.exp_le_exp.mpr hquad
+      _ = C * Real.exp (-(b / 2) * x ^ 2) := by
+        simp [C, Real.exp_add]
+  have hpow : 0 ≤ x ^ s := Real.rpow_nonneg (le_of_lt hxpos) s
+  have hterm :
+      x ^ s * Real.exp (m * x - b * x ^ 2)
+        ≤ C * (x ^ s * Real.exp (-(b / 2) * x ^ 2)) := by
+    calc
+      x ^ s * Real.exp (m * x - b * x ^ 2)
+          ≤ x ^ s * (C * Real.exp (-(b / 2) * x ^ 2)) :=
+            mul_le_mul_of_nonneg_left hexp hpow
+      _ = C * (x ^ s * Real.exp (-(b / 2) * x ^ 2)) := by ring
+  have hleft : 0 ≤ x ^ s * Real.exp (m * x - b * x ^ 2) :=
+    mul_nonneg hpow (Real.exp_pos _).le
+  have hright : 0 ≤ C * (x ^ s * Real.exp (-(b / 2) * x ^ 2)) :=
+    mul_nonneg (Real.exp_pos _).le
+      (mul_nonneg hpow (Real.exp_pos _).le)
+  simpa only [Real.norm_eq_abs, abs_of_nonneg hleft, abs_of_nonneg hright]
+    using hterm
+
 end CosmologicalModel.CurveGeneratedHyperbolic
