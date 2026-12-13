@@ -2713,7 +2713,7 @@ theorem spatialEmbeddingNormal_minkowskiNorm_eq_neg_one
     spatialEmbeddingNormalHeight
   field_simp [ne_of_gt hsqrt]
   rw [hsqrtSq]
-  exact hnum
+  nlinarith [hnum]
 
 /-- The spatial unit normal is orthogonal to the meridian tangent. -/
 theorem spatialEmbeddingNormal_orthogonal_meridian
@@ -2729,8 +2729,11 @@ theorem spatialEmbeddingNormal_orthogonal_meridian
   unfold spatialEmbeddingNormalTime spatialEmbeddingNormalRadial
     spatialEmbeddingNormalHeight
   field_simp [ne_of_gt hsqrt]
-  rw [Real.cosh_sq_sub_sinh_sq]
-  ring
+  have hcosh :
+      Real.cosh r ^ 2 - Real.sinh r ^ 2 = 1 :=
+    Real.cosh_sq_sub_sinh_sq r
+  ring_nf
+  nlinarith [hcosh]
 
 /-- The spatial unit normal is orthogonal to the hyperbolic radial tangent. -/
 theorem spatialEmbeddingNormal_orthogonal_radial
@@ -2746,8 +2749,11 @@ theorem spatialEmbeddingNormal_orthogonal_radial
   unfold spatialEmbeddingNormalTime spatialEmbeddingNormalRadial
     spatialEmbeddingNormalHeight
   field_simp [ne_of_gt hsqrt]
-  rw [Real.cosh_sq_sub_sinh_sq]
-  ring
+  have hcosh :
+      Real.cosh r ^ 2 - Real.sinh r ^ 2 = 1 :=
+    Real.cosh_sq_sub_sinh_sq r
+  ring_nf
+  nlinarith [hcosh]
 
 
 end CosmologicalModel.CurveGeneratedHyperbolic
