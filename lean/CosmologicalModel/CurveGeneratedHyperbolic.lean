@@ -937,7 +937,7 @@ theorem criticalVolumeMajorant_integrableOn {n : ℝ} (hn : 1 ≤ n) :
           + p.1 ^ (-4 : ℝ) *
             (2 * (p.2 ^ (n + 1) * Real.exp ((n - 1) * p.2 - p.2 ^ 2)))) := by
     funext p
-    rfl
+    simp [criticalVolumeMajorant]
   rw [hfun]
   convert ((hP₁.add hP₂).add hP₃).add hP₄ using 1
   ext p
@@ -1310,9 +1310,38 @@ theorem criticalTransformedVolumeDensity_le_majorant
       unfold criticalRadialRootMajorant criticalVolumeMajorant
       rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
       rw [hu2, hu4]
-      simp only [mul_add, mul_assoc]
-      ring_nf
-      simp_rw [hwPower1, hwPower2, ← Real.exp_add]
-      ring_nf
+      calc
+        (Real.exp (-(w ^ 2) / 2) *
+            (Real.sqrt 2 * Real.sqrt (slopeExcess 1 u) + 2 * w / u ^ 2)
+          + Real.exp (-(w ^ 2)) *
+            (slopeExcess 1 u + 2 * w ^ 2 / u ^ 4))
+            * (w ^ (n - 1) * Real.exp ((n - 1) * w))
+          =
+          Real.sqrt (slopeExcess 1 u) *
+              (Real.sqrt 2 * (w ^ (n - 1) *
+                (Real.exp (-(w ^ 2) / 2) * Real.exp ((n - 1) * w))))
+            + (1 / u ^ 2) *
+              (2 * (w * w ^ (n - 1) *
+                (Real.exp (-(w ^ 2) / 2) * Real.exp ((n - 1) * w))))
+            + slopeExcess 1 u *
+              (w ^ (n - 1) *
+                (Real.exp (-(w ^ 2)) * Real.exp ((n - 1) * w)))
+            + (1 / u ^ 4) *
+              (2 * (w ^ 2 * w ^ (n - 1) *
+                (Real.exp (-(w ^ 2)) * Real.exp ((n - 1) * w)))) := by
+                ring
+        _ = Real.sqrt (slopeExcess 1 u) *
+              (Real.sqrt 2 * (w ^ (n - 1) *
+                Real.exp ((n - 1) * w - (w ^ 2) / 2)))
+            + (1 / u ^ 2) *
+              (2 * (w ^ n *
+                Real.exp ((n - 1) * w - (w ^ 2) / 2)))
+            + slopeExcess 1 u *
+              (w ^ (n - 1) * Real.exp ((n - 1) * w - w ^ 2))
+            + (1 / u ^ 4) *
+              (2 * (w ^ (n + 1) * Real.exp ((n - 1) * w - w ^ 2))) := by
+                rw [hExp1, hExp1, hExp2, hExp2, hwPower1, hwPower2]
+        _ = criticalVolumeMajorant n u w := by
+              rfl
 
 end CosmologicalModel.CurveGeneratedHyperbolic
