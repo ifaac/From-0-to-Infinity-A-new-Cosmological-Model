@@ -1,6 +1,6 @@
 # From Zero to Infinity: A New Cosmological Model
 
-> **Research status (13 December 2026):** DOC-0006 remains the earlier spherical baseline. A new provisional candidate, DOC-0007, constructs curve-generated hyperbolic-tapered spacelike hypersurfaces in flat higher-dimensional Minkowski space. Its central meridian is the original curve; the Gaussian taper gives finite positive critical induced measure for every finite hyperbolic section dimension and infinite measure for every supercritical parameter. DOC-0007 is PARTIAL and is not yet Lean-certified. The earlier DOC-0006 baseline: a family of spherical spacelike hypersurfaces in flat 3+1-dimensional Minkowski space, generated from the original curve. Its local radial proper-length identity and coordinate-speed positivity are Lean-verified. The analytic DOC-0006 argument gives finite positive critical volume and infinite volume above the critical parameter, but the global radius and three-dimensional volume-integral claims are not yet fully formalized in Lean. The newer constant-Minkowski-time foliation experiment has been removed from the active model.
+> **Research status (13 December 2026):** DOC-0006 remains the selected active geometric construction: a spherical spacelike family in flat 3+1-dimensional Minkowski space. Its local induced-metric identity is Lean-verified; global radius and three-dimensional volume-integral claims remain PARTIAL, and the global non-intersecting family remains OPEN. DOC-0007 is a separate provisional higher-dimensional Gaussian-taper candidate and is the focus of current proof development in PR #25; it does not replace DOC-0006. Its intended finite-positive critical / infinite-supercritical volume classification is not yet Lean-certified. The constant-Minkowski-time foliation experiment has been removed from the active model.
 
 ## Current target
 
@@ -74,15 +74,15 @@ With the parameter identified with time by setting it equal to one plus time, th
 The parameterized family has not yet been proved globally non-intersecting or shown to foliate an entire Minkowski region. No completed global spacetime foliation or Einstein-equation cosmological solution is claimed.
 
 
-## New research candidate: DOC-0007 curve-generated hyperbolic taper
+## Current proof-development focus: DOC-0007 curve-generated hyperbolic taper
 
-The construction is recorded in [DOC-0007](docs/0007-curve-generated-hyperbolic-taper.pdf), with editable [TeX source](docs/0007-curve-generated-hyperbolic-taper.tex) and Lean definitions in [CurveGeneratedHyperbolic.lean](lean/CosmologicalModel/CurveGeneratedHyperbolic.lean).
+This separate provisional candidate is recorded in [DOC-0007](docs/0007-curve-generated-hyperbolic-taper.pdf), with editable [TeX source](docs/0007-curve-generated-hyperbolic-taper.tex) and Lean definitions in [CurveGeneratedHyperbolic.lean](lean/CosmologicalModel/CurveGeneratedHyperbolic.lean). It does not replace DOC-0006 as the selected active geometric construction; it is the subject of the current proof-development work in PR #25.
 
 For section dimension n, embed in flat Minkowski space of dimension n+2 using Milne coordinates and
 ```math
 F_a(u,r)=\sqrt a\,u-\left(\sqrt a\,u-y_a(u)\right)e^{-(ur)^2}.
 ```
-At r=0, this recovers the original curve exactly. The accepted Lean foundations cover the central-section identity, exact radial Gram determinant, derivative identities, radial-block positive definiteness, and critical profile slope-excess integrability (TAPER-001–004 and TAPER-009–010). PR #25 develops two intermediate critical-volume lemmas, but they remain **WORKING / UNVERIFIED**. Full pinned workflow [#158](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49109864293) and follow-up [#160](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49112932750) both passed the placeholder scan and failed during `lake build`. Workflow [#161](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49113220876) passed the same scan but failed at a misplaced inverse-power rewrite in the final algebraic comparison. The current source correction is commit `fb98b7834fcd0e683719fef9b16761a4fe94fea9`; a fresh full pinned build on this exact revision has not yet been reported. Therefore the finite-positive critical total-volume theorem and infinite supercritical total-volume theorem remain **PARTIAL**, not certified Lean results.
+At r=0, this recovers the original curve exactly. The accepted Lean foundations cover the central-section identity, exact radial Gram determinant, derivative identities, radial-block positive definiteness, and critical profile slope-excess integrability (TAPER-001–004 and TAPER-009–010). The four-term Gaussian majorant integrability (TAPER-011) and pointwise domination of the exact critical density by that majorant (TAPER-012) now pass a complete pinned Lean build on PR #25 source commit `62ebdd8323d52d23beedc62883dfc5ff063c629f` ([workflow #165](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49114273828)). A further lemma asserting integrability of the exact transformed critical density on the full parameter quadrant (TAPER-013, `criticalTransformedVolumeDensity_integrableOn`) is present on source commit `78c9772d11ca824fbb2cc5aa727c51f33bfaae06`; its full pinned build is being checked in [workflow #168](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49114900287). The finite-positive critical total-volume theorem and infinite supercritical total-volume theorem remain **PARTIAL** until their exact global improper-integral statements are formalized and verified.
 
 See the [DOC-0007 verification log (PDF)](docs/0007-verification-log.pdf) and its [editable Markdown record](docs/0007-verification-log.md) for the exact build history and remaining proof programme.
 
@@ -119,11 +119,11 @@ Certified mathematical-note releases are compiled only when their overall ledger
 - [Lean project](lean/)
 - [Curve foundation](lean/CosmologicalModel/Curve.lean)
 - [Proper-length analysis](lean/CosmologicalModel/Length.lean)
-- [Active spherical Minkowski construction](lean/CosmologicalModel/SphericalEmbedding.lean)
+- [DOC-0006 spherical Minkowski construction](lean/CosmologicalModel/SphericalEmbedding.lean)
 - [DOC-0007 curve-generated hyperbolic construction](lean/CosmologicalModel/CurveGeneratedHyperbolic.lean)
 - [Formalization status and claim inventory](lean/FORMALIZATION_STATUS.md)
 - [Document inventory](docs/README.md)
 
-DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 establish the divergent and finite regimes of the one-dimensional proper length. DOC-0006 develops the active spherical Minkowski hypersurface construction.
+DOC-0001 covers the curve's local differential geometry. DOC-0002 and DOC-0003 establish the divergent and finite regimes of the one-dimensional proper length. DOC-0006 is the selected active spherical Minkowski hypersurface construction. DOC-0007 is a separate provisional candidate and the focus of the current proof-development work in PR #25.
 
-The original curve and its one-dimensional length classification are formalized. DOC-0006 is again the active geometric construction; its local induced-metric identity is Lean-verified, while global radius and three-dimensional volume-integral claims remain PARTIAL. The global non-intersecting family remains open. No novelty or completed Einstein-equation cosmological solution is claimed.
+The original curve and its one-dimensional length classification are formalized. DOC-0006's local induced-metric identity is Lean-verified, while its global radius and three-dimensional volume-integral claims remain PARTIAL and its global non-intersecting family remains OPEN. For DOC-0007, TAPER-011 and TAPER-012 are Lean-verified on the PR branch; TAPER-013 is under full-build verification. The higher-dimensional finite-positive critical-volume and infinite supercritical-volume theorems remain PARTIAL. No claim of novelty or completed Einstein-equation cosmological solution is made.
