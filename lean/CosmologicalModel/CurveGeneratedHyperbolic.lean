@@ -2235,8 +2235,8 @@ theorem spatialMetric3DQuadraticForm_pos
       exact hradial (Or.inr h)
     have hdtheta : dtheta ≠ 0 := by
       rcases hnonzero with h | h | h
-      · exact (hdu h).elim
-      · exact (hdr h).elim
+      · exact (h hdu).elim
+      · exact (h hdr).elim
       · exact h
     have hangular :
         0 < (u * Real.sinh r) ^ 2 * dtheta ^ 2 := by
