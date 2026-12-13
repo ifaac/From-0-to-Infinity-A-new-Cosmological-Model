@@ -3704,8 +3704,7 @@ theorem heightR_hasDerivAt_u {a u r : ℝ}
         - 4 * u ^ 3 * r ^ 3 * profileGap a u * taperWeight u r) u := by
   have hpow : HasDerivAt (fun s : ℝ => s ^ 2) (2 * u) u := by
     convert (hasDerivAt_id u).pow 2 using 1
-    · ext s
-      simp only [id_eq]
+    · rfl
     · norm_num
   have hgap := profileGap_hasDerivAt ha hu hdom
   have hweight := taperWeight_hasDerivAt_u u r
@@ -3776,8 +3775,9 @@ theorem spatialSecondFundamentalForm3DUR_eq
     (hdom : 1 < a * u ^ 2) :
     spatialSecondFundamentalForm3DUR a u r theta =
       spatialEmbeddingNormalHeight a u r *
-        (2 * u * r * profileGap a u * taperWeight u r *
-          (1 - u * slopeExcess a u - 2 * u ^ 2 * r ^ 2)) := by
+        (2 * u * r * taperWeight u r *
+          (profileGap a u * (1 - 2 * u ^ 2 * r ^ 2)
+            - u * slopeExcess a u)) := by
   have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 := by
     nlinarith [Real.sin_sq_add_cos_sq theta]
   have hradial :=
@@ -3808,15 +3808,17 @@ theorem spatialSecondFundamentalForm3DUR_eq
           rw [htrig]
           ring
     _ = spatialEmbeddingNormalHeight a u r *
-          (2 * u * r * profileGap a u * taperWeight u r *
-            (1 - u * slopeExcess a u - 2 * u ^ 2 * r ^ 2)) := by
+          (2 * u * r * taperWeight u r *
+            (profileGap a u * (1 - 2 * u ^ 2 * r ^ 2)
+              - u * slopeExcess a u)) := by
           have hform :
               u * (4 * u * r * profileGap a u * taperWeight u r
                 - 2 * u ^ 2 * r * slopeExcess a u * taperWeight u r
                 - 4 * u ^ 3 * r ^ 3 * profileGap a u * taperWeight u r)
                 - heightR a u r =
-              u * (2 * u * r * profileGap a u * taperWeight u r *
-                (1 - u * slopeExcess a u - 2 * u ^ 2 * r ^ 2)) := by
+              u * (2 * u * r * taperWeight u r *
+                (profileGap a u * (1 - 2 * u ^ 2 * r ^ 2)
+                  - u * slopeExcess a u)) := by
             simp [heightR, taperArgument]
             ring_nf
           apply (mul_left_cancel₀ hden)
@@ -3845,13 +3847,14 @@ theorem spatialSecondFundamentalForm3DUR_eq
                     - 4 * u ^ 3 * r ^ 3 * profileGap a u * taperWeight u r)
                     - heightR a u r) := by ring
             _ = spatialEmbeddingNormalHeight a u r *
-                  (u * (2 * u * r * profileGap a u * taperWeight u r *
-                    (1 - u * slopeExcess a u - 2 * u ^ 2 * r ^ 2))) := by
+                  (u * (2 * u * r * taperWeight u r *
+                    (profileGap a u * (1 - 2 * u ^ 2 * r ^ 2)
+                      - u * slopeExcess a u))) := by
                   rw [hform]
             _ = u * (spatialEmbeddingNormalHeight a u r *
-                  (2 * u * r * profileGap a u * taperWeight u r *
-                    (1 - u * slopeExcess a u - 2 * u ^ 2 * r ^ 2))) := by ring
-
+                  (2 * u * r * taperWeight u r *
+                    (profileGap a u * (1 - 2 * u ^ 2 * r ^ 2)
+                      - u * slopeExcess a u))) := by ring
 
 
 end CosmologicalModel.CurveGeneratedHyperbolic
