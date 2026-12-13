@@ -63,6 +63,30 @@ noncomputable def heightU (a u r : ℝ) : ℝ :=
 noncomputable def heightR (a u r : ℝ) : ℝ :=
   2 * u * profileGap a u * taperWeight u r * taperArgument u r
 
+/--
+On the meridian axis r = 0, the Gaussian-tapered height is exactly the
+original generating curve for every parameter a. Thus changing a changes
+the meridian only through the original curve law, not through an additional
+three-dimensional deformation.
+-/
+theorem surfaceHeight_on_meridian (a u : ℝ) :
+    surfaceHeight a u 0 = curveProfile a u := by
+  simp [surfaceHeight, profileGap, asymptoticProfile,
+    taperWeight, taperArgument]
+
+/-- The meridian tangent agrees exactly with the derivative of the
+original generating curve. -/
+theorem heightU_on_meridian (a u : ℝ) :
+    heightU a u 0 = profileDerivative a u := by
+  simp [heightU, radialIncrement, taperWeight, taperArgument, slopeExcess]
+  ring
+
+/-- The radial derivative vanishes on the meridian axis. -/
+theorem heightR_on_meridian (a u : ℝ) :
+    heightR a u 0 = 0 := by
+  simp [heightR, taperArgument]
+
+
 /-- Determinant of the induced metric in the two radial variables (u,r). -/
 noncomputable def radialGramDeterminant (a u r : ℝ) : ℝ :=
   u ^ 2 * (heightU a u r ^ 2 - 1) - heightR a u r ^ 2
@@ -2221,7 +2245,8 @@ theorem spatialMetric3DQuadraticForm_pos
     0 < spatialMetric3DQuadraticForm a u r du dr dtheta := by
   by_cases hradial : du ≠ 0 ∨ dr ≠ 0
   · have hradialPos :=
-      radialBlockQuadraticForm_pos (a := a) (u := u) (r := r)\n        (x := du) (y := dr) ha hu hdom hradial
+      radialBlockQuadraticForm_pos (a := a) (u := u) (r := r)
+        (x := du) (y := dr) ha hu hdom hradial
     have hangularNonneg :
         0 ≤ (u * Real.sinh r) ^ 2 * dtheta ^ 2 := by
       positivity
