@@ -2689,6 +2689,36 @@ theorem criticalTwoBranchSpatialRadialVolume3D_pos :
   exact twoBranchCriticalTotalVolume_pos (by norm_num)
 
 
+/-- If the model parameter is strictly increasing and equals one at a
+critical epoch t₀, then every later time has infinite two-branch spatial
+volume on the same fixed coordinate chart. No change of integration domain
+is involved in this temporal jump. -/
+theorem timeDependentTwoBranchSpatialVolumeENN_after_critical_epoch
+    {a : ℝ → ℝ} {t₀ t : ℝ}
+    (ha : StrictMono a) (hcritical : a t₀ = 1) (ht : t₀ < t) :
+    timeDependentTwoBranchSpatialVolumeENN a t = ⊤ := by
+  apply timeDependentTwoBranchSpatialVolumeENN_eq_top
+  have hlt : a t₀ < a t := ha ht
+  rw [hcritical] at hlt
+  exact hlt
+
+/-- The temporal finite-to-infinite transition, conditional only on a
+strictly increasing parameter history crossing a(t₀) = 1: the critical
+three-dimensional density is the already-integrable critical density,
+the critical two-branch radial volume is strictly positive, and every
+later slice has infinite two-branch volume on the fixed common chart. -/
+theorem timeDependentCriticalToSupercriticalVolumeJump
+    {a : ℝ → ℝ} {t₀ t u r : ℝ}
+    (ha : StrictMono a) (hcritical : a t₀ = 1) (ht : t₀ < t) :
+    timeDependentSpatialVolumeDensity3D a t₀ u r =
+        criticalOriginalVolumeDensity 2 u r
+      ∧ 0 < twoBranchCriticalTotalVolume 2
+      ∧ timeDependentTwoBranchSpatialVolumeENN a t = ⊤ := by
+  refine ⟨timeDependentSpatialVolumeDensity3D_at_critical hcritical, ?_, ?_⟩
+  · exact criticalTwoBranchSpatialRadialVolume3D_pos
+  · exact timeDependentTwoBranchSpatialVolumeENN_after_critical_epoch ha hcritical ht
+
+
 
 
 /-! ## The unit normal of the embedded three-dimensional spatial slice
