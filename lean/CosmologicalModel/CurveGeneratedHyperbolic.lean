@@ -3369,4 +3369,208 @@ theorem reflectedSpatialEmbeddingNormal_orthogonal_tangentTheta3D
   ring
 
 
+
+/-! ## Angular sector of the spatial second fundamental form
+
+For a spacelike hypersurface in 3+1 Minkowski space we use
+B_ij = <N, partial_i partial_j Phi>, where N is the timelike unit normal.
+The angular second derivatives are explicit and do not require differentiating
+the meridian profile twice. We establish the angular diagonal coefficient
+and the two mixed angular coefficients on both reflected branches.
+-/
+
+/-- Second angular derivative of the positive-branch spatial immersion. -/
+noncomputable def spatialImmersionSecondTangentTheta3D
+    (u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (0,
+    (-u * Real.sinh r * Real.cos theta,
+      (-u * Real.sinh r * Real.sin theta, 0)))
+
+/-- Mixed u-theta second derivative of the positive-branch immersion. -/
+noncomputable def spatialImmersionSecondTangentUTheta3D
+    (r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (0,
+    (-Real.sinh r * Real.sin theta,
+      (Real.sinh r * Real.cos theta, 0)))
+
+/-- Mixed r-theta second derivative of the positive-branch immersion. -/
+noncomputable def spatialImmersionSecondTangentRTheta3D
+    (u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (0,
+    (-u * Real.cosh r * Real.sin theta,
+      (u * Real.cosh r * Real.cos theta, 0)))
+
+/-- Differentiating the angular tangent with respect to u gives the mixed
+u-theta second derivative. -/
+theorem spatialImmersionTangentTheta3D_hasDerivAt_u
+    (u r theta : ℝ) :
+    HasDerivAt (fun v : ℝ => spatialImmersionTangentTheta3D v r theta)
+      (spatialImmersionSecondTangentUTheta3D r theta) u := by
+  have h0 : HasDerivAt (fun _v : ℝ => (0 : ℝ)) 0 u :=
+    hasDerivAt_const u _
+  have hX : HasDerivAt
+      (fun v : ℝ => -v * Real.sinh r * Real.sin theta)
+      (-Real.sinh r * Real.sin theta) u := by
+    convert (hasDerivAt_id u).const_mul
+      (-Real.sinh r * Real.sin theta) using 1
+    · ext v
+      simp only [id_eq]
+      ring
+    · ring
+  have hY : HasDerivAt
+      (fun v : ℝ => v * Real.sinh r * Real.cos theta)
+      (Real.sinh r * Real.cos theta) u := by
+    convert (hasDerivAt_id u).const_mul
+      (Real.sinh r * Real.cos theta) using 1
+    · ext v
+      simp only [id_eq]
+      ring
+    · ring
+  change HasDerivAt
+    (fun v : ℝ => (0,
+      (-v * Real.sinh r * Real.sin theta,
+        (v * Real.sinh r * Real.cos theta, 0))))
+    (spatialImmersionSecondTangentUTheta3D r theta) u
+  exact h0.prodMk (hX.prodMk (hY.prodMk h0))
+
+/-- Differentiating the angular tangent with respect to r gives the mixed
+r-theta second derivative. -/
+theorem spatialImmersionTangentTheta3D_hasDerivAt_r
+    (u r theta : ℝ) :
+    HasDerivAt (fun v : ℝ => spatialImmersionTangentTheta3D u v theta)
+      (spatialImmersionSecondTangentRTheta3D u r theta) r := by
+  have h0 : HasDerivAt (fun _v : ℝ => (0 : ℝ)) 0 r :=
+    hasDerivAt_const r _
+  have hX : HasDerivAt
+      (fun v : ℝ => -u * Real.sinh v * Real.sin theta)
+      (-u * Real.cosh r * Real.sin theta) r := by
+    convert (Real.hasDerivAt_sinh r).const_mul
+      (-u * Real.sin theta) using 1
+    · ext v
+      ring
+    · ring
+  have hY : HasDerivAt
+      (fun v : ℝ => u * Real.sinh v * Real.cos theta)
+      (u * Real.cosh r * Real.cos theta) r := by
+    convert (Real.hasDerivAt_sinh r).const_mul
+      (u * Real.cos theta) using 1
+    · ext v
+      ring
+    · ring
+  change HasDerivAt
+    (fun v : ℝ => (0,
+      (-u * Real.sinh v * Real.sin theta,
+        (u * Real.sinh v * Real.cos theta, 0))))
+    (spatialImmersionSecondTangentRTheta3D u r theta) r
+  exact h0.prodMk (hX.prodMk (hY.prodMk h0))
+
+/-- Differentiating the angular tangent with respect to theta gives the
+second angular tangent. -/
+theorem spatialImmersionTangentTheta3D_hasDerivAt_theta
+    (u r theta : ℝ) :
+    HasDerivAt (fun v : ℝ => spatialImmersionTangentTheta3D u r v)
+      (spatialImmersionSecondTangentTheta3D u r theta) theta := by
+  have h0 : HasDerivAt (fun _v : ℝ => (0 : ℝ)) 0 theta :=
+    hasDerivAt_const theta _
+  have hX : HasDerivAt
+      (fun v : ℝ => -u * Real.sinh r * Real.sin v)
+      (-u * Real.sinh r * Real.cos theta) theta := by
+    convert (Real.hasDerivAt_sin theta).const_mul
+      (-u * Real.sinh r) using 1 <;> ring
+  have hY : HasDerivAt
+      (fun v : ℝ => u * Real.sinh r * Real.cos v)
+      (-u * Real.sinh r * Real.sin theta) theta := by
+    convert (Real.hasDerivAt_cos theta).const_mul
+      (u * Real.sinh r) using 1 <;> ring
+  change HasDerivAt
+    (fun v : ℝ => (0,
+      (-u * Real.sinh r * Real.sin v,
+        (u * Real.sinh r * Real.cos v, 0))))
+    (spatialImmersionSecondTangentTheta3D u r theta) theta
+  exact h0.prodMk (hX.prodMk (hY.prodMk h0))
+
+/-- Angular diagonal component of the spatial second fundamental form,
+defined using B_ij = <N, partial_i partial_j Phi>. -/
+noncomputable def spatialSecondFundamentalForm3DThetaTheta
+    (a u r theta : ℝ) : ℝ :=
+  minkowskiInnerProduct3D
+    (spatialEmbeddingUnitNormal3D a u r theta)
+    (spatialImmersionSecondTangentTheta3D u r theta)
+
+/-- The angular diagonal second fundamental form has a simple closed form:
+B_theta-theta = -u sinh(r) N_R. -/
+theorem spatialSecondFundamentalForm3DThetaTheta_eq
+    (a u r theta : ℝ) :
+    spatialSecondFundamentalForm3DThetaTheta a u r theta =
+      -(u * Real.sinh r) * spatialEmbeddingNormalRadial a u r := by
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq theta]
+  unfold spatialSecondFundamentalForm3DThetaTheta
+    minkowskiInnerProduct3D spatialEmbeddingUnitNormal3D
+    spatialImmersionSecondTangentTheta3D
+  calc
+    _ = -(u * Real.sinh r) * spatialEmbeddingNormalRadial a u r *
+          (Real.cos theta ^ 2 + Real.sin theta ^ 2) := by ring
+    _ = -(u * Real.sinh r) * spatialEmbeddingNormalRadial a u r := by
+      rw [htrig]
+      ring
+
+/-- The mixed u-theta second fundamental form coefficient vanishes. -/
+noncomputable def spatialSecondFundamentalForm3DUTheta
+    (a u r theta : ℝ) : ℝ :=
+  minkowskiInnerProduct3D
+    (spatialEmbeddingUnitNormal3D a u r theta)
+    (spatialImmersionSecondTangentUTheta3D r theta)
+
+theorem spatialSecondFundamentalForm3DUTheta_eq_zero
+    (a u r theta : ℝ) :
+    spatialSecondFundamentalForm3DUTheta a u r theta = 0 := by
+  unfold spatialSecondFundamentalForm3DUTheta minkowskiInnerProduct3D
+    spatialEmbeddingUnitNormal3D spatialImmersionSecondTangentUTheta3D
+  ring
+
+/-- The mixed r-theta second fundamental form coefficient vanishes. -/
+noncomputable def spatialSecondFundamentalForm3DRTheta
+    (a u r theta : ℝ) : ℝ :=
+  minkowskiInnerProduct3D
+    (spatialEmbeddingUnitNormal3D a u r theta)
+    (spatialImmersionSecondTangentRTheta3D u r theta)
+
+theorem spatialSecondFundamentalForm3DRTheta_eq_zero
+    (a u r theta : ℝ) :
+    spatialSecondFundamentalForm3DRTheta a u r theta = 0 := by
+  unfold spatialSecondFundamentalForm3DRTheta minkowskiInnerProduct3D
+    spatialEmbeddingUnitNormal3D spatialImmersionSecondTangentRTheta3D
+  ring
+
+/-- The reflected branch has the same angular second derivative, because
+the reflected height is independent of the angular variable. -/
+theorem reflectedSpatialImmersionTangentTheta3D_hasDerivAt_theta
+    (u r theta : ℝ) :
+    HasDerivAt (fun v : ℝ => reflectedSpatialImmersionTangentTheta3D u r v)
+      (spatialImmersionSecondTangentTheta3D u r theta) theta := by
+  simpa [reflectedSpatialImmersionTangentTheta3D] using
+    spatialImmersionTangentTheta3D_hasDerivAt_theta u r theta
+
+/-- Angular diagonal second fundamental form coefficient on the reflected
+branch; its final normal component does not contribute to angular curvature. -/
+noncomputable def reflectedSpatialSecondFundamentalForm3DThetaTheta
+    (a u r theta : ℝ) : ℝ :=
+  minkowskiInnerProduct3D
+    (reflectedSpatialEmbeddingUnitNormal3D a u r theta)
+    (spatialImmersionSecondTangentTheta3D u r theta)
+
+theorem reflectedSpatialSecondFundamentalForm3DThetaTheta_eq
+    (a u r theta : ℝ) :
+    reflectedSpatialSecondFundamentalForm3DThetaTheta a u r theta =
+      spatialSecondFundamentalForm3DThetaTheta a u r theta := by
+  unfold reflectedSpatialSecondFundamentalForm3DThetaTheta
+    spatialSecondFundamentalForm3DThetaTheta
+    minkowskiInnerProduct3D reflectedSpatialEmbeddingUnitNormal3D
+    spatialEmbeddingUnitNormal3D
+    spatialImmersionSecondTangentTheta3D
+  ring
+
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
