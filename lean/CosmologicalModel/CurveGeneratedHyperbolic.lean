@@ -3703,7 +3703,10 @@ theorem heightR_hasDerivAt_u {a u r : ℝ}
         - 2 * u ^ 2 * r * slopeExcess a u * taperWeight u r
         - 4 * u ^ 3 * r ^ 3 * profileGap a u * taperWeight u r) u := by
   have hpow : HasDerivAt (fun s : ℝ => s ^ 2) (2 * u) u := by
-    convert (hasDerivAt_id u).pow 2 using 1 <;> ring
+    convert (hasDerivAt_id u).pow 2 using 1
+    · ext s
+      simp only [id_eq]
+    · simp only [id_eq]
   have hgap := profileGap_hasDerivAt ha hu hdom
   have hweight := taperWeight_hasDerivAt_u u r
   have hprod := (hpow.mul hgap).mul hweight
@@ -3712,7 +3715,8 @@ theorem heightR_hasDerivAt_u {a u r : ℝ}
   · ext s
     simp [heightR, taperArgument]
     ring
-  · ring
+  · dsimp
+    ring
 
 /-- The mixed u-r second derivative vector of the positive spatial immersion. -/
 noncomputable def spatialImmersionSecondTangentUR3D
@@ -3741,7 +3745,6 @@ theorem spatialImmersionTangentR3D_hasDerivAt_u
       (Real.cos theta) using 1
     · ext s
       simp only [id_eq]
-      ring
     · ring
   have hY : HasDerivAt
       (fun s : ℝ => (s * Real.cosh r) * Real.sin theta)
@@ -3750,7 +3753,6 @@ theorem spatialImmersionTangentR3D_hasDerivAt_u
       (Real.sin theta) using 1
     · ext s
       simp only [id_eq]
-      ring
     · ring
   have hZ := heightR_hasDerivAt_u ha hu hdom
   change HasDerivAt
@@ -3806,17 +3808,42 @@ theorem spatialSecondFundamentalForm3DUR_eq
           rw [htrig]
           ring
     _ = spatialEmbeddingNormalHeight a u r *
-          (4 * u * r * profileGap a u * taperWeight u r
-            - 2 * u ^ 2 * r * slopeExcess a u * taperWeight u r
-            - 4 * u ^ 3 * r ^ 3 * profileGap a u * taperWeight u r
-            - heightR a u r / u) := by
-          field_simp [hden] at hradial' ⊢
-          nlinarith [hradial']
-    _ = spatialEmbeddingNormalHeight a u r *
           (2 * u * r * profileGap a u * taperWeight u r *
             (1 - u * slopeExcess a u - 2 * u ^ 2 * r ^ 2)) := by
-          simp [heightR, taperArgument]
-          ring
+          have hform :
+              u * (4 * u * r * profileGap a u * taperWeight u r
+                - 2 * u ^ 2 * r * slopeExcess a u * taperWeight u r
+                - 4 * u ^ 3 * r ^ 3 * profileGap a u * taperWeight u r)
+                - heightR a u r =
+              u * (2 * u * r * profileGap a u * taperWeight u r *
+                (1 - u * slopeExcess a u - 2 * u ^ 2 * r ^ 2)) := by
+            simp [heightR, taperArgument]
+            ring
+          apply (mul_left_cancel₀ hden)
+          calc
+            u * (-spatialEmbeddingNormalTime a u r * Real.sinh r
+                + spatialEmbeddingNormalRadial a u r * Real.cosh r
+                + spatialEmbeddingNormalHeight a u r *
+                  (4 * u * r * profileGap a u * taperWeight u r
+                    - 2 * u ^ 2 * r * slopeExcess a u * taperWeight u r
+                    - 4 * u ^ 3 * r ^ 3 * profileGap a u * taperWeight u r))
+                = u * (-spatialEmbeddingNormalTime a u r * Real.sinh r
+                    + spatialEmbeddingNormalRadial a u r * Real.cosh r)
+                  + spatialEmbeddingNormalHeight a u r *
+                    (u * (4 * u * r * profileGap a u * taperWeight u r
+                      - 2 * u ^ 2 * r * slopeExcess a u * taperWeight u r
+                      - 4 * u ^ 3 * r ^ 3 * profileGap a u * taperWeight u r)) := by ring
+            _ = -spatialEmbeddingNormalHeight a u r * heightR a u r
+                  + spatialEmbeddingNormalHeight a u r *
+                    (u * (4 * u * r * profileGap a u * taperWeight u r
+                      - 2 * u ^ 2 * r * slopeExcess a u * taperWeight u r
+                      - 4 * u ^ 3 * r ^ 3 * profileGap a u * taperWeight u r)) := by
+                  rw [hradial']
+            _ = u * (spatialEmbeddingNormalHeight a u r *
+                  (2 * u * r * profileGap a u * taperWeight u r *
+                    (1 - u * slopeExcess a u - 2 * u ^ 2 * r ^ 2))) := by
+                  rw [hform]
+                  ring
 
 
 
