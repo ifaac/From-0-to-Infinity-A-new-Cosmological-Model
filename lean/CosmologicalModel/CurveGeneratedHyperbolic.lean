@@ -4999,7 +4999,8 @@ theorem spatialGaussScalar3D_sample_negative :
       exact neg_lt_zero.mpr (mul_pos (by norm_num) (mul_pos hsinhPos hradPos))
     have hden : 0 < (2 * Real.sinh 1) ^ 2 := by
       positivity
-    exact div_neg hnum hden
+    apply (div_lt_iff₀ hden).2
+    simpa using hnum
   unfold spatialGaussScalar3D
   have hproduct :
       0 < spatialGaussAngularPrincipalCurvature3D 2 2 1 0 *
