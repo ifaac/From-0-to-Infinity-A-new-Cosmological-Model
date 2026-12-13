@@ -2760,4 +2760,177 @@ theorem spatialEmbeddingNormal_orthogonal_radial
   nlinarith [hscaled]
 
 
+
+/-! ## The explicit n = 2 spatial immersion in 3+1 Minkowski coordinates
+
+For the positive branch the three-dimensional spatial embedding is
+(T,X,Y,Z) = (u cosh r, u sinh r cos(theta),
+u sinh r sin(theta), F_a(u,r)).
+The following tangent vectors are its coordinate derivatives.
+-/
+
+/-- The positive-branch spatial immersion in four Minkowski coordinates. -/
+noncomputable def spatialImmersion3D (a u r theta : ℝ) :
+    ℝ × (ℝ × (ℝ × ℝ)) :=
+  (u * Real.cosh r,
+    (u * Real.sinh r * Real.cos theta,
+      (u * Real.sinh r * Real.sin theta, surfaceHeight a u r)))
+
+/-- Minkowski inner product on four-coordinate vectors, with signature
+(-,+,+,+). -/
+def minkowskiInnerProduct3D
+    (v w : ℝ × (ℝ × (ℝ × ℝ))) : ℝ :=
+  -v.1 * w.1 + v.2.1 * w.2.1
+    + v.2.2.1 * w.2.2.1 + v.2.2.2 * w.2.2.2
+
+/-- Coordinate tangent in the meridian-u direction. -/
+noncomputable def spatialImmersionTangentU3D
+    (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (Real.cosh r,
+    (Real.sinh r * Real.cos theta,
+      (Real.sinh r * Real.sin theta, heightU a u r)))
+
+/-- Coordinate tangent in the hyperbolic-r direction. -/
+noncomputable def spatialImmersionTangentR3D
+    (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (u * Real.sinh r,
+    (u * Real.cosh r * Real.cos theta,
+      (u * Real.cosh r * Real.sin theta, heightR a u r)))
+
+/-- Coordinate tangent in the angular direction. -/
+noncomputable def spatialImmersionTangentTheta3D
+    (u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (0,
+    (-u * Real.sinh r * Real.sin theta,
+      (u * Real.sinh r * Real.cos theta, 0)))
+
+/-- The u-coordinate derivative of the full spatial immersion. -/
+theorem spatialImmersion3D_hasDerivAt_u
+    {a u r theta : ℝ} (ha : 0 < a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    HasDerivAt (fun v : ℝ => spatialImmersion3D a v r theta)
+      (spatialImmersionTangentU3D a u r theta) u := by
+  have hT : HasDerivAt (fun v : ℝ => v * Real.cosh r)
+      (Real.cosh r) u := by
+    simpa using (hasDerivAt_id u).const_mul (Real.cosh r)
+  have hX : HasDerivAt
+      (fun v : ℝ => v * Real.sinh r * Real.cos theta)
+      (Real.sinh r * Real.cos theta) u := by
+    convert (hasDerivAt_id u).const_mul
+      (Real.sinh r * Real.cos theta) using 1 <;> ring
+  have hY : HasDerivAt
+      (fun v : ℝ => v * Real.sinh r * Real.sin theta)
+      (Real.sinh r * Real.sin theta) u := by
+    convert (hasDerivAt_id u).const_mul
+      (Real.sinh r * Real.sin theta) using 1 <;> ring
+  have hZ := surfaceHeight_hasDerivAt_u
+    (a := a) (u := u) (r := r) ha hu hdom
+  simpa [spatialImmersion3D, spatialImmersionTangentU3D] using
+    hT.prodMk (hX.prodMk (hY.prodMk hZ))
+
+/-- The r-coordinate derivative of the full spatial immersion. -/
+theorem spatialImmersion3D_hasDerivAt_r
+    {a u r theta : ℝ} :
+    HasDerivAt (fun v : ℝ => spatialImmersion3D a u v theta)
+      (spatialImmersionTangentR3D a u r theta) r := by
+  have hT : HasDerivAt (fun v : ℝ => u * Real.cosh v)
+      (u * Real.sinh r) r := by
+    convert (Real.hasDerivAt_cosh r).const_mul u using 1 <;> ring
+  have hX : HasDerivAt
+      (fun v : ℝ => u * Real.sinh v * Real.cos theta)
+      (u * Real.cosh r * Real.cos theta) r := by
+    convert (Real.hasDerivAt_sinh r).const_mul
+      (u * Real.cos theta) using 1 <;> ring
+  have hY : HasDerivAt
+      (fun v : ℝ => u * Real.sinh v * Real.sin theta)
+      (u * Real.cosh r * Real.sin theta) r := by
+    convert (Real.hasDerivAt_sinh r).const_mul
+      (u * Real.sin theta) using 1 <;> ring
+  have hZ := surfaceHeight_hasDerivAt_r
+    (a := a) (u := u) (r := r)
+  simpa [spatialImmersion3D, spatialImmersionTangentR3D] using
+    hT.prodMk (hX.prodMk (hY.prodMk hZ))
+
+/-- The theta-coordinate derivative of the full spatial immersion. -/
+theorem spatialImmersion3D_hasDerivAt_theta
+    (a u r theta : ℝ) :
+    HasDerivAt (fun v : ℝ => spatialImmersion3D a u r v)
+      (spatialImmersionTangentTheta3D u r theta) theta := by
+  have hT : HasDerivAt (fun _v : ℝ => u * Real.cosh r) 0 theta :=
+    hasDerivAt_const theta _
+  have hX : HasDerivAt
+      (fun v : ℝ => u * Real.sinh r * Real.cos v)
+      (-u * Real.sinh r * Real.sin theta) theta := by
+    convert (Real.hasDerivAt_cos theta).const_mul
+      (u * Real.sinh r) using 1 <;> ring
+  have hY : HasDerivAt
+      (fun v : ℝ => u * Real.sinh r * Real.sin v)
+      (u * Real.sinh r * Real.cos theta) theta := by
+    convert (Real.hasDerivAt_sin theta).const_mul
+      (u * Real.sinh r) using 1 <;> ring
+  have hZ : HasDerivAt (fun _v : ℝ => surfaceHeight a u r) 0 theta :=
+    hasDerivAt_const theta _
+  simpa [spatialImmersion3D, spatialImmersionTangentTheta3D] using
+    hT.prodMk (hX.prodMk (hY.prodMk hZ))
+
+/-- The unit timelike normal in Cartesian Minkowski coordinates. -/
+noncomputable def spatialEmbeddingUnitNormal3D
+    (a u r theta : ℝ) : ℝ × (ℝ × (ℝ × ℝ)) :=
+  (spatialEmbeddingNormalTime a u r,
+    (spatialEmbeddingNormalRadial a u r * Real.cos theta,
+      (spatialEmbeddingNormalRadial a u r * Real.sin theta,
+        spatialEmbeddingNormalHeight a u r)))
+
+/-- The spatial unit normal is orthogonal to the full u-coordinate tangent. -/
+theorem spatialEmbeddingNormal_orthogonal_tangentU3D
+    {a u r theta : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    minkowskiInnerProduct3D (spatialEmbeddingUnitNormal3D a u r theta)
+      (spatialImmersionTangentU3D a u r theta) = 0 := by
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq theta]
+  unfold minkowskiInnerProduct3D spatialEmbeddingUnitNormal3D
+    spatialImmersionTangentU3D
+  calc
+    _ = -spatialEmbeddingNormalTime a u r * Real.cosh r
+        + spatialEmbeddingNormalRadial a u r * Real.sinh r *
+          (Real.cos theta ^ 2 + Real.sin theta ^ 2)
+        + spatialEmbeddingNormalHeight a u r * heightU a u r := by ring
+    _ = -spatialEmbeddingNormalTime a u r * Real.cosh r
+        + spatialEmbeddingNormalRadial a u r * Real.sinh r
+        + spatialEmbeddingNormalHeight a u r * heightU a u r := by
+          rw [htrig]
+    _ = 0 := spatialEmbeddingNormal_orthogonal_meridian ha hu hdom
+
+/-- The spatial unit normal is orthogonal to the full r-coordinate tangent. -/
+theorem spatialEmbeddingNormal_orthogonal_tangentR3D
+    {a u r theta : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    minkowskiInnerProduct3D (spatialEmbeddingUnitNormal3D a u r theta)
+      (spatialImmersionTangentR3D a u r theta) = 0 := by
+  have htrig : Real.cos theta ^ 2 + Real.sin theta ^ 2 = 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq theta]
+  unfold minkowskiInnerProduct3D spatialEmbeddingUnitNormal3D
+    spatialImmersionTangentR3D
+  calc
+    _ = -spatialEmbeddingNormalTime a u r * (u * Real.sinh r)
+        + spatialEmbeddingNormalRadial a u r * (u * Real.cosh r) *
+          (Real.cos theta ^ 2 + Real.sin theta ^ 2)
+        + spatialEmbeddingNormalHeight a u r * heightR a u r := by ring
+    _ = -spatialEmbeddingNormalTime a u r * (u * Real.sinh r)
+        + spatialEmbeddingNormalRadial a u r * (u * Real.cosh r)
+        + spatialEmbeddingNormalHeight a u r * heightR a u r := by
+          rw [htrig]
+    _ = 0 := spatialEmbeddingNormal_orthogonal_radial ha hu hdom
+
+/-- The spatial unit normal is orthogonal to the angular tangent. -/
+theorem spatialEmbeddingNormal_orthogonal_tangentTheta3D
+    (a u r theta : ℝ) :
+    minkowskiInnerProduct3D (spatialEmbeddingUnitNormal3D a u r theta)
+      (spatialImmersionTangentTheta3D u r theta) = 0 := by
+  unfold minkowskiInnerProduct3D spatialEmbeddingUnitNormal3D
+    spatialImmersionTangentTheta3D
+  ring
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
