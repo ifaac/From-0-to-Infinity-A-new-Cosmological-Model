@@ -1558,4 +1558,169 @@ theorem criticalTransformedTotalVolume_pos {n : ℝ} (hn : 1 ≤ n) :
       hnonneg hfi).2 hsmeasure
   simpa [criticalTransformedTotalVolume, f, s] using hIntegral
 
+
+
+/-- The original-coordinate critical volume density is nonnegative on the
+open meridian/transverse quadrant. -/
+theorem criticalOriginalVolumeDensity_nonneg
+    {n u r : ℝ} (hu : 1 < u) (hr : 0 < r) :
+    0 ≤ criticalOriginalVolumeDensity n u r := by
+  have hu0 : 0 < u := by linarith
+  have h := criticalOriginalVolumeDensity_transformed
+    (n := n) (u := u) (w := u * r) hu
+  have hdiv : (u * r) / u = r := by
+    field_simp [ne_of_gt hu0]
+  rw [hdiv] at h
+  rw [h]
+  exact mul_nonneg hu0.le
+    (criticalTransformedVolumeDensity_nonneg hu
+      (le_of_lt (mul_pos hu0 hr)))
+
+/-- The original-coordinate critical induced-volume density is integrable
+on the full open quadrant for every real section-dimension parameter n≥1.
+This transfers the transformed density estimate through the radial scaling
+w = u*r, using the already verified slice substitution and Fubini. -/
+theorem criticalOriginalVolumeDensity_integrableOn
+    {n : ℝ} (hn : 1 ≤ n) :
+    MeasureTheory.IntegrableOn
+      (fun p : ℝ × ℝ => criticalOriginalVolumeDensity n p.1 p.2)
+      (Set.Ioi 1 ×ˢ Set.Ioi 0) MeasureTheory.volume := by
+  let μ : Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi 1)
+  let ν : Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi 0)
+  let s : Set (ℝ × ℝ) := Set.Ioi 1 ×ˢ Set.Ioi 0
+  let fO : ℝ × ℝ → ℝ :=
+    fun p => criticalOriginalVolumeDensity n p.1 p.2
+  let fT : ℝ × ℝ → ℝ :=
+    fun p => criticalTransformedVolumeDensity n p.1 p.2
+  have hTOn : MeasureTheory.IntegrableOn fT s MeasureTheory.volume := by
+    simpa [fT, s] using criticalTransformedVolumeDensity_integrableOn hn
+  have hT : MeasureTheory.Integrable fT (μ.prod ν) := by
+    rw [Measure.volume_eq_prod, ← Measure.prod_restrict] at hTOn
+    simpa [μ, ν, s] using hTOn
+  have hSlices : ∀ᵐ u ∂μ,
+      MeasureTheory.Integrable (fun r : ℝ => fO (u, r)) ν := by
+    filter_upwards
+      [hT.prod_right_ae,
+        MeasureTheory.ae_restrict_mem measurableSet_Ioi] with u huT hu
+    change 1 < u at hu
+    have hu0 : 0 < u := by linarith
+    have hScaledOn :
+        MeasureTheory.IntegrableOn
+          (fun r : ℝ => fT (u, u * r)) (Set.Ioi 0)
+          MeasureTheory.volume := by
+      apply (MeasureTheory.integrableOn_Ioi_comp_mul_left_iff
+        (fun w : ℝ => fT (u, w)) 0 hu0).2
+      simpa [MeasureTheory.IntegrableOn, ν] using huT
+    have hScaled :
+        MeasureTheory.Integrable (fun r : ℝ => fT (u, u * r)) ν := by
+      simpa [MeasureTheory.IntegrableOn, ν] using hScaledOn
+    have hPoint :
+        (fun r : ℝ => fO (u, r)) =ᵐ[ν]
+          fun r => u * fT (u, u * r) := by
+      filter_upwards
+        [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with r hr
+      change 0 < r at hr
+      have h := criticalOriginalVolumeDensity_transformed
+        (n := n) (u := u) (w := u * r) hu
+      have hdiv : (u * r) / u = r := by
+        field_simp [ne_of_gt hu0]
+      simpa [fO, fT, hdiv] using h
+    exact (hScaled.const_mul u).congr hPoint.symm
+  have hOuterEq :
+      (fun u : ℝ => ∫ r, ‖fO (u, r)‖ ∂ν) =ᵐ[μ]
+        fun u => ∫ w, fT (u, w) ∂ν := by
+    filter_upwards
+      [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with u hu
+    change 1 < u at hu
+    have hNorm :
+        (fun r : ℝ => ‖fO (u, r)‖) =ᵐ[ν]
+          fun r => fO (u, r) := by
+      filter_upwards
+        [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with r hr
+      change 0 < r at hr
+      rw [Real.norm_eq_abs,
+        abs_of_nonneg (criticalOriginalVolumeDensity_nonneg hu hr)]
+    calc
+      (∫ r, ‖fO (u, r)‖ ∂ν) = ∫ r, fO (u, r) ∂ν :=
+        MeasureTheory.integral_congr_ae hNorm
+      _ = ∫ w, fT (u, w) ∂ν := by
+        simpa [fO, fT, ν] using
+          (criticalOriginalRadialSliceIntegral_eq (n := n) (u := u) hu)
+  have hOuter :
+      MeasureTheory.Integrable
+        (fun u : ℝ => ∫ r, ‖fO (u, r)‖ ∂ν) μ :=
+    (hT.integral_prod_left).congr hOuterEq.symm
+  have hOmeas : AEStronglyMeasurable fO (μ.prod ν) := by
+    have hm : Measurable fO := by
+      dsimp [fO]
+      unfold criticalOriginalVolumeDensity radialGramDeterminant
+        heightU heightR radialIncrement taperWeight taperArgument
+        slopeExcess profileDerivative profileGap asymptoticProfile curveProfile
+      fun_prop
+    exact hm.aestronglyMeasurable
+  have hO : MeasureTheory.Integrable fO (μ.prod ν) :=
+    (MeasureTheory.integrable_prod_iff hOmeas).2 ⟨hSlices, hOuter⟩
+  simpa [MeasureTheory.IntegrableOn, fO, μ, ν, s] using hO
+
+/-- The full original-coordinate critical hypersurface volume. -/
+noncomputable def criticalOriginalTotalVolume (n : ℝ) : ℝ :=
+  ∫ p in Set.Ioi 1 ×ˢ Set.Ioi 0,
+    criticalOriginalVolumeDensity n p.1 p.2
+
+/-- The full original-coordinate and transformed-coordinate critical volume
+integrals agree. This is the product-measure transfer, not merely the
+pointwise density/Jacobian identity or the equality of individual slices. -/
+theorem criticalOriginalTotalVolume_eq_transformed
+    {n : ℝ} (hn : 1 ≤ n) :
+    criticalOriginalTotalVolume n = criticalTransformedTotalVolume n := by
+  let μ : Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi 1)
+  let ν : Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi 0)
+  let s : Set (ℝ × ℝ) := Set.Ioi 1 ×ˢ Set.Ioi 0
+  let fO : ℝ × ℝ → ℝ :=
+    fun p => criticalOriginalVolumeDensity n p.1 p.2
+  let fT : ℝ × ℝ → ℝ :=
+    fun p => criticalTransformedVolumeDensity n p.1 p.2
+  have hO : MeasureTheory.Integrable fO (μ.prod ν) := by
+    have h := criticalOriginalVolumeDensity_integrableOn (n := n) hn
+    rw [MeasureTheory.IntegrableOn, Measure.volume_eq_prod,
+      ← Measure.prod_restrict] at h
+    simpa [fO, μ, ν, s] using h
+  have hT : MeasureTheory.Integrable fT (μ.prod ν) := by
+    have h := criticalTransformedVolumeDensity_integrableOn (n := n) hn
+    rw [MeasureTheory.IntegrableOn, Measure.volume_eq_prod,
+      ← Measure.prod_restrict] at h
+    simpa [fT, μ, ν, s] using h
+  have hIter :
+      (fun u : ℝ => ∫ r, fO (u, r) ∂ν) =ᵐ[μ]
+        fun u => ∫ w, fT (u, w) ∂ν := by
+    filter_upwards
+      [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with u hu
+    change 1 < u at hu
+    simpa [fO, fT, ν] using
+      (criticalOriginalRadialSliceIntegral_eq (n := n) (u := u) hu)
+  calc
+    criticalOriginalTotalVolume n =
+        ∫ p, fO p ∂(μ.prod ν) := by
+      dsimp [criticalOriginalTotalVolume]
+      rw [Measure.volume_eq_prod, ← Measure.prod_restrict]
+      rfl
+    _ = ∫ u, ∫ r, fO (u, r) ∂ν ∂μ :=
+      MeasureTheory.integral_prod fO hO
+    _ = ∫ u, ∫ w, fT (u, w) ∂ν ∂μ :=
+      MeasureTheory.integral_congr_ae hIter
+    _ = criticalTransformedTotalVolume n := by
+      symm
+      dsimp [criticalTransformedTotalVolume, fT]
+      rw [Measure.volume_eq_prod, ← Measure.prod_restrict]
+      exact MeasureTheory.integral_prod fT hT
+
+/-- The original-coordinate critical total volume is strictly positive.
+Together with the integrability theorem, this establishes a finite,
+strictly positive critical volume in the original coordinates. -/
+theorem criticalOriginalTotalVolume_pos
+    {n : ℝ} (hn : 1 ≤ n) :
+    0 < criticalOriginalTotalVolume n := by
+  rw [criticalOriginalTotalVolume_eq_transformed hn]
+  exact criticalTransformedTotalVolume_pos hn
+
 end CosmologicalModel.CurveGeneratedHyperbolic
