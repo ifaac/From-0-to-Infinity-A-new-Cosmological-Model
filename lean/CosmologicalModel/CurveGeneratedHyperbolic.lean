@@ -79,7 +79,6 @@ original generating curve. -/
 theorem heightU_on_meridian (a u : ℝ) :
     heightU a u 0 = profileDerivative a u := by
   simp [heightU, radialIncrement, taperWeight, taperArgument, slopeExcess]
-  ring
 
 /-- The radial derivative vanishes on the meridian axis. -/
 theorem heightR_on_meridian (a u : ℝ) :
@@ -136,6 +135,36 @@ theorem profileGap_pos {a u : ℝ}
   rw [asymptoticProfile_eq_sqrt_product ha hu]
   unfold curveProfile
   exact sub_pos.mpr (Real.sqrt_lt_sqrt (le_of_lt hrad) hradlt)
+
+
+/--
+For each fixed positive meridian coordinate u, the original generating
+curve is strictly increasing with the parameter a on its admissible domain.
+Thus the meridian moves according to the original curve law as a grows.
+-/
+theorem curveProfile_strictMono_parameter
+    {a₁ a₂ u : ℝ} (hu : 0 < u) (ha₁ : 0 < a₁)
+    (haa : a₁ < a₂) (hdom : 1 < a₁ * u ^ 2) :
+    curveProfile a₁ u < curveProfile a₂ u := by
+  have ha₂ : 0 < a₂ := by linarith
+  have hdom₂ : 1 < a₂ * u ^ 2 := by
+    nlinarith [sq_pos_of_pos hu]
+  have hx : 0 < a₁ * u ^ 2 := by positivity
+  have hy : 0 < a₂ * u ^ 2 := by positivity
+  have hxy : a₁ * u ^ 2 < a₂ * u ^ 2 := by
+    nlinarith [sq_pos_of_pos hu]
+  have hinv :
+      1 / (a₂ * u ^ 2) < 1 / (a₁ * u ^ 2) := by
+    apply (div_lt_div_iff₀ hy hx).2
+    nlinarith
+  have hrad₁ := curveProfile_radicand_pos ha₁ hu hdom
+  have hrad₂ := curveProfile_radicand_pos ha₂ hu hdom₂
+  have hradlt :
+      a₁ * u ^ 2 - 1 / (a₁ * u ^ 2) <
+        a₂ * u ^ 2 - 1 / (a₂ * u ^ 2) := by
+    linarith
+  unfold curveProfile
+  exact Real.sqrt_lt_sqrt (le_of_lt hrad₁) hradlt
 
 
 /-- Rationalization of the positive profile gap. -/
