@@ -995,7 +995,7 @@ theorem radialIncrement_one_upper_bound {u w : ℝ} (hu : 1 < u) :
             (2 * w ^ 2) * (profileGap 1 u / u) + slopeExcess 1 u
                 = slopeExcess 1 u + (2 * w ^ 2) * (profileGap 1 u / u) := by ring
             _ ≤ slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) :=
-              add_le_add_left hmul (slopeExcess 1 u)
+              add_le_add_right hmul (slopeExcess 1 u)
         _ = slopeExcess 1 u + (2 * w ^ 2) * (1 / u ^ 4) := by ring
     _ = slopeExcess 1 u + 2 * w ^ 2 / u ^ 4 := by ring
 
