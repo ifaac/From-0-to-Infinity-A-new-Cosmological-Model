@@ -4450,4 +4450,154 @@ theorem admRequiredEnergyDensity3D_pos_iff_radialDeterminant_bound
   constructor <;> intro h <;> linarith
 
 
+/-! ## A structural sign identity for the ADM kinetic term
+
+The radial spatial metric block is the fixed background block
+diag(-1, u^2) plus the rank-one matrix (F_u, F_r)^T (F_u, F_r).
+Consequently its time derivative has the symmetric-product form
+K_radial = (Fdot ⊗ F + F ⊗ Fdot)/2. Its determinant is a negative
+square. Since the angular ADM curvature component is zero, the full
+kinetic combination K^2 - K_ij K^ij is twice the determinant of
+H^{-1} K_radial and is therefore nonpositive.
+
+This is a structural property of the chosen time-dependent metric ansatz;
+it is not a general property of cosmological spacetimes.
+-/
+
+/-- If F_u has time derivative v, then K_uu = F_u * v. -/
+theorem extrinsicCurvature3DUU_eq_timeDerivative
+    {a : ℝ → ℝ} {t u r v : ℝ}
+    (hU : HasDerivAt (fun s : ℝ => heightU (a s) u r) v t) :
+    extrinsicCurvature3DUU a t u r = heightU (a t) u r * v := by
+  have hpow : HasDerivAt
+      (fun s : ℝ => heightU (a s) u r ^ 2)
+      (2 * heightU (a t) u r * v) t := by
+    convert hU.pow 2 using 1 <;> ring
+  have hconst : HasDerivAt (fun _ : ℝ => (1 : ℝ)) 0 t :=
+    hasDerivAt_const t _
+  have hdiff := hpow.sub hconst
+  have hderiv := hdiff.deriv
+  unfold extrinsicCurvature3DUU
+  rw [hderiv]
+  ring
+
+/-- If F_u and F_r have time derivatives v and w, then
+K_ur = (v F_r + F_u w)/2. -/
+theorem extrinsicCurvature3DUR_eq_timeDerivative
+    {a : ℝ → ℝ} {t u r v w : ℝ}
+    (hU : HasDerivAt (fun s : ℝ => heightU (a s) u r) v t)
+    (hR : HasDerivAt (fun s : ℝ => heightR (a s) u r) w t) :
+    extrinsicCurvature3DUR a t u r =
+      (v * heightR (a t) u r + heightU (a t) u r * w) / 2 := by
+  have hprod := hU.mul hR
+  have hderiv := hprod.deriv
+  unfold extrinsicCurvature3DUR
+  rw [hderiv]
+  ring
+
+/-- If F_r has time derivative w, then K_rr = F_r * w. -/
+theorem extrinsicCurvature3DRR_eq_timeDerivative
+    {a : ℝ → ℝ} {t u r w : ℝ}
+    (hR : HasDerivAt (fun s : ℝ => heightR (a s) u r) w t) :
+    extrinsicCurvature3DRR a t u r = heightR (a t) u r * w := by
+  have hpow : HasDerivAt
+      (fun s : ℝ => heightR (a s) u r ^ 2)
+      (2 * heightR (a t) u r * w) t := by
+    convert hR.pow 2 using 1 <;> ring
+  have hconst : HasDerivAt (fun _ : ℝ => u ^ 2) 0 t :=
+    hasDerivAt_const t _
+  have hadd := hconst.add hpow
+  have hderiv := hadd.deriv
+  unfold extrinsicCurvature3DRR
+  rw [hderiv]
+  ring
+
+/-- The determinant of the radial ADM second fundamental form is
+exactly a negative square for every differentiable time history. -/
+theorem extrinsicCurvature3DRadialDeterminant_eq_negative_square
+    {a : ℝ → ℝ} {t u r v w : ℝ}
+    (hU : HasDerivAt (fun s : ℝ => heightU (a s) u r) v t)
+    (hR : HasDerivAt (fun s : ℝ => heightR (a s) u r) w t) :
+    extrinsicCurvature3DUU a t u r *
+        extrinsicCurvature3DRR a t u r
+      - extrinsicCurvature3DUR a t u r ^ 2 =
+      -(1 / 4 : ℝ) *
+        (v * heightR (a t) u r - heightU (a t) u r * w) ^ 2 := by
+  rw [extrinsicCurvature3DUU_eq_timeDerivative hU,
+    extrinsicCurvature3DUR_eq_timeDerivative hU hR,
+    extrinsicCurvature3DRR_eq_timeDerivative hR]
+  ring
+
+/-- The determinant of the radial ADM second fundamental form is
+nonpositive. -/
+theorem extrinsicCurvature3DRadialDeterminant_nonpos
+    {a : ℝ → ℝ} {t u r v w : ℝ}
+    (hU : HasDerivAt (fun s : ℝ => heightU (a s) u r) v t)
+    (hR : HasDerivAt (fun s : ℝ => heightR (a s) u r) w t) :
+    extrinsicCurvature3DUU a t u r *
+        extrinsicCurvature3DRR a t u r
+      - extrinsicCurvature3DUR a t u r ^ 2 ≤ 0 := by
+  rw [extrinsicCurvature3DRadialDeterminant_eq_negative_square hU hR]
+  positivity
+
+/-- The determinant of the mixed-index radial ADM curvature operator
+H^{-1} K is nonpositive on the admissible interior chart. -/
+theorem admRadialShapeDeterminant3D_nonpos
+    {a : ℝ → ℝ} {t u r v w : ℝ}
+    (ha : 1 ≤ a t) (hu : 0 < u) (hdom : 1 < a t * u ^ 2)
+    (hU : HasDerivAt (fun s : ℝ => heightU (a s) u r) v t)
+    (hR : HasDerivAt (fun s : ℝ => heightR (a s) u r) w t) :
+    admRadialShapeDeterminant3D a t u r ≤ 0 := by
+  rw [admRadialShapeDeterminant3D_eq_explicit ha hu hdom]
+  exact div_nonpos_of_nonpos_of_nonneg
+    (extrinsicCurvature3DRadialDeterminant_nonpos hU hR)
+    (le_of_lt (radialGramDeterminant_pos ha hu hdom))
+
+/-- The radial ADM kinetic combination K^2 - K_ij K^ij is
+nonpositive for this time-dependent height ansatz. -/
+theorem admRadialKineticCombination3D_nonpos
+    {a : ℝ → ℝ} {t u r v w : ℝ}
+    (ha : 1 ≤ a t) (hu : 0 < u) (hdom : 1 < a t * u ^ 2)
+    (hU : HasDerivAt (fun s : ℝ => heightU (a s) u r) v t)
+    (hR : HasDerivAt (fun s : ℝ => heightR (a s) u r) w t) :
+    admRadialKineticCombination3D a t u r ≤ 0 := by
+  rw [admRadialKineticCombination3D_eq_two_det]
+  have hdet := admRadialShapeDeterminant3D_nonpos ha hu hdom hU hR
+  linarith
+
+/-- The Hamiltonian-constraint geometric scalar cannot exceed the
+intrinsic spatial scalar curvature for this ansatz. -/
+theorem admHamiltonianConstraintScalar3D_le_spatialGauss
+    {a : ℝ → ℝ} {t u r theta v w : ℝ}
+    (ha : 1 ≤ a t) (hu : 0 < u) (hdom : 1 < a t * u ^ 2)
+    (hU : HasDerivAt (fun s : ℝ => heightU (a s) u r) v t)
+    (hR : HasDerivAt (fun s : ℝ => heightR (a s) u r) w t) :
+    admHamiltonianConstraintScalar3D a t u r theta
+      ≤ spatialGaussScalar3D (a t) u r theta := by
+  unfold admHamiltonianConstraintScalar3D
+  have hkin := admRadialKineticCombination3D_nonpos ha hu hdom hU hR
+  linarith
+
+/-- Whenever the intrinsic spatial scalar curvature is negative at a
+point, every differentiable parameter history in this ansatz requires
+negative energy density at that point. The time-dependent radial kinetic
+term cannot repair the weak-energy-condition violation there. -/
+theorem admRequiredEnergyDensity3D_neg_of_spatialGauss_neg
+    {a : ℝ → ℝ} {t u r theta v w : ℝ}
+    (ha : 1 ≤ a t) (hu : 0 < u) (hdom : 1 < a t * u ^ 2)
+    (hU : HasDerivAt (fun s : ℝ => heightU (a s) u r) v t)
+    (hR : HasDerivAt (fun s : ℝ => heightR (a s) u r) w t)
+    (hGauss : spatialGaussScalar3D (a t) u r theta < 0) :
+    admRequiredEnergyDensity3D a t u r theta < 0 := by
+  have hconstraint :=
+    admHamiltonianConstraintScalar3D_le_spatialGauss ha hu hdom hU hR
+  have hden : 0 < 16 * Real.pi := by positivity
+  unfold admRequiredEnergyDensity3D
+  have hnegative :
+      admHamiltonianConstraintScalar3D a t u r theta /
+          (16 * Real.pi) < 0 :=
+    div_neg (lt_of_le_of_lt hconstraint hGauss) hden
+  exact hnegative
+
+
 end CosmologicalModel.CurveGeneratedHyperbolic
