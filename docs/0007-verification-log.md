@@ -13,9 +13,9 @@
 
 For every finite hyperbolic section dimension n >= 1, DOC-0007 aims to prove:
 
-`0 < Vol(1,n) < infinity`, and `Vol(a,n) = infinity` for every `a > 1`.
+`0 < Vol₊(1,n) < infinity`, and `Vol₊(a,n) = infinity` for every `a > 1`, where `Vol₊` denotes the current positive-branch volume.
 
-The critical parameter is a = 1. The proposed transition concerns integration over the entire unbounded hypersurface. It is not a claim of a local singularity or a pointwise blow-up at a finite location.
+The critical parameter is a = 1. The proposed transition concerns integration over the unbounded positive meridian/transverse parameter quadrant. It is not a claim of a local singularity or a pointwise blow-up at a finite location. The radial Lean densities omit the angular unit-sphere area factor; for every finite integer n ≥ 1 this is a finite, strictly positive multiplier, so including it does not change the finite-positive or infinite classification.
 
 The active Gaussian taper is
 
@@ -44,7 +44,7 @@ The verified DOC-0007 results include:
 - **TAPER-017 — `radialGramDeterminantFactored_ge_supercritical`:** for a > 1, the factorized radial Gram determinant is bounded below by u²(a−1) throughout the interior domain.
 - **TAPER-018 — `supercriticalTotalVolumeENN_eq_top`:** for every a > 1 and n ≥ 1, the extended-real integral of the supercritical induced-volume density over the full positive meridian/transverse quadrant is +∞. The proof combines TAPER-017 with a uniform positive density lower bound on the unbounded strip u > 2, r > 1 and the infinite Lebesgue measure of that strip.
 
-TAPER-011 and TAPER-012 were first verified by full pinned workflow [#165](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49114273828); TAPER-013 by [#171](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49115810628); and TAPER-014 by [#183](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49123194673). TAPER-015 passed in [#191](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49125054657). The latest full build [#198](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49127331125) verifies TAPER-016 and TAPER-017 on the current main commit.
+TAPER-011 and TAPER-012 were first verified by full pinned workflow [#165](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49114273828); TAPER-013 by [#171](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49115810628); and TAPER-014 by [#183](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49123194673). TAPER-015 passed in [#191](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49125054657). The full build [#198](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49127331125) verifies TAPER-016 and TAPER-017. Full pinned workflow [#66](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49129953698) verifies TAPER-018 on source commit `81a54dd7fa76a2836b389eb80fe2ad7d41e18f83`, completing the positive-branch finite-to-infinite classification.
 
 The finite-positive critical result and infinite supercritical result apply to the positive meridian/transverse parameter quadrant currently represented in the formalization. The negative meridian branch and smooth centre completion have not yet been added, so no unproved doubling or global completion is assumed.
 
@@ -57,8 +57,6 @@ The positive-branch finite-to-infinite transition is no longer an open proof obl
 3. Compute curvature invariants, assess geodesic completeness, and define any global spacetime foliation.
 
 The full DOC-0007 status remains PARTIAL until these geometric and physical obligations are addressed. No unproved doubling or global completion is assumed.
-
-After the positive-branch volume classification, complete the intended global construction by:
 
 TAPER-005 and TAPER-006 are verified on the positive branch; their corresponding full-model geometry remains PARTIAL until negative-branch and centre completion are proved. TAPER-007 remains partial, and TAPER-008 remains open.
 
