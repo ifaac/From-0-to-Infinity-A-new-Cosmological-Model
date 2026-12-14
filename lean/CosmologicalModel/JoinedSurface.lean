@@ -689,8 +689,11 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
         simpa using abs_sub_le q 0 (s * qs)
       _ = |q| + |s| * |qs| := by rw [abs_mul]
       _ ≤ 1 + 1 * 1 := by
-        gcongr
-
+        apply add_le_add hqabs
+        calc
+          |s| * |qs| ≤ |s| * 1 :=
+            mul_le_mul_of_nonneg_left hqs (abs_nonneg s)
+          _ ≤ 1 * 1 := mul_le_mul_of_nonneg_right hs (by norm_num)
       _ = 2 := by norm_num
   have hEpos : 0 < E := Real.exp_pos _
   have hk₁ : 0 < k₁ := by
@@ -1337,10 +1340,9 @@ theorem capProfile_hasDerivAt_inner_negative {η : ℝ}
     simpa using (hasDerivAt_id (-η)).const_sub (0 : ℝ)
   have hcomp : HasDerivAt
       (fun s : ℝ => capProfile η (-s)) 1 (-η) := by
-    have h := HasDerivAt.comp_of_eq
+    exact HasDerivAt.comp_of_eq
       (capProfile_hasDerivAt_inner_positive hη hηsmall)
       hneg (by ring)
-    simpa using h
   have heven :
       (fun s : ℝ => capProfile η (-s)) =
         (fun s : ℝ => capProfile η s) := by
@@ -1361,10 +1363,9 @@ theorem capProfile_hasDerivAt_outer_negative {η : ℝ}
     simpa using (hasDerivAt_id (-(1 - η))).const_sub (0 : ℝ)
   have hcomp : HasDerivAt
       (fun s : ℝ => capProfile η (-s)) 1 (-(1 - η)) := by
-    have h := HasDerivAt.comp_of_eq
+    exact HasDerivAt.comp_of_eq
       (capProfile_hasDerivAt_outer_positive hη hηsmall)
       hneg (by ring)
-    simpa using h
   have heven :
       (fun s : ℝ => capProfile η (-s)) =
         (fun s : ℝ => capProfile η s) := by
