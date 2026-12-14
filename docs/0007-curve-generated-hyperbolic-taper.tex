@@ -304,8 +304,9 @@ formula is
  F_a^-(u_0,r)=-\left(1-e^{-r^2/a}\right).
 \]
 For every \(r>0\), these boundary heights are nonzero and have opposite
-signs. Hence the positive and reflected sheets meet at the hyperbolic centre
-\(r=0\), but remain separated along the rest of the lower meridian boundary.
+signs. At \(r=0\) the endpoint value is zero, so the closures share only the
+single corner \((u_0,0)\). Along the interior meridian the two heights also
+have opposite nonzero signs; this is not a smooth gluing along a boundary.
 The Lean theorem \texttt{reflectedBranches\_boundary\_heights\_ne} proves
 this obstruction exactly. Merely adding the reflected copy therefore does not
 remove the lower boundary. An edge-free global model needs a revised signed
