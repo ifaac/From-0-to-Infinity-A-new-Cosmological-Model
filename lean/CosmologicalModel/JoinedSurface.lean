@@ -378,4 +378,89 @@ theorem capHeight_at_centre {a : ℝ} :
     capCornerWidth, capProfile]
 
 
+/-- The cap profile is nonnegative throughout its normalized domain. -/
+theorem capProfile_nonneg {η s : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) (hs : |s| ≤ 1) :
+    0 ≤ capProfile η s := by
+  by_cases hcenter : |s| ≤ η
+  · have hlow : -η ≤ s := (abs_le.mp hcenter).1
+    have hupp : s ≤ η := (abs_le.mp hcenter).2
+    have hs2 : s ^ 2 ≤ η ^ 2 := by nlinarith
+    have hden : 0 < 2 * η := by positivity
+    have hfrac : s ^ 2 / (2 * η) ≤ η / 2 := by
+      apply (div_le_iff₀ hden).2
+      nlinarith
+    have hq : 0 ≤ 1 - η - s ^ 2 / (2 * η) := by
+      linarith
+    simpa [capProfile, hcenter] using hq
+  · by_cases hmiddle : |s| ≤ 1 - η
+    · have hlower : η ≤ 1 - |s| := by linarith
+      have hq : 0 ≤ 1 - |s| - η / 2 := by linarith
+      simpa [capProfile, hcenter, hmiddle] using hq
+    · have hden : 0 < 2 * η := by positivity
+      have hq : 0 ≤ (1 - |s|) ^ 2 / (2 * η) :=
+        div_nonneg (sq_nonneg _) (le_of_lt hden)
+      simpa [capProfile, hcenter, hmiddle] using hq
+
+/-- The cap profile's position derivative is bounded in absolute value by one. -/
+theorem capProfileSlope_abs_le_one {η s : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) (hs : |s| ≤ 1) :
+    |capProfileSlope η s| ≤ 1 := by
+  by_cases hcenter : |s| ≤ η
+  · have hfrac : |s| / η ≤ 1 := (div_le_iff₀ hη).2 hcenter
+    simpa [capProfileSlope, hcenter, abs_div, abs_neg, abs_of_pos hη] using hfrac
+  · by_cases hmiddle : |s| ≤ 1 - η
+    · by_cases hsneg : s < 0 <;>
+        simp [capProfileSlope, hcenter, hmiddle, hsneg]
+    · have hlow : 0 ≤ 1 - |s| := by linarith
+      have hupp : 1 - |s| ≤ η := by
+        have hlt : 1 - η < |s| := lt_of_not_ge hmiddle
+        linarith
+      have hfactor :
+          |(if s < 0 then (1 : ℝ) else -1)| = 1 := by
+        by_cases hsneg : s < 0 <;> simp [hsneg]
+      unfold capProfileSlope
+      rw [if_neg hcenter, if_neg hmiddle]
+      rw [abs_div, abs_mul, hfactor, abs_of_nonneg hlow, abs_of_pos hη]
+      exact (div_le_iff₀ hη).2 hupp
+
+/-- The cap profile's width derivative is bounded in absolute value by one. -/
+theorem capProfileWidthSlope_abs_le_one {η s : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) (hs : |s| ≤ 1) :
+    |capProfileWidthSlope η s| ≤ 1 := by
+  by_cases hcenter : |s| ≤ η
+  · have hlow : -η ≤ s := (abs_le.mp hcenter).1
+    have hupp : s ≤ η := (abs_le.mp hcenter).2
+    have hs2 : s ^ 2 ≤ η ^ 2 := by nlinarith
+    have hden : 0 < 2 * η ^ 2 := by positivity
+    have hfrac : s ^ 2 / (2 * η ^ 2) ≤ 1 / 2 := by
+      apply (div_le_iff₀ hden).2
+      nlinarith
+    have hval : |(-1 + s ^ 2 / (2 * η ^ 2))| ≤ 1 := by
+      apply abs_le.mpr
+      constructor <;> linarith
+    simpa [capProfileWidthSlope, hcenter] using hval
+  · by_cases hmiddle : |s| ≤ 1 - η
+    · simpa [capProfileWidthSlope, hcenter, hmiddle] using
+        (show |(-(1 / 2 : ℝ))| ≤ 1 by norm_num)
+    · have hlow : 0 ≤ 1 - |s| := by linarith
+      have hupp : 1 - |s| ≤ η := by
+        have hlt : 1 - η < |s| := lt_of_not_ge hmiddle
+        linarith
+      have hsq : (1 - |s|) ^ 2 ≤ η ^ 2 := by nlinarith
+      have hden : 0 < 2 * η ^ 2 := by positivity
+      have hfrac :
+          (1 - |s|) ^ 2 / (2 * η ^ 2) ≤ 1 / 2 := by
+        apply (div_le_iff₀ hden).2
+        nlinarith
+      have hnonneg :
+          0 ≤ (1 - |s|) ^ 2 / (2 * η ^ 2) :=
+        div_nonneg (sq_nonneg _) (le_of_lt hden)
+      have hval :
+          | -((1 - |s|) ^ 2 / (2 * η ^ 2)) | ≤ 1 := by
+        rw [abs_neg, abs_of_nonneg hnonneg]
+        linarith
+      simpa [capProfileWidthSlope, hcenter, hmiddle] using hval
+
+
 end CosmologicalModel.JoinedSurface
