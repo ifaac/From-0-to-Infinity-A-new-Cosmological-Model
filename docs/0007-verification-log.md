@@ -3,25 +3,25 @@
 **Project:** From Zero to Infinity: A New Cosmological Model  
 **Date:** 14 December 2026  
 **Active geometry:** DOC-0007 Gaussian-tapered hyperbolic spacelike hypersurfaces.  
-**Authoritative branch:** `main`  
-**Latest verified Lean source commit:** `46263583dcc83a67317b22ff87c3fe4ed074e3e2`  
+**Development branch:** `work/edge-free-signed-meridian` (draft PR [#26](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/pull/26))  
+**Latest verified negative-x source commit:** `0e916db059acd9dbd72e555c2521c9241fb395ce`  
 **Overall DOC-0007 status: PARTIAL**
 
-> The finite-positive critical volume and infinite supercritical volume are Lean-verified on the positive meridian/transverse branch. A Z-reflected copy and its branch-volume identities are also formalized, and a conditional time-dependent volume-jump theorem is proved. However, the reflected copies do not meet along the full natural lower boundary, so they do not yet constitute a smooth edge-free global hypersurface.
+> The finite-positive critical volume and infinite supercritical volume are Lean-verified on the positive branch. The original negative-x branch is now formalized separately as the past-cone time-reversal component, with the same induced metric and volume density. This is distinct from the separate Z-reflected sheet, which does not glue along its lower boundary. The combined x-sign branches satisfy the same finite-to-infinite classification and a conditional time-dependent jump on a fixed chart. Higher-dimensional centre regularity, curvature, and global spacetime geometry remain open.
 
-## 1. Mathematical target and volume transition
+## 1. Positive-branch volume classification
 
-For every finite hyperbolic section dimension $`n\geq1`$, the positive-branch target is
+For every finite hyperbolic section dimension $`n\geq1`$, the positive-branch result is
 
 ```math
-0\ltV_+(1,n)\lt\infty,\qquad V_+(a,n)=+\infty\quad(a>1).
+0\lt V_+(1,n)\lt\infty,\qquad V_+(a,n)=+\infty\quad(a>1).
 ```
 
-Here $`V_+`$ is the induced-volume integral over the positive meridian/transverse parameter quadrant. The radial densities omit the angular unit-sphere area factor; for each finite integer $`n\geq1`$, that factor is finite and strictly positive and therefore does not change the finite/infinite classification.
+Here $`V_+`$ is the induced-volume integral over the positive meridian/transverse parameter quadrant. The radial densities omit the angular unit-sphere area factor; for each finite integer $`n\geq1`$, that factor is finite and strictly positive and does not change the finite/infinite classification.
 
-TAPER-016 proves that the critical density is integrable over the full positive quadrant and that its total integral is strictly positive. TAPER-018 proves that for every $`a>1`$ and $`n\geq1`$, the extended-real supercritical volume is $`+\infty`$. The divergence is global and comes from the unbounded tail; no pointwise singularity at a finite coordinate is asserted.
+TAPER-016 proves integrability and strict positivity of the critical density over the full positive quadrant. TAPER-018 proves infinite extended-real volume for every $`a>1`$ and $`n\geq1`$. The divergence is a global tail effect; no finite-coordinate singularity is asserted.
 
-The active Gaussian profile is
+The active height profile is
 
 ```math
 F_a(u,r)=\sqrt a\,u-\left(\sqrt a\,u-f_a(u)\right)e^{-(ur)^2},\qquad f_a(u)=\sqrt{a u^2-\frac{1}{a u^2}}.
@@ -29,63 +29,82 @@ F_a(u,r)=\sqrt a\,u-\left(\sqrt a\,u-f_a(u)\right)e^{-(ur)^2},\qquad f_a(u)=\sqr
 
 It recovers the original meridian at $`r=0`$.
 
-## 2. Verified positive-branch Lean results
+## 2. Positive-branch Lean claims
 
-The current full pinned Lean builds include:
+The full pinned builds verify the following claim groups:
 
 - **TAPER-001–004:** central-section recovery, exact radial Gram determinant factorization, derivative identities, and positive definiteness of the radial two-coordinate metric block.
-- **TAPER-009–010:** profile-gap and slope-excess bounds, plus integrability of the critical slope excess and its square root.
-- **TAPER-011 —** `criticalVolumeMajorant_integrableOn`: integrability of the separated Gaussian majorant for every real $`n\geq1`$.
-- **TAPER-012 —** `criticalTransformedVolumeDensity_le_majorant`: pointwise domination of the transformed critical density.
-- **TAPER-013 —** `criticalTransformedVolumeDensity_integrableOn`: integrability of the exact transformed critical density.
-- **TAPER-014 —** `criticalOriginalVolumeDensity_transformed`: exact density/Jacobian identity under $`w=ur`$.
-- **TAPER-015 —** `criticalOriginalRadialSliceIntegral_eq`: the radial-slice change of variables.
-- **TAPER-016 —** `criticalOriginalVolumeDensity_integrableOn`, `criticalOriginalTotalVolume_pos`: full original-coordinate critical-volume integrability and strict positivity.
-- **TAPER-017 —** `radialGramDeterminantFactored_ge_supercritical`: the uniform lower bound for the supercritical radial Gram determinant.
-- **TAPER-018 —** `supercriticalTotalVolumeENN_eq_top`: infinite supercritical volume for every $`a>1`$, $`n\geq1`$.
+- **TAPER-009–010:** profile-gap and slope-excess bounds and critical integrability estimates.
+- **TAPER-011–013:** Gaussian majorant integrability, pointwise transformed-density domination, and transformed critical-density integrability.
+- **TAPER-014–016:** exact density/Jacobian identity under $`w=ur`$, radial-slice substitution, and transfer to the original-coordinate finite-positive critical volume.
+- **TAPER-017–018:** uniform supercritical determinant lower bound and infinite supercritical total volume.
 
-## 3. Reflected copy and temporal jump
+Key declarations include `criticalOriginalVolumeDensity_integrableOn`, `criticalOriginalTotalVolume_pos`, `radialGramDeterminantFactored_ge_supercritical`, and `supercriticalTotalVolumeENN_eq_top`.
 
-The current source defines the reflected height by $`F^-_a(u,r)=-F_a(u,r)`$, i.e. reflection in the final ambient coordinate $`Z`$. This reflection preserves the radial Gram determinant and local induced-volume density.
+## 3. Separate Z-reflection: a boundary obstruction
 
-**TAPER-019 — reflected branch-volume identities.** Lean proves that the reflected critical and supercritical branch integrals equal their positive-branch counterparts. The branch-labelled sum is exactly twice the one-branch value: finite and strictly positive at $`a=1`$, and $`+\infty`$ for $`a>1`$. This is a result about two labelled copies; it is not a smooth-gluing theorem.
-
-**TAPER-020 — time-dependent transition.** For a strictly increasing parameter history $`a:\mathbb R\to\mathbb R`$, a critical epoch $`a(t_0)=1`$, and any later $`t_0<t`$, Lean proves that the critical three-dimensional density at $`t_0`$ is the critical integrable density, the two-branch critical radial volume is finite and strictly positive, and the two-branch volume at the later slice is $`+\infty`$ on the same fixed coordinate chart $`u>1,r>0`$. The hypothesis is strict monotonicity; the theorem does not derive $`a(t)`$ from Einstein's equations. The angular factor $`2\pi`$ is omitted, as in the dimension-parameterized classification.
-
-## 4. Lower-boundary obstruction to simple reflection
-
-Let $`u_0=a^{-1/2}`$. The exact endpoint calculation is
+The positive-height sheet and its Z-reflection are
 
 ```math
-F_a(u_0,r)=1-e^{-r^2/a},\qquad F^-_a(u_0,r)=-\left(1-e^{-r^2/a}\right).
+F_a^-(u,r)=-F_a(u,r).
 ```
 
-For every $`a>0`$ and $`r>0`$, the positive height is strictly positive and the reflected height is strictly negative. At $`r=0`$ the endpoint value is zero, so the closures share only the single corner $`(u_0,0)`$. Along the interior meridian $`r=0`$ with $`u>u_0`$, the two heights also have opposite nonzero signs. Thus the mirror copies are not glued along a boundary.
+This ambient reflection preserves the radial determinant and density. TAPER-019 proves that the reflected critical and supercritical volume integrals equal the positive-branch integrals, so their branch-labelled sum is exactly twice the one-branch result.
 
-**TAPER-021** formalizes the endpoint formula through `surfaceHeight_at_natural_meridian_endpoint` and `reflectedBranches_boundary_heights_ne`. It establishes why merely adding the mirror copy does not remove the lower boundary. A genuine edge-free completion needs a revised signed-coordinate/taper construction and a fresh proof of smoothness, immersion regularity, and positive definiteness.
+However, at the natural lower meridian endpoint $`u_0=a^{-1/2}`$,
 
-The present $`Z\mapsto-Z`$ reflection should not automatically be identified with every possible extension of the original curve to a negative meridian parameter. The exact geometric meaning of that additional extension must be fixed separately.
+```math
+F_a(u_0,r)=1-e^{-r^2/a},\qquad F_a^-(u_0,r)=-\left(1-e^{-r^2/a}\right).
+```
 
-## 5. Remaining geometric and physical obligations
+For every $`r>0`$, these heights have opposite nonzero signs. Their closures share only the single corner $`(u_0,0)`$. TAPER-021 formalizes this obstruction. Therefore the Z-reflection is not a smooth gluing of the lower boundary.
+
+## 4. The actual negative-x branch
+
+The original generating curve is even in its parameter $`x`$. Its negative-x branch is **not** the negative-Z reflection. It is the past-cone time-reversal image of the positive-x branch:
+
+```math
+(T,X,Z)\longmapsto(-T,X,Z).
+```
+
+In signed Milne coordinates, the past-cone immersion is
+
+```math
+\Phi^-_{a}(u,\eta)=\left(-u\cosh\eta,\ u\sinh\eta,\ F_a(u,\eta)\right),\qquad u>a^{-1/2},\quad\eta\in\mathbb R.
+```
+
+At $`\eta=0`$, it has meridian $`(T,X,Z)=(-u,0,f_a(u))`$, which is the original negative-x branch. The signed-rapidity coordinate $`\eta\in\mathbb R`$ covers the transverse spatial direction without a polar-coordinate seam.
+
+**TAPER-022** formalizes the negative-x branch in `CosmologicalModel.SignedMeridian`. Its parameter domain is open; the past-cone immersion is smooth at each interior point, injective, and disjoint from the future-cone image because the time coordinate has opposite sign. Its induced radial metric coefficients and Gram determinant agree exactly with those of the positive-x branch.
+
+The negative-x induced-volume density equals the positive-x density pointwise. Consequently, its critical volume is the same finite strictly positive value, and its supercritical extended-real volume is the same $`+\infty`$. The combined positive-x / negative-x volume is exactly twice the positive-branch contribution.
+
+Important limitation: the formalized past-cone component is a disjoint connected component, not a proof of a connected smooth hypersurface through the null apex. The higher-dimensional angular-centre extension and global spacetime completion remain open.
+
+## 5. Conditional time-dependent jump on the two x-sign branches
+
+**TAPER-023** defines the combined positive-x / negative-x supercritical volume on the same fixed chart $`u>1,\ r>0`$. It proves that if $`a:\mathbb R\to\mathbb R`$ is strictly increasing and $`a(t_0)=1`$, then for every later $`t_0<t`$ the combined volume is $`+\infty`$. No change of integration domain is used. The result is conditional on the specified monotone parameter history; it does not derive that history from Einstein's equations.
+
+## 6. Remaining geometric and physical obligations
 
 DOC-0007 remains **PARTIAL**. The principal remaining tasks are:
 
-1. Construct and prove a smooth edge-free continuation across the lower meridian boundary; the current Z-reflected sheets do not provide it.
-2. Prove smooth extension at the hyperbolic centre for the full $`n\geq2`$ geometry, together with global injectivity and regularity.
-3. Compute and classify curvature invariants, investigate the finite-distance asymptotic end, and establish any global spacetime foliation.
+1. Prove smooth extension at the higher-dimensional hyperbolic centre, including the full angular geometry for $`n\geq2`$.
+2. Establish global regularity, embedding/foliation properties, and any connected completion through the null apex.
+3. Compute intrinsic and spacetime curvature invariants and investigate geodesic completeness.
 4. Separately test any proposed spacetime metric against Einstein's equations, conservation laws, and explicit matter/energy assumptions.
 
 This is a kinematic embedding in flat ambient Minkowski space, not a completed matter-filled solution of Einstein's equations.
 
-## 6. Verification history
+## 7. Verification history
 
-- [Workflow #198](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49127331125) verified TAPER-016 and TAPER-017 on source commit `6d47ee96a529c2aa106cbae5be647c89afdb04a3`.
-- [Workflow #66](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49129953698) verified TAPER-018 on source commit `81a54dd7fa76a2836b389eb80fe2ad7d41e18f83`.
-- [Workflow #286](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49285270972) passed the placeholder scan and full pinned `lake build` on source commit `e4e7460770ee85ea718daaf9af654cddadedd06e`; it verifies the moving-embedding and time-dependent declarations, including TAPER-019 and TAPER-020.
-- [Workflow #287](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49286793086) passed the placeholder scan and full pinned `lake build` on source commit `46263583dcc83a67317b22ff87c3fe4ed074e3e2`, verifying TAPER-021.
+- [Workflow #198](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49127331125) verified TAPER-016 and TAPER-017.
+- [Workflow #66](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49129953698) verified TAPER-018.
+- [Workflow #286](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49285270972) verified the moving-embedding and time-dependent declarations including TAPER-019–020.
+- [Workflow #287](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49286793086) verified TAPER-021.
 - [Workflow #288](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49288112577) passed the full pinned Lean build after the status-ledger update.
-- Mathematical-notes/PDF workflows [#146](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49285270993) and [#147](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49286793071) succeeded after the full Lean build.
+- [Workflow #493127](https://github.com/ifaac/From-0-to-Infinity-A-new-Cosmological-Model/actions/runs/49312766284) passed the forbidden-placeholder/user-axiom scan and full pinned `lake build` on source commit `0e916db059acd9dbd72e555c2521c9241fb395ce`. This includes TAPER-022 and TAPER-023.
 
-## 7. Exact verification rule
+## 8. Exact verification rule
 
 A claim is called **Lean-verified** only when its exact theorem, hypotheses, and dependencies are included in the imported project, the forbidden-placeholder/user-axiom scan passes, and the complete pinned project builds successfully. A failed or pending run never counts as verification. A successful PDF build is not itself a mathematical proof.
