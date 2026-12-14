@@ -469,7 +469,7 @@ theorem negativeXRapidImmersion_boundary_value
 boundary as u decreases to 1/sqrt(a) from within the parameter domain. -/
 theorem negativeXRapidImmersion_tendsto_boundary
     {a eta : ℝ} (ha : 0 < a) :
-    Tendsto (fun u : ℝ => negativeXRapidImmersion a u eta)
+    Filter.Tendsto (fun u : ℝ => negativeXRapidImmersion a u eta)
       (nhdsWithin (1 / Real.sqrt a) (Set.Ioi (1 / Real.sqrt a)))
       (𝓝 (negativeXRapidImmersion a (1 / Real.sqrt a) eta)) := by
   have hcont :
