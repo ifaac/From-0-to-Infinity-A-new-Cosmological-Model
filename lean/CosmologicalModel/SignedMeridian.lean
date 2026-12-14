@@ -88,4 +88,12 @@ theorem signedMeridianRadius_even {a s : ℝ} :
     signedMeridianRadius a (-s) = signedMeridianRadius a s := by
   simp [signedMeridianRadius, signedMeridianDimensionless]
 
+
+/-- The signed radius is infinitely differentiable for every positive a.
+This gives a smooth one-dimensional join at s = 0. -/
+theorem signedMeridianRadius_contDiff {a : ℝ} (ha : 0 < a) :
+    ContDiff ℝ ⊤ (signedMeridianRadius a) := by
+  unfold signedMeridianRadius signedMeridianDimensionless
+  fun_prop (disch := positivity)
+
 end CosmologicalModel.SignedMeridian
