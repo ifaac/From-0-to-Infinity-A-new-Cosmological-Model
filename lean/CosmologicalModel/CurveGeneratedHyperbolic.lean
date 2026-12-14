@@ -3007,8 +3007,8 @@ theorem movingSpatialImmersion3D_hasDerivAt
           (u * Real.sinh r * Real.sin theta,
             surfaceHeight (a s) u r))))
     (0, (0, (0, v))) t
-  exact (hasDerivAt_const t _).prod
-    ((hasDerivAt_const t _).prod ((hasDerivAt_const t _).prod hF))
+  exact (hasDerivAt_const t _).prodMk
+    ((hasDerivAt_const t _).prodMk ((hasDerivAt_const t _).prodMk hF))
 
 /-- Signed lapse coefficient for the moving embedding, with the chosen
 orientation of the timelike spatial unit normal. -/
