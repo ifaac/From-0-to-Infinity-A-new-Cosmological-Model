@@ -475,6 +475,33 @@ theorem capProfileWidthSlope_abs_le_one {η s : ℝ}
       simpa only [abs_neg] using hval
 
 
+/-- The normalized cap profile is bounded above by one. -/
+theorem capProfile_le_one {η s : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) (hs : |s| ≤ 1) :
+    capProfile η s ≤ 1 := by
+  by_cases hcenter : |s| ≤ η
+  · rw [capProfile, if_pos hcenter]
+    nlinarith [sq_nonneg s]
+  · by_cases hmiddle : |s| ≤ 1 - η
+    · rw [capProfile, if_neg hcenter, if_pos hmiddle]
+      have hnonneg : 0 ≤ |s| := abs_nonneg s
+      linarith
+    · have hlow : 0 ≤ 1 - |s| := by linarith
+      have hupp : 1 - |s| < η := by
+        have hlt : 1 - η < |s| := lt_of_not_ge hmiddle
+        linarith
+      have hsq : (1 - |s|) ^ 2 ≤ η ^ 2 := by
+        nlinarith [mul_nonneg (by linarith : 0 ≤ η + (1 - |s|))
+          (by linarith : 0 ≤ η - (1 - |s|))]
+      have hden : 0 < 2 * η := by positivity
+      have hfrac : (1 - |s|) ^ 2 / (2 * η) ≤ η / 2 := by
+        apply (div_le_iff₀ hden).2
+        nlinarith
+      rw [capProfile, if_neg hcenter, if_neg hmiddle]
+      have hηquarter : η / 2 < 1 := by linarith
+      linarith
+
+
 /-! ## Exact matching at the four profile transition curves -/
 
 /-- The profile value agrees at the inner positive transition. -/
