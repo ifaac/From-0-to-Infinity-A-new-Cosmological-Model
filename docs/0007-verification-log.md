@@ -14,7 +14,7 @@
 For every finite hyperbolic section dimension $`n\geq1`$, the positive-branch target is
 
 ```math
-0<V_+(1,n)<\infty,\qquad V_+(a,n)=+\infty\quad(a>1).
+0\ltV_+(1,n)\lt\infty,\qquad V_+(a,n)=+\infty\quad(a>1).
 ```
 
 Here $`V_+`$ is the induced-volume integral over the positive meridian/transverse parameter quadrant. The radial densities omit the angular unit-sphere area factor; for each finite integer $`n\geq1`$, that factor is finite and strictly positive and therefore does not change the finite/infinite classification.
@@ -54,7 +54,7 @@ The current source defines the reflected height by $`F^-_a(u,r)=-F_a(u,r)`$, i.e
 
 ## 4. Lower-boundary obstruction to simple reflection
 
-Let $`u_0=a^{-1/2`$. The exact endpoint calculation is
+Let $`u_0=a^{-1/2}`$. The exact endpoint calculation is
 
 ```math
 F_a(u_0,r)=1-e^{-r^2/a},\qquad F^-_a(u_0,r)=-\left(1-e^{-r^2/a}\right).
