@@ -680,8 +680,8 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
     exact capCornerWidth_bounds ha hr
   have hs : |s| ≤ 1 := by
     dsimp [s]
-    rw [abs_div, abs_of_pos hBpos]
-    exact (div_le_iff₀ hBpos).2 (by simpa [B] using hz)
+    rw [abs_div, abs_of_pos hB]
+    exact (div_le_iff₀ hB).2 (by simpa [B] using hz)
   have hq0 : 0 ≤ q := by
     dsimp [q]
     exact capProfile_nonneg hη.1 hη.2 hs
@@ -1085,8 +1085,8 @@ theorem capHeight_le_base_add_one {a r z : ℝ}
   have hη := capCornerWidth_bounds ha hr
   have hs : |s| ≤ 1 := by
     dsimp [s]
-    rw [abs_div, abs_of_pos hB]
-    exact (div_le_iff₀ hB).2 (by simpa [B] using hz)
+    rw [abs_div, abs_of_pos hBpos]
+    exact (div_le_iff₀ hBpos).2 (by simpa [B] using hz)
   have hq0 : 0 ≤ q := by
     dsimp [q, η, s]
     exact capProfile_nonneg hη.1 hη.2 hs
@@ -1194,9 +1194,13 @@ theorem capMetricDensity_middle_le_gaussian {a r s : ℝ}
     field_simp [ne_of_gt (capBoundary_pos ha hr)]
   have hprofile :
       |capProfileSlope (capCornerWidth a r) s| = 1 := by
+    have hcenter' : ¬ |(B * s) / B| ≤ η := by
+      simpa [hratio, hη] using hcenter
+    have hmiddle' : |(B * s) / B| ≤ 1 - η := by
+      simpa [hratio, hη] using hmiddle
     have hprofile0 :
-        |capProfileSlope η ((B * s) / B)| = 1 := by
-      exact capProfileSlope_abs_eq_one hcenter hmiddle
+        |capProfileSlope η ((B * s) / B)| = 1 :=
+      capProfileSlope_abs_eq_one hcenter' hmiddle'
     rw [hratio, hη] at hprofile0
     exact hprofile0
   have hZabs :
