@@ -188,4 +188,41 @@ theorem signedYSurfaceHeight_nonneg (a s r : ℝ) (hs : 0 ≤ s) :
             (1 - signedYTaperWeight a s r) := by
   simp [signedYSurfaceHeight, hs]
 
+/-- The signed asymptotic radius is the original asymptotic profile
+evaluated at U_a(s). -/
+theorem signedYAsymptoticRadius_eq_profile {a s : ℝ} (ha : 0 < a) :
+    asymptoticProfile a (signedYRadius a s) =
+      signedYAsymptoticRadius s := by
+  unfold asymptoticProfile signedYRadius signedYAsymptoticRadius
+  have hy : 0 < signedYDimensionless s :=
+    signedYDimensionless_pos s
+  have hleft :
+      0 < Real.sqrt a * Real.sqrt (signedYDimensionless s / a) :=
+    mul_pos (Real.sqrt_pos.2 ha)
+      (Real.sqrt_pos.2 (div_pos hy ha))
+  have hright : 0 < Real.sqrt (signedYDimensionless s) :=
+    Real.sqrt_pos.2 hy
+  have hsq :
+      (Real.sqrt a * Real.sqrt (signedYDimensionless s / a)) ^ 2 =
+        Real.sqrt (signedYDimensionless s) ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (le_of_lt ha),
+      Real.sq_sqrt (le_of_lt (div_pos hy ha)),
+      Real.sq_sqrt (le_of_lt hy)]
+    field_simp [ha.ne']
+    <;> ring
+  nlinarith
+
+/-- On s >= 0, the signed-y surface is exactly the original DOC-0007
+Gaussian-tapered height after the inverse-meridian substitution u=U_a(s). -/
+theorem signedYSurfaceHeight_eq_original {a s r : ℝ}
+    (ha : 0 < a) (hs : 0 ≤ s) :
+    signedYSurfaceHeight a s r =
+      surfaceHeight a (signedYRadius a s) r := by
+  rw [signedYSurfaceHeight_nonneg a s r hs]
+  unfold surfaceHeight profileGap
+  rw [curveProfile_signedYRadius ha, abs_of_nonneg hs,
+    signedYAsymptoticRadius_eq_profile ha]
+  unfold taperWeight taperArgument signedYTaperWeight
+  ring
+
 end CosmologicalModel.SignedYSurface
