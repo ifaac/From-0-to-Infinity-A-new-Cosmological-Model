@@ -1174,6 +1174,11 @@ theorem capMetricDensity_middle_le_gaussian {a r s : ℝ}
   have hB : 0 < B := by
     dsimp [B]
     exact capBoundary_pos ha hr
+  have hstrip : |B * s| ≤ B := by
+    rw [abs_mul, abs_of_pos hB]
+    calc
+      B * |s| ≤ B * 1 := mul_le_mul_of_nonneg_left hs hB.le
+      _ = B := by ring
   have hc := capSlopeScale_bounds ha hr
   have hδ : 0 < δ ∧ δ < 1 := by
     dsimp [δ]
@@ -1221,17 +1226,11 @@ theorem capMetricDensity_middle_le_gaussian {a r s : ℝ}
   have hHpos : 0 < capHeight a r (B * s) :=
     lt_of_lt_of_le
       (one_div_pos.mpr (Real.sqrt_pos.2 ha))
-      (capHeight_ge_base ha hr (by
-        rw [abs_mul, abs_of_pos hB]
-        exact mul_le_of_le_one_right hB.le hs))
+      (capHeight_ge_base ha hr (by simpa [B] using hstrip))
   have hdensity :=
-    capMetricDensity_le_height_mul_vertical_sqrt ha hr (by
-      rw [abs_mul, abs_of_pos hB]
-      exact mul_le_of_le_one_right hB.le hs)
+    capMetricDensity_le_height_mul_vertical_sqrt ha hr (by simpa [B] using hstrip)
   have hheight :=
-    capHeight_le_base_add_one ha hr (by
-      rw [abs_mul, abs_of_pos hB]
-      exact mul_le_of_le_one_right hB.le hs)
+    capHeight_le_base_add_one ha hr (by simpa [B] using hstrip)
   calc
     capMetricDensity a r (B * s) ≤
         capHeight a r (B * s) *
