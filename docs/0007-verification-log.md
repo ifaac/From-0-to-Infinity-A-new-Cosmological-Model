@@ -45,7 +45,7 @@ The negative-Z sheet is defined by
 F^-_a(u,r)=-F_a(u,r).
 ```
 
-TAPER-019 proves that this ambient reflection preserves the radial determinant and volume density, so the branch-labelled sum is twice the one-branch volume. TAPER-021 proves that the two sheets do not meet along the natural lower meridian boundary. At $`u_0=a^{-1/2`$,
+TAPER-019 proves that this ambient reflection preserves the radial determinant and volume density, so the branch-labelled sum is twice the one-branch volume. TAPER-021 proves that the two sheets do not meet along the natural lower meridian boundary. At $`u_0=a^{-1/2}`$,
 
 ```math
 F_a(u_0,r)=1-e^{-r^2/a},\qquad F^-_a(u_0,r)=-\left(1-e^{-r^2/a}\right).
@@ -75,7 +75,7 @@ TAPER-023 proves the conditional time-dependent jump for the combined x-sign bra
 
 ## 5. Finite limiting ends and separation
 
-Let $`u_0=a^{-1/2`$. TAPER-024 proves that the negative-x immersion has a finite limiting boundary point at each finite signed rapidity:
+Let $`u_0=a^{-1/2}`$. TAPER-024 proves that the negative-x immersion has a finite limiting boundary point at each finite signed rapidity:
 
 ```math
 \lim_{u\downarrow u_0}\Phi^-_a(u,\eta)=\left(-u_0\cosh\eta,\ u_0\sinh\eta,\ 1-e^{-\eta^2/a}\right).
