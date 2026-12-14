@@ -798,6 +798,143 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
     _ = δ * (2 - δ) := by rw [htaper]
 
 
+/-- Throughout the cap strip, its height is at least the glued-sheet value. -/
+theorem capHeight_ge_base {a r z : ℝ}
+    (ha : 0 < a) (hr : 0 < r)
+    (hz : |z| ≤ capBoundary a r) :
+    1 / Real.sqrt a ≤ capHeight a r z := by
+  have hB : 0 < capBoundary a r := capBoundary_pos ha hr
+  have hη := capCornerWidth_bounds ha hr
+  have hc := capSlopeScale_bounds ha hr
+  have hs : |z / capBoundary a r| ≤ 1 := by
+    rw [abs_div, abs_of_pos hB]
+    exact (div_le_iff₀ hB).2 hz
+  have hq :
+      0 ≤ capProfile (capCornerWidth a r) (z / capBoundary a r) :=
+    capProfile_nonneg hη.1 hη.2 hs
+  have hmul :
+      0 ≤ capBoundary a r * capSlopeScale a r *
+        capProfile (capCornerWidth a r) (z / capBoundary a r) :=
+    mul_nonneg (mul_nonneg hB.le hc.1.le) hq
+  unfold capHeight
+  exact le_add_of_nonneg_right hmul
+
+/-- The vertical graph slope is bounded by the taper scale on the cap strip. -/
+theorem capHeightZSlope_abs_le_scale {a r z : ℝ}
+    (ha : 0 < a) (hr : 0 < r)
+    (hz : |z| ≤ capBoundary a r) :
+    |capHeightZSlope a r z| ≤ capSlopeScale a r := by
+  have hB : 0 < capBoundary a r := capBoundary_pos ha hr
+  have hη := capCornerWidth_bounds ha hr
+  have hc := capSlopeScale_bounds ha hr
+  have hs : |z / capBoundary a r| ≤ 1 := by
+    rw [abs_div, abs_of_pos hB]
+    exact (div_le_iff₀ hB).2 hz
+  have hq :
+      |capProfileSlope (capCornerWidth a r) (z / capBoundary a r)| ≤ 1 :=
+    capProfileSlope_abs_le_one hη.1 hη.2 hs
+  unfold capHeightZSlope
+  rw [abs_mul, abs_of_pos hc.1]
+  calc
+    capSlopeScale a r *
+        |capProfileSlope (capCornerWidth a r) (z / capBoundary a r)| ≤
+        capSlopeScale a r * 1 :=
+      mul_le_mul_of_nonneg_left hq hc.1.le
+    _ = capSlopeScale a r := by ring
+
+/--
+The entire connecting cap is spacelike in its (z,r) graph coordinates:
+the determinant of the induced two-dimensional metric is strictly
+positive at every point of the normalized strip.
+-/
+theorem capMetricDeterminant_pos {a r z : ℝ}
+    (ha : 0 < a) (hr : 0 < r)
+    (hz : |z| ≤ capBoundary a r) :
+    0 < capMetricDeterminant a r z := by
+  have hδpos : 0 < capTaperDefect a r := by
+    dsimp [capTaperDefect]
+    exact Real.exp_pos _
+  have hδlt : capTaperDefect a r < 1 := by
+    dsimp [capTaperDefect]
+    have harg : -(r ^ 2 / a) / 4 < 0 := by positivity
+    exact Real.exp_lt_one_iff.mpr harg
+  have hc_eq : capSlopeScale a r = 1 - capTaperDefect a r := rfl
+  have hmargin :
+      0 < capTaperDefect a r * (2 - capTaperDefect a r) :=
+    mul_pos hδpos (by linarith)
+  have hZbound :=
+    capHeightZSlope_abs_le_scale ha hr hz
+  have hZsq :
+      capHeightZSlope a r z ^ 2 ≤ capSlopeScale a r ^ 2 := by
+    have hprod :
+        0 ≤
+          (capSlopeScale a r - |capHeightZSlope a r z|) *
+            (capSlopeScale a r + |capHeightZSlope a r z|) :=
+      mul_nonneg (sub_nonneg.mpr hZbound)
+        (add_nonneg (le_of_lt (capSlopeScale_bounds ha hr).1)
+          (abs_nonneg _))
+    rw [← sq_abs]
+    nlinarith [hprod]
+  have hvertical :
+      capTaperDefect a r * (2 - capTaperDefect a r) ≤
+        1 - capHeightZSlope a r z ^ 2 := by
+    rw [hc_eq] at hZsq
+    nlinarith [hZsq]
+  have hheight : 1 / Real.sqrt a ≤ capHeight a r z :=
+    capHeight_ge_base ha hr hz
+  have hrootpos : 0 < Real.sqrt a := Real.sqrt_pos.2 ha
+  have hbasepos : 0 < 1 / Real.sqrt a := one_div_pos.mpr hrootpos
+  have hheightpos : 0 < capHeight a r z := lt_of_lt_of_le hbasepos hheight
+  have hbaseSq :
+      (1 / Real.sqrt a) ^ 2 = 1 / a := by
+    field_simp [ne_of_gt hrootpos]
+    rw [Real.sq_sqrt ha]
+  have hheightSq :
+      1 / a ≤ capHeight a r z ^ 2 := by
+    have hprod :
+        0 ≤
+          (capHeight a r z - 1 / Real.sqrt a) *
+            (capHeight a r z + 1 / Real.sqrt a) :=
+      mul_nonneg (sub_nonneg.mpr hheight)
+        (add_nonneg hheightpos.le hbasepos.le)
+    rw [← hbaseSq]
+    nlinarith [hprod]
+  have hradial :=
+    capHeightRSlope_normalized_sq_lt_taper ha hr hz
+  have hradialSq :
+      capHeightRSlope a r z ^ 2 <
+        (capTaperDefect a r * (2 - capTaperDefect a r)) / a := by
+    have hmul :
+        a * capHeightRSlope a r z ^ 2 <
+          capTaperDefect a r * (2 - capTaperDefect a r) := by
+      simpa [mul_pow, Real.sq_sqrt ha] using hradial
+    exact (lt_div_iff₀ ha).2 (by simpa [mul_comm] using hmul)
+  have hmetricFactor :
+      (1 / a) * (capTaperDefect a r * (2 - capTaperDefect a r)) ≤
+        capHeight a r z ^ 2 *
+          (1 - capHeightZSlope a r z ^ 2) := by
+    calc
+      (1 / a) * (capTaperDefect a r * (2 - capTaperDefect a r)) ≤
+          capHeight a r z ^ 2 *
+            (capTaperDefect a r * (2 - capTaperDefect a r)) :=
+        mul_le_mul_of_nonneg_right hheightSq hmargin.le
+      _ ≤ capHeight a r z ^ 2 *
+            (1 - capHeightZSlope a r z ^ 2) :=
+        mul_le_mul_of_nonneg_left hvertical (sq_nonneg _)
+  have hR :=
+    lt_of_lt_of_le (by
+      have hradial' := hradialSq
+      calc
+        capHeightRSlope a r z ^ 2 <
+            (capTaperDefect a r * (2 - capTaperDefect a r)) / a :=
+          hradial'
+        _ = (1 / a) *
+            (capTaperDefect a r * (2 - capTaperDefect a r)) := by ring)
+      hmetricFactor
+  rw [capMetricDeterminant]
+  exact sub_pos.mpr hR
+
+
 /-! ## Exact matching at the four profile transition curves -/
 
 /-- The profile value agrees at the inner positive transition. -/
