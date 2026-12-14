@@ -1252,6 +1252,54 @@ theorem capMetricDensity_middle_le_gaussian {a r s : ℝ}
 
 
 /--
+A pointwise envelope for the whole normalized strip. The Gaussian term
+controls the long middle band; the extra indicator contribution is only
+active in the shrinking central and endpoint smoothing bands.
+-/
+theorem capNormalizedDensity_le_gaussian_plus_smoothing {a r s : ℝ}
+    (ha : 0 < a) (hr : 0 < r) (hs : |s| ≤ 1) :
+    capMetricDensity a r (capBoundary a r * s) ≤
+      (1 / Real.sqrt a + 1) *
+        (Real.sqrt (2 * capTaperDefect a r) +
+          if |s| ≤ capCornerWidth a r ∨
+              1 - capCornerWidth a r < |s| then 1 else 0) := by
+  let K : ℝ := 1 / Real.sqrt a + 1
+  let η : ℝ := capCornerWidth a r
+  let δ : ℝ := capTaperDefect a r
+  have hK : 0 ≤ K := by
+    dsimp [K]
+    positivity
+  have hroot : 0 ≤ Real.sqrt (2 * δ) := Real.sqrt_nonneg _
+  by_cases hS : |s| ≤ η ∨ 1 - η < |s|
+  · have hB : 0 < capBoundary a r := capBoundary_pos ha hr
+    have hstrip : |capBoundary a r * s| ≤ capBoundary a r := by
+      rw [abs_mul, abs_of_pos hB]
+      calc
+        capBoundary a r * |s| ≤ capBoundary a r * 1 :=
+          mul_le_mul_of_nonneg_left hs hB.le
+        _ = capBoundary a r := by ring
+    have hpoint :=
+      capMetricDensity_le_base_add_one ha hr hstrip
+    simp only [hS, if_pos]
+    calc
+      capMetricDensity a r (capBoundary a r * s) ≤ K := by
+        simpa [K] using hpoint
+      _ = K * 1 := by ring
+      _ ≤ K * (Real.sqrt (2 * δ) + 1) :=
+        mul_le_mul_of_nonneg_left (by linarith [hroot]) hK
+  · have hcenter : ¬ |s| ≤ η := by
+      intro h
+      exact hS (Or.inl h)
+    have houter : ¬ 1 - η < |s| := by
+      intro h
+      exact hS (Or.inr h)
+    have hmiddle : |s| ≤ 1 - η := le_of_not_gt houter
+    have hmiddleBound :=
+      capMetricDensity_middle_le_gaussian ha hr hs hcenter hmiddle
+    simpa [K, η, δ, hS] using hmiddleBound
+
+
+/--
 The square root of the taper defect is integrable in the radial coordinate.
 Its decay is precisely Gaussian: sqrt(exp(-(r^2/a)/4)) = exp(-(r^2/a)/8).
 -/
