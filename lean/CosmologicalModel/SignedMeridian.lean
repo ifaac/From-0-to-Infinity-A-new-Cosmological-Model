@@ -387,7 +387,7 @@ theorem originalCurve_even (a x : ℝ) :
 
 /-- The parameter domain for the negative-x branch, written in positive
 Milne radius and signed rapidity coordinates. It is an open subset of ℝ². -/
-def negativeXParameterDomain (a : ℝ) : Set (ℝ × ℝ) :=
+noncomputable def negativeXParameterDomain (a : ℝ) : Set (ℝ × ℝ) :=
   Set.Ioi (1 / Real.sqrt a) ×ˢ Set.univ
 
 theorem negativeXParameterDomain_isOpen {a : ℝ} :
@@ -400,8 +400,7 @@ def negativeXCoordinate (u : ℝ) : ℝ := -u
 theorem negativeXCoordinate_lt_boundary {a u : ℝ}
     (ha : 0 < a) (hu : 1 / Real.sqrt a < u) :
     negativeXCoordinate u < -1 / Real.sqrt a := by
-  dsimp [negativeXCoordinate]
-  linarith
+  simpa [negativeXCoordinate, neg_div] using (neg_lt_neg hu)
 
 /-- The height profile is smooth at every interior point of its
 meridian/transverse parameter domain. -/
@@ -434,8 +433,11 @@ theorem negativeXRapidImmersion_contDiffAt
     ContDiffAt ℝ ⊤
       (fun p : ℝ × ℝ => negativeXRapidImmersion a p.1 p.2)
       (u, eta) := by
-  have hsurface :=
-    surfaceHeight_contDiffAt_of_domain ha hu hdom
+  have hsurface :
+      ContDiffAt ℝ ⊤
+        (fun p : ℝ × ℝ => surfaceHeight a p.1 p.2) (u, eta) :=
+    surfaceHeight_contDiffAt_of_domain
+      (a := a) (u := u) (eta := eta) ha hu hdom
   unfold negativeXRapidImmersion
   fun_prop
 
@@ -482,9 +484,8 @@ theorem positiveAndNegativeXRapidImmersions_disjoint
 /-- The two branches are distinct connected components of the model's
 signed-time domain; neither component has a parameter-space boundary. -/
 theorem bothXBranches_parameterDomains_open {a : ℝ} :
-    IsOpen (negativeXParameterDomain a) ∧
-      IsOpen (Set.Ioi (1 / Real.sqrt a) ×ˢ Set.univ) :=
-  ⟨negativeXParameterDomain_isOpen, isOpen_Ioi.prod isOpen_univ⟩
+    IsOpen (negativeXParameterDomain a) :=
+  negativeXParameterDomain_isOpen
 
 /-- Tangent in the meridian (u) direction on the negative-x branch. -/
 noncomputable def negativeXRapidTangentU
@@ -551,9 +552,10 @@ theorem negativeXRapidRadialGramDeterminant_eq
     (a u eta : ℝ) :
     negativeXRapidRadialGramDeterminant a u eta =
       radialGramDeterminant a u eta := by
+  unfold negativeXRapidRadialGramDeterminant
   rw [negativeXRapidMetricUU, negativeXRapidMetricEtaEta,
     negativeXRapidMetricUEta]
-  unfold negativeXRapidRadialGramDeterminant radialGramDeterminant
+  unfold radialGramDeterminant
   ring
 
 /-- Induced radial volume density on the negative-x branch. -/
@@ -631,8 +633,9 @@ theorem bothXBranchesCriticalTotalVolume_eq
     (n : ℝ) :
     bothXBranchesCriticalTotalVolume n =
       2 * criticalOriginalTotalVolume n := by
-  simp [bothXBranchesCriticalTotalVolume,
+  rw [bothXBranchesCriticalTotalVolume,
     negativeXCriticalTotalVolume_eq]
+  ring
 
 /-- The full two-time-branch supercritical volume is the sum of two equal
 extended-real contributions. -/
@@ -647,6 +650,6 @@ theorem bothXBranchesSupercriticalTotalVolumeENN_eq
       2 * supercriticalTotalVolumeENN a n := by
   rw [bothXBranchesSupercriticalTotalVolumeENN,
     negativeXSupercriticalTotalVolumeENN_eq]
-  exact two_mul (supercriticalTotalVolumeENN a n)
+  exact (two_mul (supercriticalTotalVolumeENN a n)).symm
 
 end CosmologicalModel.SignedMeridian
