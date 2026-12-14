@@ -1251,6 +1251,66 @@ theorem capMetricDensity_middle_le_gaussian {a r s : ℝ}
       mul_le_mul_of_nonneg_right hheight (Real.sqrt_nonneg _)
 
 
+/--
+The square root of the taper defect is integrable in the radial coordinate.
+Its decay is precisely Gaussian: sqrt(exp(-(r^2/a)/4)) = exp(-(r^2/a)/8).
+-/
+theorem capTaperSqrt_integrableOn {a : ℝ} (ha : 0 < a) :
+    MeasureTheory.IntegrableOn
+      (fun r : ℝ => Real.sqrt (2 * capTaperDefect a r))
+      (Set.Ioi 0) MeasureTheory.volume := by
+  let b : ℝ := 1 / (8 * a)
+  have hb : 0 < b := by
+    dsimp [b]
+    positivity
+  have hbase :
+      MeasureTheory.IntegrableOn
+        (fun r : ℝ => r ^ (0 : ℝ) *
+          Real.exp (0 * r - b * r ^ 2))
+        (Set.Ioi 0) MeasureTheory.volume :=
+    weightedGaussianShift_integrableOn
+      (m := 0) (s := 0) (b := b) (by norm_num) hb
+  have hgaussian :
+      MeasureTheory.IntegrableOn
+        (fun r : ℝ => Real.exp (-(b * r ^ 2)))
+        (Set.Ioi 0) MeasureTheory.volume := by
+    refine hbase.congr_fun ?_ measurableSet_Ioi
+    intro r hr
+    simp [Real.rpow_zero]
+  have hgaussian' :
+      MeasureTheory.IntegrableOn
+        (fun r : ℝ => Real.exp (-(r ^ 2 / (8 * a))))
+        (Set.Ioi 0) MeasureTheory.volume := by
+    refine hgaussian.congr_fun ?_ measurableSet_Ioi
+    intro r hr
+    congr 1
+    dsimp [b]
+    field_simp [ne_of_gt ha]
+    <;> ring
+  have hscaled := hgaussian'.const_mul (Real.sqrt 2)
+  have hsqrtExp {r : ℝ} :
+      Real.sqrt (Real.exp (-(r ^ 2 / a) / 4)) =
+        Real.exp (-(r ^ 2 / a) / 8) := by
+    apply (Real.sqrt_eq_iff_mul_self_eq
+      (Real.exp_nonneg _) (Real.exp_nonneg _)).2
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  refine hscaled.congr_fun ?_ measurableSet_Ioi
+  intro r hr
+  symm
+  calc
+    Real.sqrt (2 * capTaperDefect a r) =
+        Real.sqrt 2 * Real.sqrt (Real.exp (-(r ^ 2 / a) / 4)) := by
+      rw [capTaperDefect, Real.sqrt_mul (by norm_num)]
+    _ = Real.sqrt 2 * Real.exp (-(r ^ 2 / a) / 8) := by rw [hsqrtExp]
+    _ = Real.sqrt 2 * Real.exp (-(r ^ 2 / (8 * a))) := by
+      congr 1
+      congr 1
+      field_simp [ne_of_gt ha]
+      <;> ring
+
+
 
 
 /-! ## Exact matching at the four profile transition curves -/
