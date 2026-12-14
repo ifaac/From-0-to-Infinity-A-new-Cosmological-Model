@@ -231,6 +231,10 @@ noncomputable def capMetricDeterminant (a r z : ℝ) : ℝ :=
   capHeight a r z ^ 2 * (1 - capHeightZSlope a r z ^ 2) -
     capHeightRSlope a r z ^ 2
 
+/-- The local two-dimensional area density of the cap in its (r,z) parameters. -/
+noncomputable def capMetricDensity (a r z : ℝ) : ℝ :=
+  Real.sqrt (capMetricDeterminant a r z)
+
 /-- The cap meets the positive sheet along its full lower boundary. -/
 theorem capHeight_at_positive_boundary {a r : ℝ}
     (ha : 0 < a) (hr : 0 < r) :
@@ -429,6 +433,14 @@ theorem capProfileSlope_abs_le_one {η s : ℝ}
       rw [if_neg hcenter, if_neg hmiddle]
       rw [abs_div, abs_mul, hfactor, abs_of_nonneg hlow, abs_of_pos hη]
       exact (div_le_iff₀ hη).2 (by simpa using hupp)
+
+ /-- On the long middle interval, the cap profile has unit-magnitude position slope. -/
+theorem capProfileSlope_abs_eq_one {η s : ℝ}
+    (hcenter : ¬ |s| ≤ η) (hmiddle : |s| ≤ 1 - η) :
+    |capProfileSlope η s| = 1 := by
+  unfold capProfileSlope
+  rw [if_neg hcenter, if_pos hmiddle]
+  by_cases hsneg : s < 0 <;> simp [hsneg]
 
 /-- The cap profile's width derivative is bounded in absolute value by one. -/
 theorem capProfileWidthSlope_abs_le_one {η s : ℝ}
@@ -998,6 +1010,238 @@ theorem capMetricDeterminant_pos {a r z : ℝ}
       hmetricFactor
   rw [capMetricDeterminant]
   exact sub_pos.mpr hR
+
+/--
+The cap's local area density is bounded by the height times the square root
+of its vertical light-cone margin. The radial slope only decreases the
+induced determinant.
+-/
+theorem capMetricDensity_le_height_mul_vertical_sqrt {a r z : ℝ}
+    (ha : 0 < a) (hr : 0 < r)
+    (hz : |z| ≤ capBoundary a r) :
+    capMetricDensity a r z ≤
+      capHeight a r z * Real.sqrt (1 - capHeightZSlope a r z ^ 2) := by
+  let H : ℝ := capHeight a r z
+  let Z : ℝ := capHeightZSlope a r z
+  let V : ℝ := 1 - Z ^ 2
+  let c : ℝ := capSlopeScale a r
+  have hHpos : 0 < H := by
+    dsimp [H]
+    exact lt_of_lt_of_le
+      (one_div_pos.mpr (Real.sqrt_pos.2 ha))
+      (capHeight_ge_base ha hr hz)
+  have hc := capSlopeScale_bounds ha hr
+  have hZbound : |Z| ≤ c := by
+    dsimp [Z, c]
+    exact capHeightZSlope_abs_le_scale ha hr hz
+  have hZbounds : -c ≤ Z ∧ Z ≤ c := abs_le.mp hZbound
+  have hcsq : c ^ 2 ≤ 1 := by
+    have hprod :
+        0 ≤ (1 - c) * (1 + c) :=
+      mul_nonneg (by linarith [hc.2]) (by linarith [hc.1])
+    nlinarith [hprod]
+  have hZsq : Z ^ 2 ≤ c ^ 2 := by
+    have hprod :
+        0 ≤ (c - Z) * (c + Z) :=
+      mul_nonneg (by linarith [hZbounds.2]) (by linarith [hZbounds.1])
+    nlinarith [hprod]
+  have hV : 0 ≤ V := by
+    dsimp [V, Z]
+    nlinarith [hZsq, hcsq]
+  have hdet :
+      capMetricDeterminant a r z ≤ H ^ 2 * V := by
+    dsimp [H, V, Z]
+    unfold capMetricDeterminant
+    nlinarith [sq_nonneg (capHeightRSlope a r z)]
+  have hrightNonneg : 0 ≤ H * Real.sqrt V :=
+    mul_nonneg hHpos.le (Real.sqrt_nonneg _)
+  have hrightSq : (H * Real.sqrt V) ^ 2 = H ^ 2 * V := by
+    rw [mul_pow, Real.sq_sqrt hV]
+  change Real.sqrt (capMetricDeterminant a r z) ≤ H * Real.sqrt V
+  exact (Real.sqrt_le_iff).2
+    ⟨hrightNonneg, by
+      calc
+        capMetricDeterminant a r z ≤ H ^ 2 * V := hdet
+        _ = (H * Real.sqrt V) ^ 2 := hrightSq.symm⟩
+
+/-- The cap height is uniformly bounded by its shared meridian height plus one. -/
+theorem capHeight_le_base_add_one {a r z : ℝ}
+    (ha : 0 < a) (hr : 0 < r)
+    (hz : |z| ≤ capBoundary a r) :
+    capHeight a r z ≤ 1 / Real.sqrt a + 1 := by
+  let B : ℝ := capBoundary a r
+  let c : ℝ := capSlopeScale a r
+  let η : ℝ := capCornerWidth a r
+  let s : ℝ := z / B
+  let q : ℝ := capProfile η s
+  have hBpos : 0 < B := by
+    dsimp [B]
+    exact capBoundary_pos ha hr
+  have hBlt : B < 1 := by
+    dsimp [B, capBoundary]
+    have hE : 0 < Real.exp (-(r ^ 2 / a)) := Real.exp_pos _
+    linarith
+  have hc := capSlopeScale_bounds ha hr
+  have hη := capCornerWidth_bounds ha hr
+  have hs : |s| ≤ 1 := by
+    dsimp [s]
+    rw [abs_div, abs_of_pos hB]
+    exact (div_le_iff₀ hB).2 (by simpa [B] using hz)
+  have hq0 : 0 ≤ q := by
+    dsimp [q, η, s]
+    exact capProfile_nonneg hη.1 hη.2 hs
+  have hq1 : q ≤ 1 := by
+    dsimp [q, η, s]
+    exact capProfile_le_one hη.1 hη.2 hs
+  have hBc : B * c ≤ 1 := by
+    calc
+      B * c ≤ 1 * c :=
+        mul_le_mul_of_nonneg_right hBlt.le hc.1.le
+      _ ≤ 1 * 1 := mul_le_mul_of_nonneg_left hc.2.le (by norm_num)
+      _ = 1 := by ring
+  have hBcpos : 0 ≤ B * c := mul_nonneg hBpos.le hc.1.le
+  have hBcq : B * c * q ≤ 1 := by
+    calc
+      B * c * q ≤ B * c * 1 :=
+        mul_le_mul_of_nonneg_left hq1 hBcpos
+      _ = B * c := by ring
+      _ ≤ 1 := hBc
+  change 1 / Real.sqrt a + B * c * q ≤ 1 / Real.sqrt a + 1
+  exact add_le_add_left hBcq _
+
+/-- A uniform pointwise bound for the cap area density. -/
+theorem capMetricDensity_le_base_add_one {a r z : ℝ}
+    (ha : 0 < a) (hr : 0 < r)
+    (hz : |z| ≤ capBoundary a r) :
+    capMetricDensity a r z ≤ 1 / Real.sqrt a + 1 := by
+  let H : ℝ := capHeight a r z
+  let V : ℝ := 1 - capHeightZSlope a r z ^ 2
+  have hHpos : 0 < H := by
+    dsimp [H]
+    exact lt_of_lt_of_le
+      (one_div_pos.mpr (Real.sqrt_pos.2 ha))
+      (capHeight_ge_base ha hr hz)
+  have hV : 0 ≤ V := by
+    dsimp [V]
+    have hscale := capHeightZSlope_abs_le_scale ha hr hz
+    have hc := capSlopeScale_bounds ha hr
+    have hZsq : capHeightZSlope a r z ^ 2 ≤ capSlopeScale a r ^ 2 := by
+      have hbounds := abs_le.mp hscale
+      have hprod :
+          0 ≤ (capSlopeScale a r - capHeightZSlope a r z) *
+            (capSlopeScale a r + capHeightZSlope a r z) :=
+        mul_nonneg (by linarith [hbounds.2]) (by linarith [hbounds.1])
+      nlinarith [hprod]
+    have hcsq : capSlopeScale a r ^ 2 ≤ 1 := by
+      have hprod :
+          0 ≤ (1 - capSlopeScale a r) * (1 + capSlopeScale a r) :=
+        mul_nonneg (by linarith [hc.2]) (by linarith [hc.1])
+      nlinarith [hprod]
+    nlinarith [hZsq, hcsq]
+  have hroot : Real.sqrt V ≤ 1 := by
+    apply (Real.sqrt_le_iff).2
+    constructor
+    · norm_num
+    · dsimp [V]
+      nlinarith [sq_nonneg (capHeightZSlope a r z)]
+  have hvertical :=
+    capMetricDensity_le_height_mul_vertical_sqrt ha hr hz
+  have hheight := capHeight_le_base_add_one ha hr hz
+  calc
+    capMetricDensity a r z ≤ H * Real.sqrt V := by
+      simpa [H, V] using hvertical
+    _ ≤ H * 1 := mul_le_mul_of_nonneg_left hroot hHpos.le
+    _ = H := by ring
+    _ ≤ 1 / Real.sqrt a + 1 := hheight
+
+/--
+Inside the long middle band of the normalized strip, the vertical graph
+slope has magnitude exactly the taper scale. Consequently the area density
+has a Gaussian pointwise majorant.
+-/
+theorem capMetricDensity_middle_le_gaussian {a r s : ℝ}
+    (ha : 0 < a) (hr : 0 < r)
+    (hs : |s| ≤ 1)
+    (hcenter : ¬ |s| ≤ capCornerWidth a r)
+    (hmiddle : |s| ≤ 1 - capCornerWidth a r) :
+    capMetricDensity a r (capBoundary a r * s) ≤
+      (1 / Real.sqrt a + 1) *
+        Real.sqrt (2 * capTaperDefect a r) := by
+  let B : ℝ := capBoundary a r
+  let c : ℝ := capSlopeScale a r
+  let δ : ℝ := capTaperDefect a r
+  let η : ℝ := capCornerWidth a r
+  have hB : 0 < B := by
+    dsimp [B]
+    exact capBoundary_pos ha hr
+  have hc := capSlopeScale_bounds ha hr
+  have hδ : 0 < δ ∧ δ < 1 := by
+    dsimp [δ]
+    constructor
+    · exact Real.exp_pos _
+    · have hratio : 0 < r ^ 2 / a := div_pos (sq_pos_of_pos hr) ha
+      have harg : -(r ^ 2 / a) / 4 < 0 := by
+        exact div_neg_of_neg_of_pos (neg_neg_of_pos hratio) (by norm_num)
+      exact Real.exp_lt_one_iff.mpr harg
+  have hη : η = capCornerWidth a r := rfl
+  have hratio : (B * s) / B = s := by
+    dsimp [B]
+    field_simp [ne_of_gt hB]
+  have hprofile :
+      |capProfileSlope η ((B * s) / B)| = 1 := by
+    rw [hratio]
+    dsimp [η]
+    exact capProfileSlope_abs_eq_one hcenter hmiddle
+  have hZabs :
+      |capHeightZSlope a r (B * s)| = c := by
+    unfold capHeightZSlope
+    rw [hratio]
+    dsimp [c, η]
+    rw [abs_mul, abs_of_pos (capSlopeScale_bounds ha hr).1, hprofile]
+    ring
+  have hZsq :
+      capHeightZSlope a r (B * s) ^ 2 = c ^ 2 := by
+    calc
+      capHeightZSlope a r (B * s) ^ 2 =
+          |capHeightZSlope a r (B * s)| ^ 2 := by rw [sq_abs]
+      _ = c ^ 2 := by rw [hZabs]
+  have hcEq : c = 1 - δ := rfl
+  have hmargin :
+      1 - capHeightZSlope a r (B * s) ^ 2 = δ * (2 - δ) := by
+    rw [hZsq, hcEq]
+    ring
+  have hVle :
+      1 - capHeightZSlope a r (B * s) ^ 2 ≤ 2 * δ := by
+    rw [hmargin]
+    nlinarith [hδ.1]
+  have hroot :
+      Real.sqrt (1 - capHeightZSlope a r (B * s) ^ 2) ≤
+        Real.sqrt (2 * δ) :=
+    Real.sqrt_le_sqrt hVle
+  have hHpos : 0 < capHeight a r (B * s) :=
+    lt_of_lt_of_le
+      (one_div_pos.mpr (Real.sqrt_pos.2 ha))
+      (capHeight_ge_base ha hr (by
+        rw [abs_mul, abs_of_pos hB]
+        exact mul_le_of_le_one_right hB.le hs))
+  have hdensity :=
+    capMetricDensity_le_height_mul_vertical_sqrt ha hr (by
+      rw [abs_mul, abs_of_pos hB]
+      exact mul_le_of_le_one_right hB.le hs)
+  have hheight :=
+    capHeight_le_base_add_one ha hr (by
+      rw [abs_mul, abs_of_pos hB]
+      exact mul_le_of_le_one_right hB.le hs)
+  calc
+    capMetricDensity a r (B * s) ≤
+        capHeight a r (B * s) *
+          Real.sqrt (1 - capHeightZSlope a r (B * s) ^ 2) := hdensity
+    _ ≤ capHeight a r (B * s) * Real.sqrt (2 * δ) :=
+      mul_le_mul_of_nonneg_left hroot hHpos.le
+    _ ≤ (1 / Real.sqrt a + 1) * Real.sqrt (2 * δ) :=
+      mul_le_mul_of_nonneg_right hheight (Real.sqrt_nonneg _)
+
+
 
 
 /-! ## Exact matching at the four profile transition curves -/
