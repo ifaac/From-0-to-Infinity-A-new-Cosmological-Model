@@ -597,4 +597,75 @@ theorem capProfileWidthSlope_at_outer_negative {η : ℝ}
   <;> ring
 
 
+/-! ## Actual differentiability at the inner positive transition -/
+
+/--
+The displayed position-slope formula is the actual derivative of the
+piecewise profile at the inner positive transition. The proof joins the
+left and right one-sided derivatives; it does not rely only on matching
+formal slope expressions.
+-/
+theorem capProfile_hasDerivAt_inner_positive {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    HasDerivAt (fun s : ℝ => capProfile η s) (-1) η := by
+  let f : ℝ → ℝ := fun s => capProfile η s
+  let centre : ℝ → ℝ := fun s => 1 - η - s ^ 2 / (2 * η)
+  let middle : ℝ → ℝ := fun s => 1 - s - η / 2
+  have hcentre : HasDerivAt centre (-1) η := by
+    dsimp [centre]
+    convert (hasDerivAt_const η (1 - η)).sub
+      (((hasDerivAt_id η).pow 2).div_const (2 * η)) using 1
+    <;> field_simp [ne_of_gt hη]
+    <;> ring
+  have hmiddle : HasDerivAt middle (-1) η := by
+    dsimp [middle]
+    convert (hasDerivAt_const η (1 - η / 2)).sub
+      (hasDerivAt_id η) using 1
+    <;> ring
+  have hleftEq : f =ᶠ[𝓝[Set.Iio η] η] centre := by
+    filter_upwards [eventually_mem_nhdsWithin,
+      mem_nhdsWithin_of_mem_nhds
+        (Ioi_mem_nhds (show -η < η by linarith))] with s hs hslower
+    have habs : |s| ≤ η :=
+      abs_le.mpr ⟨le_of_lt (by linarith), le_of_lt hs⟩
+    simp [f, centre, capProfile, habs]
+  have hrightEq : f =ᶠ[𝓝[Set.Ioi η] η] middle := by
+    filter_upwards [eventually_mem_nhdsWithin,
+      mem_nhdsWithin_of_mem_nhds
+        (Iio_mem_nhds (show η < 1 - η by linarith))] with s hs hsup
+    have hspos : 0 < s := lt_trans hη hs
+    have habs : |s| = s := abs_of_pos hspos
+    have hcentreBranch : ¬ |s| ≤ η := by
+      rw [habs]
+      exact not_le_of_gt hs
+    have hmiddleBranch : |s| ≤ 1 - η := by
+      rw [habs]
+      exact le_of_lt hsup
+    simp [f, middle, capProfile, habs, hcentreBranch, hmiddleBranch]
+  have hleftValue : f η = centre η := by
+    dsimp [f, centre]
+    rw [capProfile_at_inner_positive hη hηsmall]
+    field_simp [ne_of_gt hη]
+    <;> ring
+  have hrightValue : f η = middle η := by
+    dsimp [f, middle]
+    rw [capProfile_at_inner_positive hη hηsmall]
+    <;> ring
+  have hleftOpen : HasDerivWithinAt f (-1) (Set.Iio η) η :=
+    hcentre.hasDerivWithinAt.congr_of_eventuallyEq hleftEq hleftValue
+  have hrightOpen : HasDerivWithinAt f (-1) (Set.Ioi η) η :=
+    hmiddle.hasDerivWithinAt.congr_of_eventuallyEq hrightEq hrightValue
+  have hleftClosed : HasDerivWithinAt f (-1) (Set.Iic η) η :=
+    hleftOpen.Iic_of_Iio
+  have hrightClosed : HasDerivWithinAt f (-1) (Set.Ici η) η :=
+    hrightOpen.Ici_of_Ioi
+  have hcover : Set.Iic η ∪ Set.Ici η = Set.univ := by
+    ext s
+    simp only [Set.mem_union, Set.mem_Iic, Set.mem_Ici, Set.mem_univ]
+    exact le_total s η
+  have hall : HasDerivWithinAt f (-1) Set.univ η := by
+    simpa only [hcover] using hleftClosed.union hrightClosed
+  simpa [f] using hall.hasDerivAt (by simp)
+
+
 end CosmologicalModel.JoinedSurface
