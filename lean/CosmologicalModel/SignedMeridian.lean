@@ -51,8 +51,9 @@ theorem signedMeridianDimensionless_sub_inv (s : ℝ) :
   have hrecip : 1 / ((q + h) / 2) = (h - q) / 2 := by
     apply (div_eq_iff (by positivity : (q + h) / 2 ≠ 0)).2
     nlinarith [hh]
+  have hpow : (s ^ 2) ^ 2 = s ^ 4 := by ring
+  rw [hpow] at hrecip
   unfold signedMeridianDimensionless
-  dsimp [q, h] at *
   rw [hrecip]
   ring
 
@@ -86,14 +87,28 @@ theorem curveProfile_signedMeridianRadius {a s : ℝ} (ha : 0 < a) :
 /-- The signed radius is even in its signed-height coordinate. -/
 theorem signedMeridianRadius_even {a s : ℝ} :
     signedMeridianRadius a (-s) = signedMeridianRadius a s := by
-  simp [signedMeridianRadius, signedMeridianDimensionless]
+  unfold signedMeridianRadius signedMeridianDimensionless
+  congr 1 <;> ring
 
 
 /-- The signed radius is infinitely differentiable for every positive a.
 This gives a smooth one-dimensional join at s = 0. -/
 theorem signedMeridianRadius_contDiff {a : ℝ} (ha : 0 < a) :
     ContDiff ℝ ⊤ (signedMeridianRadius a) := by
-  unfold signedMeridianRadius signedMeridianDimensionless
-  fun_prop (disch := positivity)
+  have hroot : ContDiff ℝ ⊤ (fun s : ℝ => Real.sqrt (s ^ 4 + 4)) := by
+    apply ContDiff.sqrt
+    · fun_prop
+    · intro s
+      positivity
+  have hdim : ContDiff ℝ ⊤ (signedMeridianDimensionless) := by
+    unfold signedMeridianDimensionless
+    fun_prop
+  have hquot :
+      ContDiff ℝ ⊤ (fun s : ℝ => signedMeridianDimensionless s / a) := by
+    exact hdim.div_const a
+  unfold signedMeridianRadius
+  apply ContDiff.sqrt hquot
+  intro s
+  exact ne_of_gt (div_pos (signedMeridianDimensionless_pos s) ha)
 
 end CosmologicalModel.SignedMeridian
