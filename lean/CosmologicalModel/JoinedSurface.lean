@@ -1340,9 +1340,8 @@ theorem capProfile_hasDerivAt_inner_negative {η : ℝ}
     simpa using (hasDerivAt_id (-η)).const_sub (0 : ℝ)
   have hcomp : HasDerivAt
       (fun s : ℝ => capProfile η (-s)) 1 (-η) := by
-    exact HasDerivAt.comp_of_eq
-      (capProfile_hasDerivAt_inner_positive hη hηsmall)
-      hneg (by ring)
+    exact (capProfile_hasDerivAt_inner_positive hη hηsmall).comp_of_eq
+      hneg (by simp)
   have heven :
       (fun s : ℝ => capProfile η (-s)) =
         (fun s : ℝ => capProfile η s) := by
@@ -1363,9 +1362,8 @@ theorem capProfile_hasDerivAt_outer_negative {η : ℝ}
     simpa using (hasDerivAt_id (-(1 - η))).const_sub (0 : ℝ)
   have hcomp : HasDerivAt
       (fun s : ℝ => capProfile η (-s)) 1 (-(1 - η)) := by
-    exact HasDerivAt.comp_of_eq
-      (capProfile_hasDerivAt_outer_positive hη hηsmall)
-      hneg (by ring)
+    exact (capProfile_hasDerivAt_outer_positive hη hηsmall).comp_of_eq
+      hneg (by simp)
   have heven :
       (fun s : ℝ => capProfile η (-s)) =
         (fun s : ℝ => capProfile η s) := by
