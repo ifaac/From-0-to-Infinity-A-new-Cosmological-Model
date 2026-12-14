@@ -55,18 +55,21 @@ theorem capCornerWidth_bounds {a r : ℝ}
     (ha : 0 < a) (hr : 0 < r) :
     0 < capCornerWidth a r ∧ capCornerWidth a r < 1 / 2 := by
   have hratio : 0 < (r ^ 2 / a) / 4 := by positivity
-  have harg : -(r ^ 2 / a) / 4 < 0 := neg_neg_of_pos hratio
+  have harg : -(r ^ 2 / a) / 4 < 0 := by
+    rw [neg_div]
+    exact neg_neg_of_pos hratio
   have hexpPos : 0 < Real.exp (-(r ^ 2 / a) / 4) :=
     Real.exp_pos _
   have hexpLt : Real.exp (-(r ^ 2 / a) / 4) < 1 :=
     Real.exp_lt_one_iff.mpr harg
   constructor
-  · exact mul_pos (by norm_num) hexpPos
-  · have hsmall :
-        (1 / 20 : ℝ) * Real.exp (-(r ^ 2 / a) / 4) < 1 / 20 :=
-      mul_lt_mul_of_pos_left hexpLt (by norm_num)
-    unfold capCornerWidth
-    linarith
+  · unfold capCornerWidth
+    exact mul_pos (by norm_num) hexpPos
+  · unfold capCornerWidth
+    calc
+      (1 / 20 : ℝ) * Real.exp (-(r ^ 2 / a) / 4) < 1 / 20 :=
+        mul_lt_mul_of_pos_left hexpLt (by norm_num)
+      _ < 1 / 2 := by norm_num
 
 /-- The lightlike slope scale lies strictly between zero and one. -/
 theorem capSlopeScale_bounds {a r : ℝ}
@@ -79,12 +82,9 @@ theorem capSlopeScale_bounds {a r : ℝ}
   have hexpLt : Real.exp (-(r ^ 2 / a) / 4) < 1 :=
     Real.exp_lt_one_iff.mpr harg
   have hepsPos : 0 < capTaperDefect a r := by
-    unfold capTaperDefect
-    exact mul_pos (by norm_num) hexpPos
+    simpa [capTaperDefect] using hexpPos
   have hepsLt : capTaperDefect a r < 1 := by
-    unfold capTaperDefect
-    have hsmall : Real.exp (-(r ^ 2 / a) / 4) < 1 := hexpLt
-    exact hsmall
+    simpa [capTaperDefect] using hexpLt
   constructor <;> unfold capSlopeScale <;> linarith
 
 /--
@@ -125,7 +125,8 @@ theorem capProfile_at_one {η : ℝ}
   unfold capProfile
   have habs : |(1 : ℝ)| = 1 := abs_of_pos (by norm_num)
   rw [habs]
-  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηsmall
+  have hηlt1 : η < 1 := lt_trans hηsmall (by norm_num)
+  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηlt1
   have hmiddle : ¬ 1 ≤ 1 - η := by linarith
   simp [hcentre, hmiddle]
 
@@ -136,7 +137,8 @@ theorem capProfile_at_neg_one {η : ℝ}
   unfold capProfile
   have habs : |(-1 : ℝ)| = 1 := abs_of_neg (by norm_num)
   rw [habs]
-  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηsmall
+  have hηlt1 : η < 1 := lt_trans hηsmall (by norm_num)
+  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηlt1
   have hmiddle : ¬ 1 ≤ 1 - η := by linarith
   simp [hcentre, hmiddle]
 
@@ -147,7 +149,8 @@ theorem capProfileSlope_at_one {η : ℝ}
   unfold capProfileSlope
   have habs : |(1 : ℝ)| = 1 := abs_of_pos (by norm_num)
   rw [habs]
-  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηsmall
+  have hηlt1 : η < 1 := lt_trans hηsmall (by norm_num)
+  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηlt1
   have hmiddle : ¬ 1 ≤ 1 - η := by linarith
   simp [hcentre, hmiddle]
 
@@ -158,7 +161,8 @@ theorem capProfileSlope_at_neg_one {η : ℝ}
   unfold capProfileSlope
   have habs : |(-1 : ℝ)| = 1 := abs_of_neg (by norm_num)
   rw [habs]
-  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηsmall
+  have hηlt1 : η < 1 := lt_trans hηsmall (by norm_num)
+  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηlt1
   have hmiddle : ¬ 1 ≤ 1 - η := by linarith
   simp [hcentre, hmiddle]
 
@@ -169,7 +173,8 @@ theorem capProfileWidthSlope_at_one {η : ℝ}
   unfold capProfileWidthSlope
   have habs : |(1 : ℝ)| = 1 := abs_of_pos (by norm_num)
   rw [habs]
-  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηsmall
+  have hηlt1 : η < 1 := lt_trans hηsmall (by norm_num)
+  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηlt1
   have hmiddle : ¬ 1 ≤ 1 - η := by linarith
   simp [hcentre, hmiddle]
 
@@ -180,7 +185,8 @@ theorem capProfileWidthSlope_at_neg_one {η : ℝ}
   unfold capProfileWidthSlope
   have habs : |(-1 : ℝ)| = 1 := abs_of_neg (by norm_num)
   rw [habs]
-  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηsmall
+  have hηlt1 : η < 1 := lt_trans hηsmall (by norm_num)
+  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηlt1
   have hmiddle : ¬ 1 ≤ 1 - η := by linarith
   simp [hcentre, hmiddle]
 
