@@ -30,7 +30,7 @@ noncomputable def capBoundary (a r : ℝ) : ℝ :=
 
 /-- The defect from the lightlike cap slope. -/
 noncomputable def capTaperDefect (a r : ℝ) : ℝ :=
-  (19 / 20 : ℝ) * Real.exp (-(r ^ 2 / a) / 4)
+  Real.exp (-(r ^ 2 / a) / 4)
 
 /-- The scale of the cap slope. -/
 noncomputable def capSlopeScale (a r : ℝ) : ℝ :=
@@ -83,10 +83,8 @@ theorem capSlopeScale_bounds {a r : ℝ}
     exact mul_pos (by norm_num) hexpPos
   have hepsLt : capTaperDefect a r < 1 := by
     unfold capTaperDefect
-    have hsmall :
-        (19 / 20 : ℝ) * Real.exp (-((r ^ 2 / a) / 4)) < 19 / 20 :=
-      mul_lt_mul_of_pos_left hexpLt (by norm_num)
-    linarith
+    have hsmall : Real.exp (-((r ^ 2 / a) / 4)) < 1 := hexpLt
+    exact hsmall
   constructor <;> unfold capSlopeScale <;> linarith
 
 /--
