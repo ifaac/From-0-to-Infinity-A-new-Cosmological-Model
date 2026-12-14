@@ -4746,11 +4746,11 @@ theorem sampleCosh_lt_twoSinh :
   rw [Real.cosh_eq, Real.sinh_eq]
   nlinarith [he, hemLe]
 
+set_option maxHeartbeats 1000000 in
 /-- At the sample point, the intrinsic spatial Gauss scalar is strictly
 negative.  This is a pointwise geometric obstruction for the synchronous
 height-driven spacetime ansatz: its Hamiltonian-constraint density is
 therefore negative at this point for every differentiable time history. -/
-set_option maxHeartbeats 1000000 in
 theorem spatialGaussScalar3D_sample_negative :
     spatialGaussScalar3D 2 2 1 0 < 0 := by
   obtain ⟨hcpLo, hcpHi, hsqrtLo, hsqrtHi, hpdLo, hpdHi,
@@ -5011,7 +5011,10 @@ theorem spatialGaussScalar3D_sample_negative :
           spatialEmbeddingNormalRadial 2 2 1 < 0 := by
       have htwoSinh : 0 < 2 * Real.sinh 1 :=
         mul_pos (by norm_num) hsinhPos
-      exact neg_lt_zero.mpr (mul_pos htwoSinh hradPos)
+      calc
+        -(2 * Real.sinh 1) * spatialEmbeddingNormalRadial 2 2 1
+            = -((2 * Real.sinh 1) * spatialEmbeddingNormalRadial 2 2 1) := by ring
+        _ < 0 := neg_lt_zero.mpr (mul_pos htwoSinh hradPos)
     have hden : 0 < (2 * Real.sinh 1) ^ 2 := by
       positivity
     apply (div_lt_iff₀ hden).2
