@@ -471,7 +471,7 @@ theorem capProfileWidthSlope_abs_le_one {η s : ℝ}
           0 ≤ (1 - |s|) ^ 2 / (2 * η ^ 2) :=
         div_nonneg (sq_nonneg _) (le_of_lt hden)
       have hval :
-          abs (-((1 - |s|) ^ 2) / (2 * η ^ 2)) ≤ 1 := by
+          |(-((1 - |s|) ^ 2) / (2 * η ^ 2))| ≤ 1 := by
         rw [abs_div, abs_neg, abs_of_nonneg (sq_nonneg (1 - |s|)),
           abs_of_pos hden]
         exact le_trans hfrac (by norm_num)
@@ -610,6 +610,8 @@ theorem capRadialSlopeEnvelope_sq_lt {x : ℝ} (hx : 0 < x) :
     _ < δ * (2 - δ) := by
       simpa using mul_lt_mul_of_pos_left
         (by linarith : 1 < 2 - δ) hδpos
+    _ = capDimensionlessTaper x * (2 - capDimensionlessTaper x) := by
+      rfl
 
 
 /--
@@ -763,11 +765,9 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
       Real.exp (-(r ^ 2 / a)) =
           Real.exp ((-(r ^ 2 / a) / 4) + (-(r ^ 2 / a) / 4) +
             (-(r ^ 2 / a) / 4) + (-(r ^ 2 / a) / 4)) := by
-          congr 1
-          exact harg
+          congr 1 <;> ring
       _ = Real.exp (-(r ^ 2 / a) / 4) ^ 4 := by
-          simp only [Real.exp_add]
-          ring
+          simp only [Real.exp_add] <;> ring
   have hBδ : B = 1 - δ ^ 4 := by
     change 1 - E = 1 - δ ^ 4
     rw [hEδ]
