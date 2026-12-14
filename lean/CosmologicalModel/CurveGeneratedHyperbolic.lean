@@ -4372,15 +4372,6 @@ theorem movingEmbeddingExtrinsicCompensation3D_eq_negSpatialScalar
   unfold movingEmbeddingHamiltonianConstraintScalar3D at h
   linarith
 
-/-- At the worked sample point the spatial scalar is negative, so the
-actual embedded-slice kinetic combination is strictly positive and
-cancels it in the Hamiltonian constraint. -/
-theorem movingEmbeddingExtrinsicCompensation3D_sample_pos :
-    0 < spatialEmbeddingShapeTrace3D 2 2 1 0 ^ 2
-      - spatialEmbeddingShapeNormSquared3D 2 2 1 0 := by
-  rw [movingEmbeddingExtrinsicCompensation3D_eq_negSpatialScalar]
-  exact neg_pos.mpr spatialGaussScalar3D_sample_negative
-
 /-- The radial trace is the standard closed formula obtained by applying
 the inverse radial metric block to the radial second fundamental form. -/
 theorem spatialGaussRadialTrace3D_eq_explicit
@@ -5275,6 +5266,16 @@ theorem spatialGaussScalar3D_sample_negative :
         spatialGaussRadialTrace3D 2 2 1 0 :=
     mul_pos_of_neg_of_neg hLambdaNeg hTraceNeg
   linarith [hRadialDetPos, hproduct]
+
+
+/-- At the worked sample point the spatial scalar is negative, so the
+actual embedded-slice kinetic combination is strictly positive and
+cancels it in the Hamiltonian constraint. -/
+theorem movingEmbeddingExtrinsicCompensation3D_sample_pos :
+    0 < spatialEmbeddingShapeTrace3D 2 2 1 0 ^ 2
+      - spatialEmbeddingShapeNormSquared3D 2 2 1 0 := by
+  rw [movingEmbeddingExtrinsicCompensation3D_eq_negSpatialScalar]
+  exact neg_pos.mpr spatialGaussScalar3D_sample_negative
 
 
 /-- At every time slice where the parameter history reaches a(t) = 2,
