@@ -1553,18 +1553,18 @@ theorem capProfile_hasDerivAt {η s : ℝ}
           have habs : |t| = -t := abs_of_neg htneg
           have hcenterBranch : ¬ |t| ≤ η := by
             rw [habs]
-            have hgt : 1 - η < -t := by
-              have hsabs : |s| = -s := abs_of_neg hsneg
-              rw [hsabs] at *
-              exact hgt
-            linarith
+            exact not_le_of_gt (by linarith [ht, hηsmall])
           have hmiddleBranch : ¬ |t| ≤ 1 - η := by
             rw [habs]
-            exact not_le_of_gt (by linarith)
+            exact not_le_of_gt (by linarith [ht])
           simp [f, outerNeg, capProfile, habs, hcenterBranch, hmiddleBranch]
+        have hcenterFalse : ¬ |s| ≤ η := by
+          intro hle
+          have hgt : 1 - η < |s| := lt_of_not_ge hmiddle
+          linarith
         have hvalue : f s = outerNeg s := by
           simp [f, outerNeg, capProfile, abs_of_neg hsneg,
-            not_le_of_gt (lt_of_not_ge hmiddle)]
+            hcenterFalse, hmiddle]
         have hwithin : HasDerivWithinAt f ((1 + s) / η) Set.univ s :=
           houter.hasDerivWithinAt.congr_of_eventuallyEq hEq hvalue
         have hAt := hwithin.hasDerivAt (by simp)
