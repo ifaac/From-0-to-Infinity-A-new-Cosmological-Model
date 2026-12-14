@@ -23,7 +23,7 @@ targets; no new result about the total volume is claimed by this file alone.
 namespace CosmologicalModel.JoinedSurface
 
 open CosmologicalModel.CurveGeneratedHyperbolic
-open Filter
+open scoped Topology
 
 /-- The common boundary height of the positive and reflected sheets. -/
 noncomputable def capBoundary (a r : ℝ) : ℝ :=
@@ -472,7 +472,7 @@ theorem capProfileWidthSlope_abs_le_one {η s : ℝ}
           |(-((1 - |s|) ^ 2 / (2 * η ^ 2)) : ℝ)| ≤ 1 := by
         rw [abs_neg, abs_of_nonneg hnonneg]
         linarith
-      simpa [capProfileWidthSlope, hcenter, hmiddle] using hval
+      simpa [capProfileWidthSlope, hcenter, hmiddle, abs_neg] using hval
 
 
 /-! ## Exact matching at the four profile transition curves -/
@@ -490,7 +490,7 @@ theorem capProfile_at_inner_positive {η : ℝ}
 theorem capProfile_at_inner_negative {η : ℝ}
     (hη : 0 < η) (hηsmall : η < 1 / 2) :
     capProfile η (-η) = 1 - (3 / 2 : ℝ) * η := by
-  have habs : |(-η : ℝ)| = η := abs_of_neg (by linarith)
+  have habs : |(-η : ℝ)| = η := abs_of_neg (neg_neg_of_pos hη)
   rw [capProfile, if_pos (by rw [habs])]
   field_simp [ne_of_gt hη]
   <;> ring
@@ -507,7 +507,7 @@ theorem capProfileSlope_at_inner_positive {η : ℝ}
 theorem capProfileSlope_at_inner_negative {η : ℝ}
     (hη : 0 < η) (hηsmall : η < 1 / 2) :
     capProfileSlope η (-η) = 1 := by
-  have habs : |(-η : ℝ)| = η := abs_of_neg (by linarith)
+  have habs : |(-η : ℝ)| = η := abs_of_neg (neg_neg_of_pos hη)
   rw [capProfileSlope, if_pos (by rw [habs])]
   field_simp [ne_of_gt hη]
 
@@ -524,7 +524,7 @@ theorem capProfileWidthSlope_at_inner_positive {η : ℝ}
 theorem capProfileWidthSlope_at_inner_negative {η : ℝ}
     (hη : 0 < η) (hηsmall : η < 1 / 2) :
     capProfileWidthSlope η (-η) = -(1 / 2 : ℝ) := by
-  have habs : |(-η : ℝ)| = η := abs_of_neg (by linarith)
+  have habs : |(-η : ℝ)| = η := abs_of_neg (neg_neg_of_pos hη)
   rw [capProfileWidthSlope, if_pos (by rw [habs])]
   field_simp [ne_of_gt hη]
   <;> ring
@@ -535,9 +535,13 @@ theorem capProfile_at_outer_positive {η : ℝ}
     capProfile η (1 - η) = η / 2 := by
   have hpos : 0 < 1 - η := by linarith
   have habs : |1 - η| = 1 - η := abs_of_pos hpos
-  have hcenter : ¬ |1 - η| ≤ η := by rw [habs]; linarith
-  have hmiddle : |1 - η| ≤ 1 - η := by rw [habs]
-  simp [capProfile, hcenter, hmiddle, habs]
+  have hcenter : ¬ |1 - η| ≤ η := by
+    intro hle
+    rw [habs] at hle
+    linarith
+  have hmiddle : |1 - η| ≤ 1 - η := by simpa [habs]
+  unfold capProfile
+  rw [if_neg hcenter, if_pos hmiddle, habs]
   <;> ring
 
 /-- The profile value agrees at the outer negative transition. -/
@@ -545,10 +549,14 @@ theorem capProfile_at_outer_negative {η : ℝ}
     (hη : 0 < η) (hηsmall : η < 1 / 2) :
     capProfile η (-(1 - η)) = η / 2 := by
   have hpos : 0 < 1 - η := by linarith
-  have habs : |(-(1 - η) : ℝ)| = 1 - η := abs_of_neg (by linarith)
-  have hcenter : ¬ |-(1 - η)| ≤ η := by rw [habs]; linarith
-  have hmiddle : |-(1 - η)| ≤ 1 - η := by rw [habs]
-  simp [capProfile, hcenter, hmiddle, habs]
+  have habs : |(-(1 - η) : ℝ)| = 1 - η := abs_of_neg (neg_neg_of_pos hη)
+  have hcenter : ¬ |-(1 - η)| ≤ η := by
+    intro hle
+    rw [habs] at hle
+    linarith
+  have hmiddle : |-(1 - η)| ≤ 1 - η := by simpa [habs]
+  unfold capProfile
+  rw [if_neg hcenter, if_pos hmiddle, habs]
   <;> ring
 
 /-- The position slope agrees at the outer positive transition. -/
@@ -557,21 +565,31 @@ theorem capProfileSlope_at_outer_positive {η : ℝ}
     capProfileSlope η (1 - η) = -1 := by
   have hpos : 0 < 1 - η := by linarith
   have habs : |1 - η| = 1 - η := abs_of_pos hpos
-  have hcenter : ¬ |1 - η| ≤ η := by rw [habs]; linarith
-  have hmiddle : |1 - η| ≤ 1 - η := by rw [habs]
+  have hcenter : ¬ |1 - η| ≤ η := by
+    intro hle
+    rw [habs] at hle
+    linarith
+  have hmiddle : |1 - η| ≤ 1 - η := by simpa [habs]
   have hnotneg : ¬ (1 - η : ℝ) < 0 := by linarith
-  simp [capProfileSlope, hcenter, hmiddle, hnotneg]
+  unfold capProfileSlope
+  rw [if_neg hcenter, if_pos hmiddle]
+  simp [hnotneg]
 
 /-- The position slope agrees at the outer negative transition. -/
 theorem capProfileSlope_at_outer_negative {η : ℝ}
     (hη : 0 < η) (hηsmall : η < 1 / 2) :
     capProfileSlope η (-(1 - η)) = 1 := by
   have hpos : 0 < 1 - η := by linarith
-  have habs : |(-(1 - η) : ℝ)| = 1 - η := abs_of_neg (by linarith)
-  have hcenter : ¬ |-(1 - η)| ≤ η := by rw [habs]; linarith
-  have hmiddle : |-(1 - η)| ≤ 1 - η := by rw [habs]
+  have habs : |(-(1 - η) : ℝ)| = 1 - η := abs_of_neg (neg_neg_of_pos hη)
+  have hcenter : ¬ |-(1 - η)| ≤ η := by
+    intro hle
+    rw [habs] at hle
+    linarith
+  have hmiddle : |-(1 - η)| ≤ 1 - η := by simpa [habs]
   have hneg : (-(1 - η) : ℝ) < 0 := by linarith
-  simp [capProfileSlope, hcenter, hmiddle, hneg]
+  unfold capProfileSlope
+  rw [if_neg hcenter, if_pos hmiddle]
+  simp [hneg]
 
 /-- The width slope agrees at the outer positive transition. -/
 theorem capProfileWidthSlope_at_outer_positive {η : ℝ}
@@ -579,19 +597,27 @@ theorem capProfileWidthSlope_at_outer_positive {η : ℝ}
     capProfileWidthSlope η (1 - η) = -(1 / 2 : ℝ) := by
   have hpos : 0 < 1 - η := by linarith
   have habs : |1 - η| = 1 - η := abs_of_pos hpos
-  have hcenter : ¬ |1 - η| ≤ η := by rw [habs]; linarith
-  have hmiddle : |1 - η| ≤ 1 - η := by rw [habs]
-  simp [capProfileWidthSlope, hcenter, hmiddle]
+  have hcenter : ¬ |1 - η| ≤ η := by
+    intro hle
+    rw [habs] at hle
+    linarith
+  have hmiddle : |1 - η| ≤ 1 - η := by simpa [habs]
+  unfold capProfileWidthSlope
+  rw [if_neg hcenter, if_pos hmiddle]
 
 /-- The width slope agrees at the outer negative transition. -/
 theorem capProfileWidthSlope_at_outer_negative {η : ℝ}
     (hη : 0 < η) (hηsmall : η < 1 / 2) :
     capProfileWidthSlope η (-(1 - η)) = -(1 / 2 : ℝ) := by
   have hpos : 0 < 1 - η := by linarith
-  have habs : |(-(1 - η) : ℝ)| = 1 - η := abs_of_neg (by linarith)
-  have hcenter : ¬ |-(1 - η)| ≤ η := by rw [habs]; linarith
-  have hmiddle : |-(1 - η)| ≤ 1 - η := by rw [habs]
-  simp [capProfileWidthSlope, hcenter, hmiddle]
+  have habs : |(-(1 - η) : ℝ)| = 1 - η := abs_of_neg (neg_neg_of_pos hη)
+  have hcenter : ¬ |-(1 - η)| ≤ η := by
+    intro hle
+    rw [habs] at hle
+    linarith
+  have hmiddle : |-(1 - η)| ≤ 1 - η := by simpa [habs]
+  unfold capProfileWidthSlope
+  rw [if_neg hcenter, if_pos hmiddle]
 
 
 /-! ## Actual differentiability at the cap profile transitions -/
@@ -606,36 +632,29 @@ theorem capProfile_hasDerivAt_inner_positive {η : ℝ}
     HasDerivAt (fun s : ℝ => capProfile η s) (-1) η := by
   let f : ℝ → ℝ := fun s => capProfile η s
   let centre : ℝ → ℝ := fun s => 1 - η - s ^ 2 / (2 * η)
-  let middle : ℝ → ℝ := fun s => 1 - s - η / 2
+  let middle : ℝ → ℝ := fun s => (1 - η / 2) - s
   have hpoly : HasDerivAt (fun s : ℝ => s ^ 2 / (2 * η)) 1 η := by
     convert (((hasDerivAt_id η).pow 2).div_const (2 * η)) using 1
-    · ext s
+    · funext s
       simp
-    · field_simp [ne_of_gt hη]
+    · dsimp [id]
+      field_simp [ne_of_gt hη]
       <;> ring
   have hcentre : HasDerivAt centre (-1) η := by
-    convert (hasDerivAt_const η (1 - η)).sub hpoly using 1
-    · ext s
-      dsimp [centre]
-      ring
-    · ring
+    simpa [centre] using (hasDerivAt_const η (1 - η)).sub hpoly
   have hmiddle : HasDerivAt middle (-1) η := by
-    convert (hasDerivAt_const η (1 - η / 2)).sub
-      (hasDerivAt_id η) using 1
-    · ext s
-      dsimp [middle]
-      ring
-    · ring
-  have hleftEq : f =ᶠ[Filter.nhdsWithin η (Set.Iio η)] centre := by
-    filter_upwards [Filter.eventually_mem_nhdsWithin,
-      Filter.mem_nhdsWithin_of_mem_nhds
+    simpa [middle] using
+      (hasDerivAt_const η (1 - η / 2)).sub (hasDerivAt_id η)
+  have hleftEq : f =ᶠ[𝓝[Set.Iio η] η] centre := by
+    filter_upwards [eventually_mem_nhdsWithin,
+      mem_nhdsWithin_of_mem_nhds
         (Ioi_mem_nhds (show -η < η by linarith))] with s hs hslower
     have habs : |s| ≤ η :=
       abs_le.mpr ⟨le_of_lt (by linarith), le_of_lt hs⟩
     simp [f, centre, capProfile, habs]
-  have hrightEq : f =ᶠ[Filter.nhdsWithin η (Set.Ioi η)] middle := by
-    filter_upwards [Filter.eventually_mem_nhdsWithin,
-      Filter.mem_nhdsWithin_of_mem_nhds
+  have hrightEq : f =ᶠ[𝓝[Set.Ioi η] η] middle := by
+    filter_upwards [eventually_mem_nhdsWithin,
+      mem_nhdsWithin_of_mem_nhds
         (Iio_mem_nhds (show η < 1 - η by linarith))] with s hs hsup
     have hspos : 0 < s := lt_trans hη hs
     have habs : |s| = s := abs_of_pos hspos
@@ -646,13 +665,14 @@ theorem capProfile_hasDerivAt_inner_positive {η : ℝ}
       rw [habs]
       exact le_of_lt hsup
     simp [f, middle, capProfile, habs, hcentreBranch, hmiddleBranch]
+    <;> ring
   have hleftValue : f η = centre η := by
     change capProfile η η = 1 - η - η ^ 2 / (2 * η)
     rw [capProfile_at_inner_positive hη hηsmall]
     field_simp [ne_of_gt hη]
     <;> ring
   have hrightValue : f η = middle η := by
-    change capProfile η η = 1 - η - η / 2
+    change capProfile η η = (1 - η / 2) - η
     rw [capProfile_at_inner_positive hη hηsmall]
     <;> ring
   have hleftOpen : HasDerivWithinAt f (-1) (Set.Iio η) η :=
@@ -682,33 +702,21 @@ theorem capProfile_hasDerivAt_outer_positive {η : ℝ}
     HasDerivAt (fun s : ℝ => capProfile η s) (-1) (1 - η) := by
   let s₀ : ℝ := 1 - η
   let f : ℝ → ℝ := fun s => capProfile η s
-  let middle : ℝ → ℝ := fun s => 1 - s - η / 2
+  let middle : ℝ → ℝ := fun s => (1 - η / 2) - s
   let outer : ℝ → ℝ := fun s => (1 - s) ^ 2 / (2 * η)
   have hηs₀ : η < s₀ := by dsimp [s₀]; linarith
   have hs₀pos : 0 < s₀ := by dsimp [s₀]; linarith
   have hmiddle : HasDerivAt middle (-1) s₀ := by
-    convert (hasDerivAt_const s₀ (1 - η / 2)).sub
-      (hasDerivAt_id s₀) using 1
-    · ext s
-      dsimp [middle]
-      ring
-    · ring
+    simpa [middle] using
+      (hasDerivAt_const s₀ (1 - η / 2)).sub (hasDerivAt_id s₀)
   have hlinear : HasDerivAt (fun s : ℝ => 1 - s) (-1) s₀ := by
-    convert (hasDerivAt_const s₀ 1).sub (hasDerivAt_id s₀) using 1
-    · ext s
-      ring
-    · ring
+    simpa using (hasDerivAt_const s₀ 1).sub (hasDerivAt_id s₀)
   have houter : HasDerivAt outer (-1) s₀ := by
-    convert (hlinear.pow 2).div_const (2 * η) using 1
-    · ext s
-      dsimp [outer]
-      ring
-    · dsimp [s₀]
-      field_simp [ne_of_gt hη]
-      <;> ring
-  have hleftEq : f =ᶠ[Filter.nhdsWithin s₀ (Set.Iio s₀)] middle := by
-    filter_upwards [Filter.eventually_mem_nhdsWithin,
-      Filter.mem_nhdsWithin_of_mem_nhds
+    have h := (hlinear.pow 2).div_const (2 * η)
+    simpa [outer, s₀, ne_of_gt hη] using h
+  have hleftEq : f =ᶠ[𝓝[Set.Iio s₀] s₀] middle := by
+    filter_upwards [eventually_mem_nhdsWithin,
+      mem_nhdsWithin_of_mem_nhds
         (Ioi_mem_nhds (show η < s₀ by exact hηs₀))] with s hs hslower
     have hspos : 0 < s := lt_trans hη hslower
     have habs : |s| = s := abs_of_pos hspos
@@ -719,8 +727,9 @@ theorem capProfile_hasDerivAt_outer_positive {η : ℝ}
       rw [habs]
       exact le_of_lt hs
     simp [f, middle, capProfile, habs, hcenterBranch, hmiddleBranch]
-  have hrightEq : f =ᶠ[Filter.nhdsWithin s₀ (Set.Ioi s₀)] outer := by
-    filter_upwards [Filter.eventually_mem_nhdsWithin] with s hs
+    <;> ring
+  have hrightEq : f =ᶠ[𝓝[Set.Ioi s₀] s₀] outer := by
+    filter_upwards [eventually_mem_nhdsWithin] with s hs
     have hspos : 0 < s := lt_trans hs₀pos hs
     have habs : |s| = s := abs_of_pos hspos
     have hcenterBranch : ¬ |s| ≤ η := by
@@ -731,7 +740,7 @@ theorem capProfile_hasDerivAt_outer_positive {η : ℝ}
       exact not_le_of_gt (by simpa [s₀] using hs)
     simp [f, outer, capProfile, habs, hcenterBranch, hmiddleBranch]
   have hleftValue : f s₀ = middle s₀ := by
-    change capProfile η (1 - η) = 1 - (1 - η) - η / 2
+    change capProfile η (1 - η) = (1 - η / 2) - (1 - η)
     rw [capProfile_at_outer_positive hη hηsmall]
     <;> ring
   have hrightValue : f s₀ = outer s₀ := by
