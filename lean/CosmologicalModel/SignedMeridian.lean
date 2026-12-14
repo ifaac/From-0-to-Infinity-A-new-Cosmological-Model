@@ -51,6 +51,7 @@ theorem signedMeridianDimensionless_sub_inv (s : ℝ) :
   have hrecip : 1 / ((q + h) / 2) = (h - q) / 2 := by
     apply (div_eq_iff (by positivity : (q + h) / 2 ≠ 0)).2
     nlinarith [hh]
+  dsimp [q, h] at hrecip
   have hpow : (s ^ 2) ^ 2 = s ^ 4 := by ring
   rw [hpow] at hrecip
   unfold signedMeridianDimensionless
