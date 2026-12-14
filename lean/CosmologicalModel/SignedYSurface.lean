@@ -8,15 +8,18 @@ The signed coordinate s is the height on the central meridian.  The radius
 U_a(s) is obtained by solving the original curve for u in terms of s^2.
 
 For s >= 0, the height below is exactly the existing Gaussian-tapered sheet.
-For s < 0, a flat turnover factor changes the sign of the off-axis asymptotic
-profile while leaving the central meridian equal to s.  The turnover is flat
-at s = 0 for each fixed finite r, so this is the intended candidate for a
-smooth signed-y continuation.
+For s < 0, the first trial uses a flat turnover to the negative-Z reflected
+asymptotic profile while keeping the central meridian signed.  This is a
+diagnostic prototype, not a proposed completed model: the turnover creates
+an order-one height change in a meridian layer whose width shrinks like
+exp(-r^2/a).  At a = 1 this is expected to leave a non-decaying contribution
+to the radial volume integral, so the finite critical-volume property is not
+preserved by this trial.
 
-IMPORTANT: this module currently formalizes the parameterization and exact
-matching identities only.  It does not assert global spacelikeness, positive
-definiteness, finite critical volume, or infinite supercritical volume for the
-completed signed hypersurface.  Those are explicit remaining proof goals.
+IMPORTANT: this module formalizes the signed meridian identities and the
+nonnegative-sheet matching only.  It does not assert global smoothness across
+the join, spacelikeness, positive definiteness, finite critical volume, or
+infinite supercritical volume.  Those are explicit remaining proof goals.
 -/
 
 namespace CosmologicalModel.SignedYSurface
@@ -56,6 +59,8 @@ noncomputable def signedYTurnover (t : ℝ) : ℝ :=
 On s >= 0 this is exactly the original positive sheet after the substitution
 u = U_a(s).  On s < 0 the factor 2 rho - 1 changes the off-axis asymptotic
 profile from positive to negative, while the central axis remains Z = s.
+This explicit switch is known only as a diagnostic candidate; its critical
+volume behavior is not claimed to match the original finite-volume result.
 -/
 noncomputable def signedYSurfaceHeight (a s r : ℝ) : ℝ :=
   let U := signedYRadius a s
