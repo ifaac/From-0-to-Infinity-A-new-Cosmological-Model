@@ -4748,9 +4748,8 @@ theorem sampleCosh_lt_twoSinh :
 
 set_option maxHeartbeats 1000000 in
 /-- At the sample point, the intrinsic spatial Gauss scalar is strictly
-negative.  This is a pointwise geometric obstruction for the synchronous
-height-driven spacetime ansatz: its Hamiltonian-constraint density is
-therefore negative at this point for every differentiable time history. -/
+negative.  The resulting sign of the ADM energy density for a time history
+that reaches a(t) = 2 is stated explicitly in the corollary below. -/
 theorem spatialGaussScalar3D_sample_negative :
     spatialGaussScalar3D 2 2 1 0 < 0 := by
   obtain ⟨hcpLo, hcpHi, hsqrtLo, hsqrtHi, hpdLo, hpdHi,
@@ -5025,6 +5024,27 @@ theorem spatialGaussScalar3D_sample_negative :
         spatialGaussRadialTrace3D 2 2 1 0 :=
     mul_pos_of_neg_of_neg hLambdaNeg hTraceNeg
   linarith [hRadialDetPos, hproduct]
+
+
+/-- At every time slice where the parameter history reaches a(t) = 2,
+the synchronous height-driven ADM ansatz requires negative energy density
+at the sample spatial point (u,r,theta) = (2,1,0).  The time derivatives
+are stated explicitly; the sign follows because the ADM kinetic term for
+this ansatz is nonpositive and the intrinsic spatial scalar is negative. -/
+theorem admRequiredEnergyDensity3D_sample_negative
+    {a : ℝ → ℝ} {t v w : ℝ}
+    (ha : a t = 2)
+    (hU : HasDerivAt (fun s : ℝ => heightU (a s) 2 1) v t)
+    (hR : HasDerivAt (fun s : ℝ => heightR (a s) 2 1) w t) :
+    admRequiredEnergyDensity3D a t 2 1 0 < 0 := by
+  have hGauss : spatialGaussScalar3D (a t) 2 1 0 < 0 := by
+    rw [ha]
+    exact spatialGaussScalar3D_sample_negative
+  exact admRequiredEnergyDensity3D_neg_of_spatialGauss_neg
+    (by rw [ha]; norm_num)
+    (by norm_num)
+    (by rw [ha]; norm_num)
+    hU hR hGauss
 
 
 end CosmologicalModel.CurveGeneratedHyperbolic
