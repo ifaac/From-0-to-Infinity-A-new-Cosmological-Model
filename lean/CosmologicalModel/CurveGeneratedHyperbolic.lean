@@ -4750,7 +4750,7 @@ theorem sampleCosh_lt_twoSinh :
 negative.  This is a pointwise geometric obstruction for the synchronous
 height-driven spacetime ansatz: its Hamiltonian-constraint density is
 therefore negative at this point for every differentiable time history. -/
-set_option maxHeartbeats 1000000
+set_option maxHeartbeats 1000000 in
 theorem spatialGaussScalar3D_sample_negative :
     spatialGaussScalar3D 2 2 1 0 < 0 := by
   obtain ⟨hcpLo, hcpHi, hsqrtLo, hsqrtHi, hpdLo, hpdHi,
@@ -4939,7 +4939,7 @@ theorem spatialGaussScalar3D_sample_negative :
     have hhrwB :
         hr * (w * (-B)) ≤
           (3 / 200 : ℝ) * ((1 / 16 : ℝ) * (33 / 25 : ℝ)) := by
-      exact mul_le_mul hhrHi.le hwBbound hwBpos.le hhrPos.le
+      exact mul_le_mul hhrHi.le hwBbound hwBpos.le (by norm_num)
     have htwoHu : 2 * hu < 3 := by linarith [hhuHi]
     have hprod :
         2 * hu * hr * (w * (-B)) <
@@ -5009,7 +5009,9 @@ theorem spatialGaussScalar3D_sample_negative :
     have hnum :
         -(2 * Real.sinh 1) *
           spatialEmbeddingNormalRadial 2 2 1 < 0 := by
-      exact neg_lt_zero.mpr (mul_pos (by norm_num) (mul_pos hsinhPos hradPos))
+      have htwoSinh : 0 < 2 * Real.sinh 1 :=
+        mul_pos (by norm_num) hsinhPos
+      exact neg_lt_zero.mpr (mul_pos htwoSinh hradPos)
     have hden : 0 < (2 * Real.sinh 1) ^ 2 := by
       positivity
     apply (div_lt_iff₀ hden).2
