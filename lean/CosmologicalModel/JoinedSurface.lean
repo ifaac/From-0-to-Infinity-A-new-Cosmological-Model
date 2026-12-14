@@ -600,6 +600,204 @@ theorem capRadialSlopeEnvelope_sq_lt {x : ℝ} (hx : 0 < x) :
         (by linarith : 1 < 2 - δ) hδpos
 
 
+/--
+The normalized radial derivative of the cap is controlled by the scalar
+Gaussian envelope. The hypothesis on z places the graph point inside the
+cap strip.
+-/
+theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
+    (ha : 0 < a) (hr : 0 < r)
+    (hz : |z| ≤ capBoundary a r) :
+    (Real.sqrt a * capHeightRSlope a r z) ^ 2 <
+      capDimensionlessTaper (r / Real.sqrt a) *
+        (2 - capDimensionlessTaper (r / Real.sqrt a)) := by
+  let B : ℝ := capBoundary a r
+  let δ : ℝ := capTaperDefect a r
+  let c : ℝ := capSlopeScale a r
+  let η : ℝ := capCornerWidth a r
+  let s : ℝ := z / B
+  let q : ℝ := capProfile η s
+  let qs : ℝ := capProfileSlope η s
+  let qη : ℝ := capProfileWidthSlope η s
+  let E : ℝ := Real.exp (-(r ^ 2 / a))
+  let x : ℝ := r / Real.sqrt a
+  let k₁ : ℝ := (2 * r / a) * E * c
+  let k₂ : ℝ := B * (r / (2 * a)) * δ
+  let k₃ : ℝ := B * c * (r / (2 * a)) * η
+  let t₁ : ℝ := k₁ * (q - s * qs)
+  let t₂ : ℝ := k₂ * q
+  let t₃ : ℝ := k₃ * qη
+  let C : ℝ :=
+    4 * δ ^ 3 * (1 - δ) +
+      (1 - δ ^ 4) / 2 + (1 - δ ^ 4) * (1 - δ) / 40
+  have hB : 0 < B := by
+    dsimp [B]
+    exact capBoundary_pos ha hr
+  have hBlt : B < 1 := by
+    dsimp [B, capBoundary]
+    have hpos : 0 < Real.exp (-(r ^ 2 / a)) := Real.exp_pos _
+    linarith
+  have hδpos : 0 < δ := by
+    dsimp [δ, capTaperDefect]
+    exact Real.exp_pos _
+  have hδlt : δ < 1 := by
+    dsimp [δ, capTaperDefect]
+    have harg : -(r ^ 2 / a) / 4 < 0 := by positivity
+    exact Real.exp_lt_one_iff.mpr harg
+  have hc : 0 < c ∧ c < 1 := by
+    dsimp [c]
+    exact capSlopeScale_bounds ha hr
+  have hη : 0 < η ∧ η < 1 / 2 := by
+    dsimp [η]
+    exact capCornerWidth_bounds ha hr
+  have hs : |s| ≤ 1 := by
+    dsimp [s]
+    rw [abs_div, abs_of_pos hB]
+    exact (div_le_iff₀ hB).2 hz
+  have hq0 : 0 ≤ q := by
+    dsimp [q]
+    exact capProfile_nonneg hη.1 hη.2 hs
+  have hq1 : q ≤ 1 := by
+    dsimp [q]
+    exact capProfile_le_one hη.1 hη.2 hs
+  have hqs : |qs| ≤ 1 := by
+    dsimp [qs]
+    exact capProfileSlope_abs_le_one hη.1 hη.2 hs
+  have hqη : |qη| ≤ 1 := by
+    dsimp [qη]
+    exact capProfileWidthSlope_abs_le_one hη.1 hη.2 hs
+  have hqabs : |q| ≤ 1 := abs_le.mpr ⟨by linarith, hq1⟩
+  have hQ : |q - s * qs| ≤ 2 := by
+    calc
+      |q - s * qs| ≤ |q| + |s * qs| := abs_sub_le _ _
+      _ = |q| + |s| * |qs| := by rw [abs_mul]
+      _ ≤ 1 + 1 * 1 := by gcongr
+      _ = 2 := by norm_num
+  have hk₁ : 0 < k₁ := by
+    dsimp [k₁]
+    positivity
+  have hk₂ : 0 < k₂ := by
+    dsimp [k₂]
+    positivity
+  have hk₃ : 0 < k₃ := by
+    dsimp [k₃]
+    positivity
+  have ht₁ : |t₁| ≤ (4 * r / a) * E * c := by
+    calc
+      |t₁| = k₁ * |q - s * qs| := by
+        dsimp [t₁]
+        rw [abs_mul, abs_of_pos hk₁]
+      _ ≤ k₁ * 2 := mul_le_mul_of_nonneg_left hQ hk₁.le
+      _ = (4 * r / a) * E * c := by dsimp [k₁]; ring
+  have ht₂ : |t₂| ≤ B * (r / (2 * a)) * δ := by
+    calc
+      |t₂| = k₂ * |q| := by
+        dsimp [t₂]
+        rw [abs_mul, abs_of_pos hk₂]
+      _ ≤ k₂ := by nlinarith [hqabs, hk₂]
+      _ = B * (r / (2 * a)) * δ := by rfl
+  have ht₃ : |t₃| ≤ B * c * (r / (2 * a)) * η := by
+    calc
+      |t₃| = k₃ * |qη| := by
+        dsimp [t₃]
+        rw [abs_mul, abs_of_pos hk₃]
+      _ ≤ k₃ := by nlinarith [hqη, hk₃]
+      _ = B * c * (r / (2 * a)) * η := by rfl
+  have hR : capHeightRSlope a r z = t₁ + t₂ - t₃ := by
+    dsimp [capHeightRSlope, t₁, t₂, t₃, k₁, k₂, k₃,
+      B, δ, c, η, s, q, qs, qη, E]
+  have hRabs :
+      |capHeightRSlope a r z| ≤
+        (4 * r / a) * E * c +
+          B * (r / (2 * a)) * δ +
+          B * c * (r / (2 * a)) * η := by
+    rw [hR]
+    calc
+      |(t₁ + t₂) - t₃| ≤ |t₁ + t₂| + |t₃| := abs_sub_le _ _
+      _ ≤ |t₁| + |t₂| + |t₃| := by
+        exact add_le_add (abs_add _ _) le_rfl
+      _ ≤ (4 * r / a) * E * c +
+            B * (r / (2 * a)) * δ +
+            B * c * (r / (2 * a)) * η := by
+        linarith [ht₁, ht₂, ht₃]
+  have hsqrt : 0 < Real.sqrt a := Real.sqrt_pos.2 ha
+  have hsqrtsq : (Real.sqrt a) ^ 2 = a := Real.sq_sqrt ha
+  have hscale : Real.sqrt a * (r / a) = x := by
+    dsimp [x]
+    field_simp [ne_of_gt ha, ne_of_gt hsqrt]
+    nlinarith [hsqrtsq]
+  have hscaleHalf : Real.sqrt a * (r / (2 * a)) = x / 2 := by
+    dsimp [x]
+    field_simp [ne_of_gt ha, ne_of_gt hsqrt]
+    nlinarith [hsqrtsq]
+  have hEδ : E = δ ^ 4 := by
+    dsimp [E, δ, capTaperDefect]
+    rw [← Real.exp_natCast_mul]
+    congr 1
+    ring
+  have hBδ : B = 1 - δ ^ 4 := by
+    dsimp [B, capBoundary]
+    rw [hEδ]
+  have hcδ : c = 1 - δ := by
+    rfl
+  have hηδ : η = δ / 20 := by
+    dsimp [η, δ, capCornerWidth, capTaperDefect]
+    ring
+  have htaper : capDimensionlessTaper x = δ := by
+    dsimp [capDimensionlessTaper, δ, x, capTaperDefect]
+    congr 1
+    field_simp [ne_of_gt hsqrt]
+    nlinarith [hsqrtsq]
+  have hEnvelope :
+      capRadialSlopeEnvelope x = x * δ * C := by
+    dsimp [capRadialSlopeEnvelope]
+    rw [htaper]
+    rfl
+  have hnorm :
+      |Real.sqrt a * capHeightRSlope a r z| ≤
+        capRadialSlopeEnvelope x := by
+    rw [abs_mul, abs_of_pos hsqrt]
+    calc
+      Real.sqrt a * |capHeightRSlope a r z| ≤
+          Real.sqrt a *
+            ((4 * r / a) * E * c +
+              B * (r / (2 * a)) * δ +
+              B * c * (r / (2 * a)) * η) :=
+        mul_le_mul_of_nonneg_left hRabs hsqrt.le
+      _ = 4 * (Real.sqrt a * (r / a)) * E * c +
+            B * (Real.sqrt a * (r / (2 * a))) * δ +
+            B * c * (Real.sqrt a * (r / (2 * a))) * η := by ring
+      _ = 4 * x * δ ^ 4 * (1 - δ) +
+            (1 - δ ^ 4) * (x / 2) * δ +
+            (1 - δ ^ 4) * (1 - δ) * (x / 2) * (δ / 20) := by
+        rw [hscale, hscaleHalf, hEδ, hBδ, hcδ, hηδ]
+      _ = x * δ * C := by dsimp [C]; ring
+      _ = capRadialSlopeEnvelope x := hEnvelope.symm
+  have henvpos : 0 ≤ capRadialSlopeEnvelope x := by
+    dsimp [capRadialSlopeEnvelope]
+    positivity
+  have hsqle :
+      (Real.sqrt a * capHeightRSlope a r z) ^ 2 ≤
+        (capRadialSlopeEnvelope x) ^ 2 := by
+    have hmul :
+        0 ≤
+          (capRadialSlopeEnvelope x -
+              |Real.sqrt a * capHeightRSlope a r z|) *
+            (capRadialSlopeEnvelope x +
+              |Real.sqrt a * capHeightRSlope a r z|) :=
+      mul_nonneg (sub_nonneg.mpr hnorm)
+        (add_nonneg (abs_nonneg _) henvpos)
+    rw [← sq_abs]
+    nlinarith [hmul]
+  calc
+    (Real.sqrt a * capHeightRSlope a r z) ^ 2 ≤
+        (capRadialSlopeEnvelope x) ^ 2 := hsqle
+    _ < capDimensionlessTaper x *
+        (2 - capDimensionlessTaper x) :=
+      capRadialSlopeEnvelope_sq_lt (div_pos hr hsqrt)
+    _ = δ * (2 - δ) := by rw [htaper]
+
+
 /-! ## Exact matching at the four profile transition curves -/
 
 /-- The profile value agrees at the inner positive transition. -/
