@@ -76,7 +76,9 @@ theorem capSlopeScale_bounds {a r : ℝ}
     (ha : 0 < a) (hr : 0 < r) :
     0 < capSlopeScale a r ∧ capSlopeScale a r < 1 := by
   have hratio : 0 < (r ^ 2 / a) / 4 := by positivity
-  have harg : -(r ^ 2 / a) / 4 < 0 := neg_neg_of_pos hratio
+  have harg : -(r ^ 2 / a) / 4 < 0 := by
+    rw [neg_div]
+    exact neg_neg_of_pos hratio
   have hexpPos : 0 < Real.exp (-(r ^ 2 / a) / 4) :=
     Real.exp_pos _
   have hexpLt : Real.exp (-(r ^ 2 / a) / 4) < 1 :=
