@@ -67,7 +67,214 @@ F_a(u_0,r)=1-e^{-r^2/a},
 F^-_a(u_0,r)=-\left(1-e^{-r^2/a}\right).
 ```
 
-For every $`a>0`$ and $`r>0`$, the positive height is strictly positive and the reflected height is strictly negative. Thus the two copies meet at the hyperbolic centre $`r=0`$, but remain separated along the rest of the lower meridian boundary.
+For every $`a>0`$ and $`r>0`$, the positive height is strictly positive and the reflected height is strictly negative. At # DOC-0007: Lean verification log
+
+**Project:** From Zero to Infinity: A New Cosmological Model  
+**Date:** 14 December 2026  
+**Active geometry:** DOC-0007 Gaussian-tapered hyperbolic spacelike hypersurfaces.  
+**Authoritative branch:** \`main\`  
+**Latest verified Lean source commit:** \`46263583dcc83a67317b22ff87c3fe4ed074e3e2\`  
+**Overall DOC-0007 status: PARTIAL**
+
+> The finite-positive critical volume and infinite supercritical volume are Lean-verified on the positive meridian/transverse branch. A Z-reflected copy and its branch-volume identities are also formalized, and a conditional time-dependent volume-jump theorem is proved. However, the reflected copies do not meet along the full natural lower boundary, so they do not yet constitute a smooth edge-free global hypersurface.
+
+## 1. Mathematical target and volume transition
+
+For every finite hyperbolic section dimension $`n\geq1`$, the positive-branch target is
+
+```math
+0\ltV_+(1,n)\lt\infty,
+\qquad
+V_+(a,n)=+\infty\quad(a>1).
+```
+
+Here $`V_+`$ is the induced-volume integral over the positive meridian/transverse parameter quadrant. The radial densities omit the angular unit-sphere area factor; for each finite integer $`n\geq1`$, that factor is finite and strictly positive and therefore does not change the finite/infinite classification.
+
+TAPER-016 proves that the critical density is integrable over the full positive quadrant and that its total integral is strictly positive. TAPER-018 proves that for every $`a>1`$ and $`n\geq1`$, the extended-real supercritical volume is $`+\infty`$. The divergence is global and comes from the unbounded tail; no pointwise singularity at a finite coordinate is asserted.
+
+The active Gaussian profile is
+
+```math
+F_a(u,r)=\sqrt a\,u-
+\left(\sqrt a\,u-f_a(u)\right)e^{-(ur)^2},
+\qquad
+f_a(u)=\sqrt{a u^2-\frac{1}{a u^2}}.
+```
+
+It recovers the original meridian at $`r=0`$.
+
+## 2. Verified positive-branch Lean results
+
+The current full pinned Lean builds include:
+
+- **TAPER-001–004:** central-section recovery, exact radial Gram determinant factorization, derivative identities, and positive definiteness of the radial two-coordinate metric block.
+- **TAPER-009–010:** profile-gap and slope-excess bounds, plus integrability of the critical slope excess and its square root.
+- **TAPER-011 — \`criticalVolumeMajorant_integrableOn\`:** integrability of the separated Gaussian majorant for every real $`n\geq1`$.
+- **TAPER-012 — \`criticalTransformedVolumeDensity_le_majorant\`:** pointwise domination of the transformed critical density.
+- **TAPER-013 — \`criticalTransformedVolumeDensity_integrableOn\`:** integrability of the exact transformed critical density.
+- **TAPER-014 — \`criticalOriginalVolumeDensity_transformed\`:** exact density/Jacobian identity under $`w=ur`$.
+- **TAPER-015 — \`criticalOriginalRadialSliceIntegral_eq\`:** the radial-slice change of variables.
+- **TAPER-016 — \`criticalOriginalVolumeDensity_integrableOn\`, \`criticalOriginalTotalVolume_pos\`:** full original-coordinate critical-volume integrability and strict positivity.
+- **TAPER-017 — \`radialGramDeterminantFactored_ge_supercritical\`:** the uniform lower bound for the supercritical radial Gram determinant.
+- **TAPER-018 — \`supercriticalTotalVolumeENN_eq_top\`:** infinite supercritical volume for every $`a>1`$, $`n\geq1`$.
+
+## 3. Reflected copy and temporal jump
+
+The current source defines the reflected height by $`F^-_a(u,r)=-F_a(u,r)`$, i.e. reflection in the final ambient coordinate $`Z`$. This reflection preserves the radial Gram determinant and local induced-volume density.
+
+**TAPER-019 — reflected branch-volume identities.** Lean proves that the reflected critical and supercritical branch integrals equal their positive-branch counterparts. The branch-labelled sum is exactly twice the one-branch value: finite and strictly positive at $`a=1`$, and $`+\infty`$ for $`a>1`$. This is a result about two labelled copies; it is not a smooth-gluing theorem.
+
+**TAPER-020 — time-dependent transition.** For a strictly increasing parameter history $`a:\mathbb R\to\mathbb R`$, a critical epoch $`a(t_0)=1`$, and any later $`t_0<t`$, Lean proves that the critical three-dimensional density at $`t_0`$ is the critical integrable density, the two-branch critical radial volume is finite and strictly positive, and the two-branch volume at the later slice is $`+\infty`$ on the same fixed coordinate chart $`u>1,r>0`$. The hypothesis is strict monotonicity; the theorem does not derive $`a(t)`$ from Einstein's equations. The angular factor $`2\pi`$ is omitted, as in the dimension-parameterized classification.
+
+## 4. Lower-boundary obstruction to simple reflection
+
+Let $`u_0=a^{-1/2}`$. The exact endpoint calculation is
+
+```math
+F_a(u_0,r)=1-e^{-r^2/a},
+\qquad
+F^-_a(u_0,r)=-\left(1-e^{-r^2/a}\right).
+```
+
+For every $`a>0`$ and $`r>0`$, the positive height is strictly positive and the reflected height is strictly negative. r=0`$ the endpoint value is zero, so the closures share only the single corner # DOC-0007: Lean verification log
+
+**Project:** From Zero to Infinity: A New Cosmological Model  
+**Date:** 14 December 2026  
+**Active geometry:** DOC-0007 Gaussian-tapered hyperbolic spacelike hypersurfaces.  
+**Authoritative branch:** \`main\`  
+**Latest verified Lean source commit:** \`46263583dcc83a67317b22ff87c3fe4ed074e3e2\`  
+**Overall DOC-0007 status: PARTIAL**
+
+> The finite-positive critical volume and infinite supercritical volume are Lean-verified on the positive meridian/transverse branch. A Z-reflected copy and its branch-volume identities are also formalized, and a conditional time-dependent volume-jump theorem is proved. However, the reflected copies do not meet along the full natural lower boundary, so they do not yet constitute a smooth edge-free global hypersurface.
+
+## 1. Mathematical target and volume transition
+
+For every finite hyperbolic section dimension $`n\geq1`$, the positive-branch target is
+
+```math
+0\ltV_+(1,n)\lt\infty,
+\qquad
+V_+(a,n)=+\infty\quad(a>1).
+```
+
+Here $`V_+`$ is the induced-volume integral over the positive meridian/transverse parameter quadrant. The radial densities omit the angular unit-sphere area factor; for each finite integer $`n\geq1`$, that factor is finite and strictly positive and therefore does not change the finite/infinite classification.
+
+TAPER-016 proves that the critical density is integrable over the full positive quadrant and that its total integral is strictly positive. TAPER-018 proves that for every $`a>1`$ and $`n\geq1`$, the extended-real supercritical volume is $`+\infty`$. The divergence is global and comes from the unbounded tail; no pointwise singularity at a finite coordinate is asserted.
+
+The active Gaussian profile is
+
+```math
+F_a(u,r)=\sqrt a\,u-
+\left(\sqrt a\,u-f_a(u)\right)e^{-(ur)^2},
+\qquad
+f_a(u)=\sqrt{a u^2-\frac{1}{a u^2}}.
+```
+
+It recovers the original meridian at $`r=0`$.
+
+## 2. Verified positive-branch Lean results
+
+The current full pinned Lean builds include:
+
+- **TAPER-001–004:** central-section recovery, exact radial Gram determinant factorization, derivative identities, and positive definiteness of the radial two-coordinate metric block.
+- **TAPER-009–010:** profile-gap and slope-excess bounds, plus integrability of the critical slope excess and its square root.
+- **TAPER-011 — \`criticalVolumeMajorant_integrableOn\`:** integrability of the separated Gaussian majorant for every real $`n\geq1`$.
+- **TAPER-012 — \`criticalTransformedVolumeDensity_le_majorant\`:** pointwise domination of the transformed critical density.
+- **TAPER-013 — \`criticalTransformedVolumeDensity_integrableOn\`:** integrability of the exact transformed critical density.
+- **TAPER-014 — \`criticalOriginalVolumeDensity_transformed\`:** exact density/Jacobian identity under $`w=ur`$.
+- **TAPER-015 — \`criticalOriginalRadialSliceIntegral_eq\`:** the radial-slice change of variables.
+- **TAPER-016 — \`criticalOriginalVolumeDensity_integrableOn\`, \`criticalOriginalTotalVolume_pos\`:** full original-coordinate critical-volume integrability and strict positivity.
+- **TAPER-017 — \`radialGramDeterminantFactored_ge_supercritical\`:** the uniform lower bound for the supercritical radial Gram determinant.
+- **TAPER-018 — \`supercriticalTotalVolumeENN_eq_top\`:** infinite supercritical volume for every $`a>1`$, $`n\geq1`$.
+
+## 3. Reflected copy and temporal jump
+
+The current source defines the reflected height by $`F^-_a(u,r)=-F_a(u,r)`$, i.e. reflection in the final ambient coordinate $`Z`$. This reflection preserves the radial Gram determinant and local induced-volume density.
+
+**TAPER-019 — reflected branch-volume identities.** Lean proves that the reflected critical and supercritical branch integrals equal their positive-branch counterparts. The branch-labelled sum is exactly twice the one-branch value: finite and strictly positive at $`a=1`$, and $`+\infty`$ for $`a>1`$. This is a result about two labelled copies; it is not a smooth-gluing theorem.
+
+**TAPER-020 — time-dependent transition.** For a strictly increasing parameter history $`a:\mathbb R\to\mathbb R`$, a critical epoch $`a(t_0)=1`$, and any later $`t_0<t`$, Lean proves that the critical three-dimensional density at $`t_0`$ is the critical integrable density, the two-branch critical radial volume is finite and strictly positive, and the two-branch volume at the later slice is $`+\infty`$ on the same fixed coordinate chart $`u>1,r>0`$. The hypothesis is strict monotonicity; the theorem does not derive $`a(t)`$ from Einstein's equations. The angular factor $`2\pi`$ is omitted, as in the dimension-parameterized classification.
+
+## 4. Lower-boundary obstruction to simple reflection
+
+Let $`u_0=a^{-1/2}`$. The exact endpoint calculation is
+
+```math
+F_a(u_0,r)=1-e^{-r^2/a},
+\qquad
+F^-_a(u_0,r)=-\left(1-e^{-r^2/a}\right).
+```
+
+For every $`a>0`$ and $`r>0`$, the positive height is strictly positive and the reflected height is strictly negative. (u_0,0)`$; for every # DOC-0007: Lean verification log
+
+**Project:** From Zero to Infinity: A New Cosmological Model  
+**Date:** 14 December 2026  
+**Active geometry:** DOC-0007 Gaussian-tapered hyperbolic spacelike hypersurfaces.  
+**Authoritative branch:** \`main\`  
+**Latest verified Lean source commit:** \`46263583dcc83a67317b22ff87c3fe4ed074e3e2\`  
+**Overall DOC-0007 status: PARTIAL**
+
+> The finite-positive critical volume and infinite supercritical volume are Lean-verified on the positive meridian/transverse branch. A Z-reflected copy and its branch-volume identities are also formalized, and a conditional time-dependent volume-jump theorem is proved. However, the reflected copies do not meet along the full natural lower boundary, so they do not yet constitute a smooth edge-free global hypersurface.
+
+## 1. Mathematical target and volume transition
+
+For every finite hyperbolic section dimension $`n\geq1`$, the positive-branch target is
+
+```math
+0\ltV_+(1,n)\lt\infty,
+\qquad
+V_+(a,n)=+\infty\quad(a>1).
+```
+
+Here $`V_+`$ is the induced-volume integral over the positive meridian/transverse parameter quadrant. The radial densities omit the angular unit-sphere area factor; for each finite integer $`n\geq1`$, that factor is finite and strictly positive and therefore does not change the finite/infinite classification.
+
+TAPER-016 proves that the critical density is integrable over the full positive quadrant and that its total integral is strictly positive. TAPER-018 proves that for every $`a>1`$ and $`n\geq1`$, the extended-real supercritical volume is $`+\infty`$. The divergence is global and comes from the unbounded tail; no pointwise singularity at a finite coordinate is asserted.
+
+The active Gaussian profile is
+
+```math
+F_a(u,r)=\sqrt a\,u-
+\left(\sqrt a\,u-f_a(u)\right)e^{-(ur)^2},
+\qquad
+f_a(u)=\sqrt{a u^2-\frac{1}{a u^2}}.
+```
+
+It recovers the original meridian at $`r=0`$.
+
+## 2. Verified positive-branch Lean results
+
+The current full pinned Lean builds include:
+
+- **TAPER-001–004:** central-section recovery, exact radial Gram determinant factorization, derivative identities, and positive definiteness of the radial two-coordinate metric block.
+- **TAPER-009–010:** profile-gap and slope-excess bounds, plus integrability of the critical slope excess and its square root.
+- **TAPER-011 — \`criticalVolumeMajorant_integrableOn\`:** integrability of the separated Gaussian majorant for every real $`n\geq1`$.
+- **TAPER-012 — \`criticalTransformedVolumeDensity_le_majorant\`:** pointwise domination of the transformed critical density.
+- **TAPER-013 — \`criticalTransformedVolumeDensity_integrableOn\`:** integrability of the exact transformed critical density.
+- **TAPER-014 — \`criticalOriginalVolumeDensity_transformed\`:** exact density/Jacobian identity under $`w=ur`$.
+- **TAPER-015 — \`criticalOriginalRadialSliceIntegral_eq\`:** the radial-slice change of variables.
+- **TAPER-016 — \`criticalOriginalVolumeDensity_integrableOn\`, \`criticalOriginalTotalVolume_pos\`:** full original-coordinate critical-volume integrability and strict positivity.
+- **TAPER-017 — \`radialGramDeterminantFactored_ge_supercritical\`:** the uniform lower bound for the supercritical radial Gram determinant.
+- **TAPER-018 — \`supercriticalTotalVolumeENN_eq_top\`:** infinite supercritical volume for every $`a>1`$, $`n\geq1`$.
+
+## 3. Reflected copy and temporal jump
+
+The current source defines the reflected height by $`F^-_a(u,r)=-F_a(u,r)`$, i.e. reflection in the final ambient coordinate $`Z`$. This reflection preserves the radial Gram determinant and local induced-volume density.
+
+**TAPER-019 — reflected branch-volume identities.** Lean proves that the reflected critical and supercritical branch integrals equal their positive-branch counterparts. The branch-labelled sum is exactly twice the one-branch value: finite and strictly positive at $`a=1`$, and $`+\infty`$ for $`a>1`$. This is a result about two labelled copies; it is not a smooth-gluing theorem.
+
+**TAPER-020 — time-dependent transition.** For a strictly increasing parameter history $`a:\mathbb R\to\mathbb R`$, a critical epoch $`a(t_0)=1`$, and any later $`t_0<t`$, Lean proves that the critical three-dimensional density at $`t_0`$ is the critical integrable density, the two-branch critical radial volume is finite and strictly positive, and the two-branch volume at the later slice is $`+\infty`$ on the same fixed coordinate chart $`u>1,r>0`$. The hypothesis is strict monotonicity; the theorem does not derive $`a(t)`$ from Einstein's equations. The angular factor $`2\pi`$ is omitted, as in the dimension-parameterized classification.
+
+## 4. Lower-boundary obstruction to simple reflection
+
+Let $`u_0=a^{-1/2}`$. The exact endpoint calculation is
+
+```math
+F_a(u_0,r)=1-e^{-r^2/a},
+\qquad
+F^-_a(u_0,r)=-\left(1-e^{-r^2/a}\right).
+```
+
+For every $`a>0`$ and $`r>0`$, the positive height is strictly positive and the reflected height is strictly negative. r>0`$ the lower boundary points remain separated. Along the interior meridian, the two heights also have opposite nonzero signs.
 
 **TAPER-021** formalizes this statement through \`surfaceHeight_at_natural_meridian_endpoint\` and \`reflectedBranches_boundary_heights_ne\`. It establishes why merely adding the mirror copy does not remove the lower boundary. A genuine edge-free completion needs a revised signed-coordinate/taper construction and a fresh proof of smoothness, immersion regularity, and positive definiteness.
 
