@@ -113,6 +113,98 @@ theorem signedMeridianRadius_contDiff {a : ℝ} (ha : 0 < a) :
   exact ne_of_gt (div_pos (signedMeridianDimensionless_pos s) ha)
 
 
+/-- Derivative of the dimensionless inverse-meridian coordinate. -/
+theorem signedMeridianDimensionless_hasDerivAt (s : ℝ) :
+    HasDerivAt signedMeridianDimensionless
+      (s + s ^ 3 / Real.sqrt (s ^ 4 + 4)) s := by
+  have hpoly : HasDerivAt (fun t : ℝ => t ^ 4 + 4) (4 * s ^ 3) s := by
+    convert ((hasDerivAt_id s).pow 4).add (hasDerivAt_const s (4 : ℝ))
+      using 1 <;> ring
+  have hroot :
+      HasDerivAt (fun t : ℝ => Real.sqrt (t ^ 4 + 4))
+        (4 * s ^ 3 / (2 * Real.sqrt (s ^ 4 + 4))) s :=
+    hpoly.sqrt (by positivity)
+  have hsquare : HasDerivAt (fun t : ℝ => t ^ 2) (2 * s) s :=
+    (hasDerivAt_id s).pow 2
+  have hsum := hsquare.add hroot
+  have hdiv := hsum.div_const (2 : ℝ)
+  convert hdiv using 1 <;> field_simp <;> ring
+
+/-- Derivative of the signed radius. -/
+theorem signedMeridianRadius_hasDerivAt {a s : ℝ} (ha : 0 < a) :
+    HasDerivAt (signedMeridianRadius a)
+      ((s + s ^ 3 / Real.sqrt (s ^ 4 + 4)) /
+        (2 * a * Real.sqrt (signedMeridianDimensionless s / a))) s := by
+  have hdim := signedMeridianDimensionless_hasDerivAt s
+  have hquot :
+      HasDerivAt (fun t : ℝ => signedMeridianDimensionless t / a)
+        ((s + s ^ 3 / Real.sqrt (s ^ 4 + 4)) / a) s :=
+    hdim.div_const a
+  unfold signedMeridianRadius
+  convert hquot.sqrt
+    (ne_of_gt (div_pos (signedMeridianDimensionless_pos s) ha)) using 1
+  field_simp
+  ring
+
+/-- The signed-radius derivative is strictly smaller than 1/sqrt(a)
+in absolute value. -/
+theorem signedMeridianRadius_deriv_sq_lt {a s : ℝ} (ha : 0 < a) :
+    deriv (signedMeridianRadius a) s ^ 2 < 1 / a := by
+  let y := signedMeridianDimensionless s
+  let h := Real.sqrt (s ^ 4 + 4)
+  have hy : 0 < y := signedMeridianDimensionless_pos s
+  have hh : 0 < h := by dsimp [h]; positivity
+  have hh_sq : h ^ 2 = s ^ 4 + 4 := by
+    dsimp [h]
+    exact Real.sq_sqrt (by positivity)
+  have hy_eq : y = (s ^ 2 + h) / 2 := by rfl
+  have hy_sub : y - 1 / y = s ^ 2 :=
+    signedMeridianDimensionless_sub_inv s
+  have hsum_sq : (y + 1 / y) ^ 2 = h ^ 2 := by
+    rw [hh_sq]
+    have hminus : (y - 1 / y) ^ 2 = s ^ 4 := by
+      rw [hy_sub]
+      ring
+    nlinarith [hminus]
+  have hsum_pos : 0 < y + 1 / y := by positivity
+  have hrel : h = y + 1 / y := by
+    nlinarith [hsum_sq]
+  have hsquare : s ^ 2 * y = y ^ 2 - 1 := by
+    have hmul := congrArg (fun z : ℝ => z * y) hy_sub
+    field_simp [hy.ne'] at hmul
+    nlinarith
+  have hgap : s ^ 2 * y < h ^ 2 := by
+    rw [hrel, hsquare]
+    have hinv : 0 < (1 / y) ^ 2 := sq_pos_of_ne_zero hy.ne'
+    nlinarith
+  have hderiv := (signedMeridianRadius_hasDerivAt ha).deriv
+  have hsqrt_sq : Real.sqrt (y / a) ^ 2 = y / a := by
+    exact Real.sq_sqrt (le_of_lt (div_pos hy ha))
+  have hderiv_sq :
+      deriv (signedMeridianRadius a) s ^ 2 =
+        (s + s ^ 3 / h) ^ 2 / (4 * a * y) := by
+    dsimp [y, h] at *
+    rw [hderiv]
+    rw [div_pow]
+    rw [hsqrt_sq]
+    field_simp [ha.ne']
+    ring
+  have hfactor :
+      s + s ^ 3 / h = 2 * s * y / h := by
+    rw [hy_eq]
+    field_simp [hh.ne']
+    ring
+  have hrewrite :
+      (2 * s * y / h) ^ 2 / (4 * a * y) =
+        (s ^ 2 * y) / (a * h ^ 2) := by
+    field_simp [ha.ne', hh.ne', hy.ne']
+    ring
+  rw [hderiv_sq, hfactor, hrewrite]
+  apply (div_lt_iff₀ (mul_pos ha (sq_pos_of_pos hh))).2
+  field_simp [ha.ne']
+  exact hgap
+
+
 /-! ## Edge-free reference immersion in 2+1 Minkowski space
 
 The following baseline uses the signed height s and signed rapidity eta as
