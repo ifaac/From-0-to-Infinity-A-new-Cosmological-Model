@@ -14,7 +14,7 @@
 For every finite hyperbolic section dimension $`n\geq1`$, the positive-branch target is
 
 ```math
-0<V_+(1,n)<\infty,
+0\ltV_+(1,n)\lt\infty,
 \qquad
 V_+(a,n)=+\infty\quad(a>1).
 ```
