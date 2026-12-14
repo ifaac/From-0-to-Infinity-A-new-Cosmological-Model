@@ -1396,15 +1396,14 @@ theorem capProfile_hasDerivAt {η s : ℝ}
           rw [abs_of_neg hsneg] at hboundary
           linarith
         subst s
-        simpa [capProfileSlope, abs_of_neg (by linarith : (-η : ℝ) < 0),
-          ne_of_gt hη] using
+        simpa [capProfileSlope_at_inner_negative hη hηsmall] using
           capProfile_hasDerivAt_inner_negative hη hηsmall
       · have hsnonneg : 0 ≤ s := le_of_not_gt hsneg
         have hs : s = η := by
           rw [abs_of_nonneg hsnonneg] at hboundary
           linarith
         subst s
-        simpa [capProfileSlope, abs_of_pos hη, ne_of_gt hη] using
+        simpa [capProfileSlope_at_inner_positive hη hηsmall] using
           capProfile_hasDerivAt_inner_positive hη hηsmall
     · have hinner : |s| < η := by
         by_contra hnot
@@ -1449,15 +1448,14 @@ theorem capProfile_hasDerivAt {η s : ℝ}
             rw [abs_of_neg hsneg] at hboundary
             linarith
           subst s
-          simpa [capProfileSlope, abs_of_neg (by linarith : (-(1 - η : ℝ)) < 0),
-            ne_of_gt hη] using
+          simpa [capProfileSlope_at_outer_negative hη hηsmall] using
             capProfile_hasDerivAt_outer_negative hη hηsmall
         · have hsnonneg : 0 ≤ s := le_of_not_gt hsneg
           have hs : s = 1 - η := by
             rw [abs_of_nonneg hsnonneg] at hboundary
             linarith
           subst s
-          simpa [capProfileSlope, abs_of_pos (by linarith : (0 : ℝ) < 1 - η)] using
+          simpa [capProfileSlope_at_outer_positive hη hηsmall] using
             capProfile_hasDerivAt_outer_positive hη hηsmall
       · have hmiddleLt : |s| < 1 - η := by
           by_contra hnot
@@ -1575,8 +1573,11 @@ theorem capProfile_hasDerivAt {η s : ℝ}
           houter.hasDerivWithinAt.congr_of_eventuallyEq hEq hvalue
         have hAt := hwithin.hasDerivAt (by simp)
         have hslope : capProfileSlope η s = (1 + s) / η := by
-          simp [capProfileSlope, abs_of_neg hsneg,
-            not_le_of_gt (lt_of_not_ge hmiddle), hmiddle, hsneg]
+          have hcenterFalse : ¬ |s| ≤ η := by
+            intro hle
+            have hgt : 1 - η < |s| := lt_of_not_ge hmiddle
+            linarith
+          simp [capProfileSlope, abs_of_neg hsneg, hcenterFalse, hmiddle, hsneg]
           <;> ring
         simpa [hslope] using hAt
       · have hsnonneg : 0 ≤ s := le_of_not_gt hsneg
