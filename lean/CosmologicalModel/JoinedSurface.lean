@@ -22,6 +22,8 @@ targets; no new result about the total volume is claimed by this file alone.
 
 namespace CosmologicalModel.JoinedSurface
 
+set_option maxHeartbeats 0
+
 open CosmologicalModel.CurveGeneratedHyperbolic
 open scoped Topology
 
@@ -469,12 +471,13 @@ theorem capProfileWidthSlope_abs_le_one {η s : ℝ}
           0 ≤ (1 - |s|) ^ 2 / (2 * η ^ 2) :=
         div_nonneg (sq_nonneg _) (le_of_lt hden)
       have hval :
-          |((1 - |s|) ^ 2 / (2 * η ^ 2) : ℝ)| ≤ 1 := by
-        rw [abs_of_nonneg hnonneg]
-        linarith
+          | -((1 - |s|) ^ 2) / (2 * η ^ 2) | ≤ 1 := by
+        rw [abs_div, abs_neg, abs_of_nonneg (sq_nonneg (1 - |s|)),
+          abs_of_pos hden]
+        exact le_trans hfrac (by norm_num)
       unfold capProfileWidthSlope
       rw [if_neg hcenter, if_neg hmiddle]
-      simpa only [abs_neg] using hval
+      exact hval
 
 
 /-- The normalized cap profile is bounded above by one. -/
@@ -528,7 +531,6 @@ The scalar envelope is strictly smaller than the available light-cone
 margin. This is the one-variable estimate used in the cap determinant
 argument.
 -/
-set_option maxHeartbeats 0 in
 theorem capRadialSlopeEnvelope_sq_lt {x : ℝ} (hx : 0 < x) :
     (capRadialSlopeEnvelope x) ^ 2 <
       capDimensionlessTaper x * (2 - capDimensionlessTaper x) := by
@@ -615,7 +617,6 @@ The normalized radial derivative of the cap is controlled by the scalar
 Gaussian envelope. The hypothesis on z places the graph point inside the
 cap strip.
 -/
-set_option maxHeartbeats 0 in
 theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
     (ha : 0 < a) (hr : 0 < r)
     (hz : |z| ≤ capBoundary a r) :
@@ -654,7 +655,9 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
   have hδlt : δ < 1 := by
     dsimp [δ, capTaperDefect]
     have hratio : 0 < (r ^ 2 / a) / 4 := by positivity
-    have harg : -(r ^ 2 / a) / 4 < 0 := neg_neg_of_pos hratio
+    have hratio' : 0 < r ^ 2 / a := div_pos (sq_pos_of_pos hr) ha
+  have harg : -(r ^ 2 / a) / 4 < 0 := by
+    exact div_neg_of_neg_of_pos (neg_neg_of_pos hratio') (by norm_num)
     exact Real.exp_lt_one_iff.mpr harg
   have hc : 0 < c ∧ c < 1 := by
     dsimp [c]
@@ -693,14 +696,14 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
   have hk₁ : 0 < k₁ := by
     dsimp [k₁]
     exact mul_pos (mul_pos (div_pos (mul_pos (by norm_num) hr) ha) hEpos) hc.1
+  have hratioPos : 0 < r / (2 * a) :=
+    div_pos hr (mul_pos (by norm_num) ha)
   have hk₂ : 0 < k₂ := by
     dsimp [k₂]
-    exact mul_pos hB
-      (mul_pos (div_pos hr (mul_pos (by norm_num) ha)) hδpos)
+    exact mul_pos (mul_pos hB hratioPos) hδpos
   have hk₃ : 0 < k₃ := by
     dsimp [k₃]
-    exact mul_pos hB
-      (mul_pos hc.1 (mul_pos (div_pos hr (mul_pos (by norm_num) ha)) hη.1))
+    exact mul_pos (mul_pos (mul_pos hB hc.1) hratioPos) hη.1
   have ht₁ : |t₁| ≤ (4 * r / a) * E * c := by
     calc
       |t₁| = k₁ * |q - s * qs| := by
@@ -752,18 +755,20 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
     field_simp [ne_of_gt ha, ne_of_gt hsqrt]
     nlinarith [hsqrtsq]
   have hEδ : E = δ ^ 4 := by
-    change Real.exp (-(r ^ 2 / a)) =
-      Real.exp (-(r ^ 2 / a) / 4) ^ 4
-    let t : ℝ := -(r ^ 2 / a) / 4
-    have ht : -(r ^ 2 / a) = t + t + t + t := by
-      dsimp [t]
-      ring
-    rw [ht]
+    dsimp [E, δ, capTaperDefect]
+    have harg :
+        -(r ^ 2 / a) =
+          (-(r ^ 2 / a) / 4) + (-(r ^ 2 / a) / 4) +
+            (-(r ^ 2 / a) / 4) + (-(r ^ 2 / a) / 4) := by ring
     calc
-      Real.exp (t + t + t + t) =
-          Real.exp t * Real.exp t * Real.exp t * Real.exp t := by
-        rw [Real.exp_add, Real.exp_add, Real.exp_add]
-      _ = Real.exp t ^ 4 := by ring
+      Real.exp (-(r ^ 2 / a)) =
+          Real.exp ((-(r ^ 2 / a) / 4) + (-(r ^ 2 / a) / 4) +
+            (-(r ^ 2 / a) / 4) + (-(r ^ 2 / a) / 4)) := by
+          congr 1
+          exact harg
+      _ = Real.exp (-(r ^ 2 / a) / 4) ^ 4 := by
+          simp only [Real.exp_add]
+          ring
   have hBδ : B = 1 - δ ^ 4 := by
     change 1 - E = 1 - δ ^ 4
     rw [hEδ]
@@ -783,7 +788,6 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
       capRadialSlopeEnvelope x = x * δ * C := by
     dsimp [capRadialSlopeEnvelope]
     rw [htaper]
-    rfl
   have hnorm :
       |Real.sqrt a * capHeightRSlope a r z| ≤
         capRadialSlopeEnvelope x := by
@@ -804,6 +808,15 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
         rw [hscale, hscaleHalf, hEδ, hBδ, hcδ, hηδ]
       _ = x * δ * C := by dsimp [C]; ring
       _ = capRadialSlopeEnvelope x := hEnvelope.symm
+  have hδsqle : δ ^ 2 ≤ 1 := by
+    have hprod : 0 ≤ (1 - δ) * (1 + δ) :=
+      mul_nonneg (by linarith) (by linarith)
+    nlinarith [hprod]
+  have hδ4le : δ ^ 4 ≤ 1 := by
+    calc
+      δ ^ 4 = δ ^ 2 * δ ^ 2 := by ring
+      _ ≤ δ ^ 2 * 1 := mul_le_mul_of_nonneg_left hδsqle (sq_nonneg δ)
+      _ ≤ 1 := hδsqle
   have henvpos : 0 ≤ capRadialSlopeEnvelope x := by
     dsimp [capRadialSlopeEnvelope]
     positivity
@@ -817,7 +830,7 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
             (capRadialSlopeEnvelope x +
               |Real.sqrt a * capHeightRSlope a r z|) :=
       mul_nonneg (sub_nonneg.mpr hnorm)
-        (add_nonneg (abs_nonneg _) henvpos)
+        (add_nonneg henvpos (abs_nonneg _))
     rw [← sq_abs]
     nlinarith [hmul]
   calc
@@ -839,7 +852,7 @@ theorem capHeight_ge_base {a r z : ℝ}
   have hc := capSlopeScale_bounds ha hr
   have hs : |z / capBoundary a r| ≤ 1 := by
     rw [abs_div, abs_of_pos hB]
-    exact (div_le_iff₀ hB).2 hz
+    exact (div_le_iff₀ hB).2 (by simpa using hz)
   have hq :
       0 ≤ capProfile (capCornerWidth a r) (z / capBoundary a r) :=
     capProfile_nonneg hη.1 hη.2 hs
@@ -860,7 +873,7 @@ theorem capHeightZSlope_abs_le_scale {a r z : ℝ}
   have hc := capSlopeScale_bounds ha hr
   have hs : |z / capBoundary a r| ≤ 1 := by
     rw [abs_div, abs_of_pos hB]
-    exact (div_le_iff₀ hB).2 hz
+    exact (div_le_iff₀ hB).2 (by simpa using hz)
   have hq :
       |capProfileSlope (capCornerWidth a r) (z / capBoundary a r)| ≤ 1 :=
     capProfileSlope_abs_le_one hη.1 hη.2 hs
@@ -887,7 +900,9 @@ theorem capMetricDeterminant_pos {a r z : ℝ}
     exact Real.exp_pos _
   have hδlt : capTaperDefect a r < 1 := by
     dsimp [capTaperDefect]
-    have harg : -(r ^ 2 / a) / 4 < 0 := by positivity
+    have hratio : 0 < r ^ 2 / a := div_pos (sq_pos_of_pos hr) ha
+    have harg : -(r ^ 2 / a) / 4 < 0 := by
+      exact div_neg_of_neg_of_pos (neg_neg_of_pos hratio) (by norm_num)
     exact Real.exp_lt_one_iff.mpr harg
   have hc_eq : capSlopeScale a r = 1 - capTaperDefect a r := rfl
   have hmargin :
@@ -918,8 +933,8 @@ theorem capMetricDeterminant_pos {a r z : ℝ}
   have hheightpos : 0 < capHeight a r z := lt_of_lt_of_le hbasepos hheight
   have hbaseSq :
       (1 / Real.sqrt a) ^ 2 = 1 / a := by
-    rw [Real.sq_sqrt (le_of_lt ha)]
-    field_simp [ne_of_gt hrootpos]
+    rw [div_pow, Real.sq_sqrt (le_of_lt ha)]
+    norm_num
   have hheightSq :
       1 / a ≤ capHeight a r z ^ 2 := by
     have hprod :
