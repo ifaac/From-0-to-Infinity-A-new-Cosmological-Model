@@ -471,7 +471,7 @@ theorem capProfileWidthSlope_abs_le_one {η s : ℝ}
           0 ≤ (1 - |s|) ^ 2 / (2 * η ^ 2) :=
         div_nonneg (sq_nonneg _) (le_of_lt hden)
       have hval :
-          | -((1 - |s|) ^ 2) / (2 * η ^ 2) | ≤ 1 := by
+          abs (-((1 - |s|) ^ 2) / (2 * η ^ 2)) ≤ 1 := by
         rw [abs_div, abs_neg, abs_of_nonneg (sq_nonneg (1 - |s|)),
           abs_of_pos hden]
         exact le_trans hfrac (by norm_num)
@@ -654,10 +654,9 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
     exact Real.exp_pos _
   have hδlt : δ < 1 := by
     dsimp [δ, capTaperDefect]
-    have hratio : 0 < (r ^ 2 / a) / 4 := by positivity
     have hratio' : 0 < r ^ 2 / a := div_pos (sq_pos_of_pos hr) ha
-  have harg : -(r ^ 2 / a) / 4 < 0 := by
-    exact div_neg_of_neg_of_pos (neg_neg_of_pos hratio') (by norm_num)
+    have harg : -(r ^ 2 / a) / 4 < 0 := by
+      exact div_neg_of_neg_of_pos (neg_neg_of_pos hratio') (by norm_num)
     exact Real.exp_lt_one_iff.mpr harg
   have hc : 0 < c ∧ c < 1 := by
     dsimp [c]
@@ -816,10 +815,16 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
     calc
       δ ^ 4 = δ ^ 2 * δ ^ 2 := by ring
       _ ≤ δ ^ 2 * 1 := mul_le_mul_of_nonneg_left hδsqle (sq_nonneg δ)
+      _ = δ ^ 2 := by ring
       _ ≤ 1 := hδsqle
-  have henvpos : 0 ≤ capRadialSlopeEnvelope x := by
-    dsimp [capRadialSlopeEnvelope]
+  have hCnonneg : 0 ≤ C := by
+    dsimp [C]
     positivity
+  have henvpos : 0 ≤ capRadialSlopeEnvelope x := by
+    rw [hEnvelope]
+    exact mul_nonneg
+      (mul_nonneg (le_of_lt (div_pos hr hsqrt)) (le_of_lt hδpos))
+      hCnonneg
   have hsqle :
       (Real.sqrt a * capHeightRSlope a r z) ^ 2 ≤
         (capRadialSlopeEnvelope x) ^ 2 := by
@@ -839,7 +844,6 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
     _ < capDimensionlessTaper x *
         (2 - capDimensionlessTaper x) :=
       capRadialSlopeEnvelope_sq_lt (div_pos hr hsqrt)
-    _ = δ * (2 - δ) := by rw [htaper]
 
 
 /-- Throughout the cap strip, its height is at least the glued-sheet value. -/
