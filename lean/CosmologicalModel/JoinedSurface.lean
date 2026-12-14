@@ -23,6 +23,7 @@ targets; no new result about the total volume is claimed by this file alone.
 namespace CosmologicalModel.JoinedSurface
 
 open CosmologicalModel.CurveGeneratedHyperbolic
+open Filter
 
 /-- The common boundary height of the positive and reflected sheets. -/
 noncomputable def capBoundary (a r : ℝ) : ℝ :=
@@ -593,13 +594,12 @@ theorem capProfileWidthSlope_at_outer_negative {η : ℝ}
   simp [capProfileWidthSlope, hcenter, hmiddle]
 
 
-/-! ## Actual differentiability at the inner positive transition -/
+/-! ## Actual differentiability at the cap profile transitions -/
 
 /--
 The displayed position-slope formula is the actual derivative of the
 piecewise profile at the inner positive transition. The proof joins the
-left and right one-sided derivatives; it does not rely only on matching
-formal slope expressions.
+left and right one-sided derivatives.
 -/
 theorem capProfile_hasDerivAt_inner_positive {η : ℝ}
     (hη : 0 < η) (hηsmall : η < 1 / 2) :
@@ -607,27 +607,35 @@ theorem capProfile_hasDerivAt_inner_positive {η : ℝ}
   let f : ℝ → ℝ := fun s => capProfile η s
   let centre : ℝ → ℝ := fun s => 1 - η - s ^ 2 / (2 * η)
   let middle : ℝ → ℝ := fun s => 1 - s - η / 2
+  have hpoly : HasDerivAt (fun s : ℝ => s ^ 2 / (2 * η)) 1 η := by
+    convert (((hasDerivAt_id η).pow 2).div_const (2 * η)) using 1
+    · ext s
+      simp
+    · field_simp [ne_of_gt hη]
+      <;> ring
   have hcentre : HasDerivAt centre (-1) η := by
-    dsimp [centre]
-    convert (hasDerivAt_const η (1 - η)).sub
-      (((hasDerivAt_id η).pow 2).div_const (2 * η)) using 1
-    <;> field_simp [ne_of_gt hη]
-    <;> ring
+    convert (hasDerivAt_const η (1 - η)).sub hpoly using 1
+    · ext s
+      dsimp [centre]
+      ring
+    · ring
   have hmiddle : HasDerivAt middle (-1) η := by
-    dsimp [middle]
     convert (hasDerivAt_const η (1 - η / 2)).sub
       (hasDerivAt_id η) using 1
-    <;> ring
-  have hleftEq : f =ᶠ[𝓝[Set.Iio η] η] centre := by
-    filter_upwards [eventually_mem_nhdsWithin,
-      mem_nhdsWithin_of_mem_nhds
+    · ext s
+      dsimp [middle]
+      ring
+    · ring
+  have hleftEq : f =ᶠ[Filter.nhdsWithin η (Set.Iio η)] centre := by
+    filter_upwards [Filter.eventually_mem_nhdsWithin,
+      Filter.mem_nhdsWithin_of_mem_nhds
         (Ioi_mem_nhds (show -η < η by linarith))] with s hs hslower
     have habs : |s| ≤ η :=
       abs_le.mpr ⟨le_of_lt (by linarith), le_of_lt hs⟩
     simp [f, centre, capProfile, habs]
-  have hrightEq : f =ᶠ[𝓝[Set.Ioi η] η] middle := by
-    filter_upwards [eventually_mem_nhdsWithin,
-      mem_nhdsWithin_of_mem_nhds
+  have hrightEq : f =ᶠ[Filter.nhdsWithin η (Set.Ioi η)] middle := by
+    filter_upwards [Filter.eventually_mem_nhdsWithin,
+      Filter.mem_nhdsWithin_of_mem_nhds
         (Iio_mem_nhds (show η < 1 - η by linarith))] with s hs hsup
     have hspos : 0 < s := lt_trans hη hs
     have habs : |s| = s := abs_of_pos hspos
@@ -639,12 +647,12 @@ theorem capProfile_hasDerivAt_inner_positive {η : ℝ}
       exact le_of_lt hsup
     simp [f, middle, capProfile, habs, hcentreBranch, hmiddleBranch]
   have hleftValue : f η = centre η := by
-    dsimp [f, centre]
+    change capProfile η η = 1 - η - η ^ 2 / (2 * η)
     rw [capProfile_at_inner_positive hη hηsmall]
     field_simp [ne_of_gt hη]
     <;> ring
   have hrightValue : f η = middle η := by
-    dsimp [f, middle]
+    change capProfile η η = 1 - η - η / 2
     rw [capProfile_at_inner_positive hη hηsmall]
     <;> ring
   have hleftOpen : HasDerivWithinAt f (-1) (Set.Iio η) η :=
@@ -658,7 +666,7 @@ theorem capProfile_hasDerivAt_inner_positive {η : ℝ}
   have hcover : Set.Iic η ∪ Set.Ici η = Set.univ := by
     ext s
     simp only [Set.mem_union, Set.mem_Iic, Set.mem_Ici, Set.mem_univ]
-    exact le_total s η
+    exact iff_true_intro (le_total s η)
   have hall : HasDerivWithinAt f (-1) Set.univ η := by
     simpa only [hcover] using hleftClosed.union hrightClosed
   simpa [f] using hall.hasDerivAt (by simp)
@@ -679,23 +687,28 @@ theorem capProfile_hasDerivAt_outer_positive {η : ℝ}
   have hηs₀ : η < s₀ := by dsimp [s₀]; linarith
   have hs₀pos : 0 < s₀ := by dsimp [s₀]; linarith
   have hmiddle : HasDerivAt middle (-1) s₀ := by
-    dsimp [middle]
     convert (hasDerivAt_const s₀ (1 - η / 2)).sub
       (hasDerivAt_id s₀) using 1
-    <;> ring
+    · ext s
+      dsimp [middle]
+      ring
+    · ring
   have hlinear : HasDerivAt (fun s : ℝ => 1 - s) (-1) s₀ := by
     convert (hasDerivAt_const s₀ 1).sub (hasDerivAt_id s₀) using 1
-    <;> ring
-  have houter : HasDerivAt outer (-1) s₀ := by
-    dsimp [outer]
-    convert (hlinear.pow 2).div_const (2 * η) using 1
+    · ext s
+      ring
     · ring
+  have houter : HasDerivAt outer (-1) s₀ := by
+    convert (hlinear.pow 2).div_const (2 * η) using 1
+    · ext s
+      dsimp [outer]
+      ring
     · dsimp [s₀]
       field_simp [ne_of_gt hη]
       <;> ring
-  have hleftEq : f =ᶠ[𝓝[Set.Iio s₀] s₀] middle := by
-    filter_upwards [eventually_mem_nhdsWithin,
-      mem_nhdsWithin_of_mem_nhds
+  have hleftEq : f =ᶠ[Filter.nhdsWithin s₀ (Set.Iio s₀)] middle := by
+    filter_upwards [Filter.eventually_mem_nhdsWithin,
+      Filter.mem_nhdsWithin_of_mem_nhds
         (Ioi_mem_nhds (show η < s₀ by exact hηs₀))] with s hs hslower
     have hspos : 0 < s := lt_trans hη hslower
     have habs : |s| = s := abs_of_pos hspos
@@ -706,8 +719,8 @@ theorem capProfile_hasDerivAt_outer_positive {η : ℝ}
       rw [habs]
       exact le_of_lt hs
     simp [f, middle, capProfile, habs, hcenterBranch, hmiddleBranch]
-  have hrightEq : f =ᶠ[𝓝[Set.Ioi s₀] s₀] outer := by
-    filter_upwards [eventually_mem_nhdsWithin] with s hs
+  have hrightEq : f =ᶠ[Filter.nhdsWithin s₀ (Set.Ioi s₀)] outer := by
+    filter_upwards [Filter.eventually_mem_nhdsWithin] with s hs
     have hspos : 0 < s := lt_trans hs₀pos hs
     have habs : |s| = s := abs_of_pos hspos
     have hcenterBranch : ¬ |s| ≤ η := by
@@ -718,14 +731,12 @@ theorem capProfile_hasDerivAt_outer_positive {η : ℝ}
       exact not_le_of_gt (by simpa [s₀] using hs)
     simp [f, outer, capProfile, habs, hcenterBranch, hmiddleBranch]
   have hleftValue : f s₀ = middle s₀ := by
-    dsimp [f, middle]
+    change capProfile η (1 - η) = 1 - (1 - η) - η / 2
     rw [capProfile_at_outer_positive hη hηsmall]
-    <;> dsimp [s₀]
     <;> ring
   have hrightValue : f s₀ = outer s₀ := by
-    dsimp [f, outer]
+    change capProfile η (1 - η) = (1 - (1 - η)) ^ 2 / (2 * η)
     rw [capProfile_at_outer_positive hη hηsmall]
-    dsimp [s₀]
     field_simp [ne_of_gt hη]
     <;> ring
   have hleftOpen : HasDerivWithinAt f (-1) (Set.Iio s₀) s₀ :=
@@ -739,7 +750,7 @@ theorem capProfile_hasDerivAt_outer_positive {η : ℝ}
   have hcover : Set.Iic s₀ ∪ Set.Ici s₀ = Set.univ := by
     ext s
     simp only [Set.mem_union, Set.mem_Iic, Set.mem_Ici, Set.mem_univ]
-    exact le_total s s₀
+    exact iff_true_intro (le_total s s₀)
   have hall : HasDerivWithinAt f (-1) Set.univ s₀ := by
     simpa only [hcover] using hleftClosed.union hrightClosed
   have hfinal := hall.hasDerivAt (by simp)
