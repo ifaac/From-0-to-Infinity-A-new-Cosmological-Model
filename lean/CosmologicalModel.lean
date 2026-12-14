@@ -3,4 +3,3 @@
 import CosmologicalModel.Curve
 import CosmologicalModel.Length
 import CosmologicalModel.CurveGeneratedHyperbolic
-import CosmologicalModel.SignedYSurface
