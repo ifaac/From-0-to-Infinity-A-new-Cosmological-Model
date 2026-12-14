@@ -2076,6 +2076,61 @@ theorem reflectedSurfaceHeight_neg {a u r : ℝ}
   unfold reflectedSurfaceHeight
   linarith
 
+
+/-- At the natural lower endpoint u = 1/sqrt(a), the positive-branch
+height has the exact boundary value 1 - exp(-r^2/a). -/
+theorem surfaceHeight_at_natural_meridian_endpoint
+    {a r : ℝ} (ha : 0 < a) :
+    surfaceHeight a (1 / Real.sqrt a) r =
+      1 - Real.exp (-(r ^ 2 / a)) := by
+  have hsqrt : 0 < Real.sqrt a := Real.sqrt_pos.2 ha
+  have hu : 0 < 1 / Real.sqrt a := div_pos one_pos hsqrt
+  have hu_sq : (1 / Real.sqrt a) ^ 2 = 1 / a := by
+    rw [div_pow, one_pow, Real.sq_sqrt (le_of_lt ha)]
+  have hau : a * (1 / Real.sqrt a) ^ 2 = 1 := by
+    rw [hu_sq]
+    field_simp [ha.ne']
+  have hcurve : curveProfile a (1 / Real.sqrt a) = 0 := by
+    unfold curveProfile
+    rw [hau]
+    norm_num
+  have hasym : asymptoticProfile a (1 / Real.sqrt a) = 1 := by
+    have h := asymptoticProfile_eq_sqrt_product ha hu
+    rw [hau] at h
+    simpa using h
+  have hgap : profileGap a (1 / Real.sqrt a) = 1 := by
+    unfold profileGap
+    rw [hasym, hcurve]
+    norm_num
+  have htaper :
+      taperWeight (1 / Real.sqrt a) r =
+        Real.exp (-(r ^ 2 / a)) := by
+    have harg : ((1 / Real.sqrt a) * r) ^ 2 = r ^ 2 / a := by
+      rw [mul_pow, hu_sq]
+      ring
+    unfold taperWeight taperArgument
+    rw [harg]
+  unfold surfaceHeight
+  rw [hasym, hgap, htaper]
+  ring
+
+/-- The two reflected branches have distinct boundary heights at every
+positive transverse radius on the natural lower meridian endpoint. Thus
+reflection alone does not glue their lower boundary curves together. -/
+theorem reflectedBranches_boundary_heights_ne
+    {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
+    surfaceHeight a (1 / Real.sqrt a) r ≠
+      reflectedSurfaceHeight a (1 / Real.sqrt a) r := by
+  have hpos :
+      0 < surfaceHeight a (1 / Real.sqrt a) r := by
+    rw [surfaceHeight_at_natural_meridian_endpoint ha]
+    have hfrac : 0 < r ^ 2 / a :=
+      div_pos (sq_pos_of_pos hr) ha
+    apply sub_pos.mpr
+    exact Real.exp_lt_one_iff.mpr (by linarith)
+  unfold reflectedSurfaceHeight
+  linarith
+
 /-- At fixed Milne parameters, the positive and reflected branch heights
 are distinct; they lie on opposite sides of the plane Z=0. -/
 theorem reflectedBranches_height_ne {a u r : ℝ}
