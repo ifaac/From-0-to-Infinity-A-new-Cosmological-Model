@@ -1380,6 +1380,245 @@ theorem capProfile_hasDerivAt_outer_negative {η : ℝ}
 
 
 /--
+The candidate position-slope formula is the derivative of the cap profile
+at every normalized position, not merely at the four transition points.
+The proof treats the smooth pieces locally and uses the transition lemmas
+at the four joins.
+-/
+theorem capProfile_hasDerivAt {η s : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    HasDerivAt (fun t : ℝ => capProfile η t) (capProfileSlope η s) s := by
+  let f : ℝ → ℝ := fun t => capProfile η t
+  by_cases hcenter : |s| ≤ η
+  · by_cases hboundary : |s| = η
+    · by_cases hsneg : s < 0
+      · have hs : s = -η := by
+          rw [abs_of_neg hsneg] at hboundary
+          linarith
+        subst s
+        simpa [capProfileSlope, abs_of_neg (by linarith : (-η : ℝ) < 0),
+          ne_of_gt hη] using
+          capProfile_hasDerivAt_inner_negative hη hηsmall
+      · have hsnonneg : 0 ≤ s := le_of_not_gt hsneg
+        have hs : s = η := by
+          rw [abs_of_nonneg hsnonneg] at hboundary
+          linarith
+        subst s
+        simpa [capProfileSlope, abs_of_pos hη, ne_of_gt hη] using
+          capProfile_hasDerivAt_inner_positive hη hηsmall
+    · have hinner : |s| < η := by
+        by_contra hnot
+        have hge : η ≤ |s| := le_of_not_gt hnot
+        exact hboundary (le_antisymm hcenter hge)
+      let centre : ℝ → ℝ :=
+        (fun _ : ℝ => 1 - η) - (fun t : ℝ => t ^ 2 / (2 * η))
+      have hpoly : HasDerivAt (fun t : ℝ => t ^ 2 / (2 * η)) (s / η) s := by
+        have hsq : HasDerivAt (fun t : ℝ => t ^ 2) (2 * s) s := by
+          simpa using (hasDerivAt_id s).pow 2
+        convert hsq.div_const (2 * η) using 1
+        · rfl
+        · field_simp [ne_of_gt hη]
+          <;> ring
+      have hcentre : HasDerivAt centre (-s / η) s := by
+        simpa [centre] using
+          (hasDerivAt_const s (1 - η)).sub hpoly
+      have hEq : f =ᶠ[𝓝[Set.univ] s] centre := by
+        filter_upwards [mem_nhdsWithin_of_mem_nhds
+          (Ioo_mem_nhds
+            (by have := abs_lt.mp hinner; linarith)
+            (by have := abs_lt.mp hinner; linarith))] with t ht
+        have htlo : -η < t := ht.1
+        have hthi : t < η := ht.2
+        have habs : |t| ≤ η :=
+          abs_le.mpr ⟨le_of_lt htlo, le_of_lt hthi⟩
+        simp [f, centre, capProfile, habs]
+        <;> ring
+      have hvalue : f s = centre s := by
+        simp [f, centre, capProfile, le_of_lt hinner]
+      have hwithin :
+          HasDerivWithinAt f (-s / η) Set.univ s :=
+        hcentre.hasDerivWithinAt.congr_of_eventuallyEq hEq hvalue
+      have hAt := hwithin.hasDerivAt (by simp)
+      have hslope : capProfileSlope η s = -s / η := by
+        simp [capProfileSlope, le_of_lt hinner]
+      simpa [hslope] using hAt
+  · by_cases hmiddle : |s| ≤ 1 - η
+    · by_cases hboundary : |s| = 1 - η
+      · by_cases hsneg : s < 0
+        · have hs : s = -(1 - η) := by
+            rw [abs_of_neg hsneg] at hboundary
+            linarith
+          subst s
+          simpa [capProfileSlope, abs_of_neg (by linarith : (-(1 - η : ℝ)) < 0),
+            ne_of_gt hη] using
+            capProfile_hasDerivAt_outer_negative hη hηsmall
+        · have hsnonneg : 0 ≤ s := le_of_not_gt hsneg
+          have hs : s = 1 - η := by
+            rw [abs_of_nonneg hsnonneg] at hboundary
+            linarith
+          subst s
+          simpa [capProfileSlope, abs_of_pos (by linarith : (0 : ℝ) < 1 - η)] using
+            capProfile_hasDerivAt_outer_positive hη hηsmall
+      · have hmiddleLt : |s| < 1 - η := by
+          by_contra hnot
+          have hge : 1 - η ≤ |s| := le_of_not_gt hnot
+          exact hboundary (le_antisymm hmiddle hge)
+        by_cases hsneg : s < 0
+        · let middleNeg : ℝ → ℝ := (fun _ : ℝ => 1 - η / 2) + id
+          have hleft : -(1 - η) < s := by
+            have habs : |s| = -s := abs_of_neg hsneg
+            rw [habs] at hmiddleLt
+            linarith
+          have hright : s < -η := by
+            have habs : |s| = -s := abs_of_neg hsneg
+            have hgt : η < |s| := lt_of_not_ge hcenter
+            rw [habs] at hgt
+            linarith
+          have hmiddleDeriv : HasDerivAt middleNeg 1 s := by
+            simpa [middleNeg] using
+              (hasDerivAt_const s (1 - η / 2)).add (hasDerivAt_id s)
+          have hEq : f =ᶠ[𝓝[Set.univ] s] middleNeg := by
+            filter_upwards [mem_nhdsWithin_of_mem_nhds
+              (Ioo_mem_nhds hleft hright)] with t ht
+            have htneg : t < 0 := by linarith
+            have habs : |t| = -t := abs_of_neg htneg
+            have hcenterBranch : ¬ |t| ≤ η := by
+              rw [habs]
+              have : η < -s := by
+                have hgt : η < |s| := lt_of_not_ge hcenter
+                rw [abs_of_neg hsneg] at hgt
+                linarith
+              linarith
+            have hmiddleBranch : |t| ≤ 1 - η := by
+              rw [habs]
+              linarith
+            simp [f, middleNeg, capProfile, habs, hcenterBranch, hmiddleBranch]
+          have hvalue : f s = middleNeg s := by
+            simp [f, middleNeg, capProfile, abs_of_neg hsneg,
+              not_le_of_gt (lt_of_not_ge hcenter), hmiddle]
+          have hwithin : HasDerivWithinAt f 1 Set.univ s :=
+            hmiddleDeriv.hasDerivWithinAt.congr_of_eventuallyEq hEq hvalue
+          have hAt := hwithin.hasDerivAt (by simp)
+          have hslope : capProfileSlope η s = 1 := by
+            simp [capProfileSlope, abs_of_neg hsneg,
+              not_le_of_gt (lt_of_not_ge hcenter), hmiddle, hsneg]
+          simpa [hslope] using hAt
+        · have hsnonneg : 0 ≤ s := le_of_not_gt hsneg
+          have hspos : 0 < s := by
+            have hgt : η < |s| := lt_of_not_ge hcenter
+            rw [abs_of_nonneg hsnonneg] at hgt
+            linarith
+          let middlePos : ℝ → ℝ := (fun _ : ℝ => 1 - η / 2) - id
+          have hleft : η < s := by
+            have hgt : η < |s| := lt_of_not_ge hcenter
+            rw [abs_of_pos hspos] at hgt
+            exact hgt
+          have hright : s < 1 - η := by
+            rw [abs_of_pos hspos] at hmiddleLt
+            exact hmiddleLt
+          have hmiddleDeriv : HasDerivAt middlePos (-1) s := by
+            simpa [middlePos] using
+              (hasDerivAt_const s (1 - η / 2)).sub (hasDerivAt_id s)
+          have hEq : f =ᶠ[𝓝[Set.univ] s] middlePos := by
+            filter_upwards [mem_nhdsWithin_of_mem_nhds
+              (Ioo_mem_nhds hleft hright)] with t ht
+            have htpos : 0 < t := by linarith
+            have habs : |t| = t := abs_of_pos htpos
+            have hcenterBranch : ¬ |t| ≤ η := by
+              rw [habs]
+              exact not_le_of_gt ht.1
+            have hmiddleBranch : |t| ≤ 1 - η := by
+              rw [habs]
+              exact le_of_lt ht.2
+            simp [f, middlePos, capProfile, habs, hcenterBranch, hmiddleBranch]
+          have hvalue : f s = middlePos s := by
+            simp [f, middlePos, capProfile, abs_of_pos hspos,
+              not_le_of_gt hleft, hmiddle]
+          have hwithin : HasDerivWithinAt f (-1) Set.univ s :=
+            hmiddleDeriv.hasDerivWithinAt.congr_of_eventuallyEq hEq hvalue
+          have hAt := hwithin.hasDerivAt (by simp)
+          have hslope : capProfileSlope η s = -1 := by
+            simp [capProfileSlope, abs_of_pos hspos,
+              not_le_of_gt hleft, hmiddle, hsneg]
+          simpa [hslope] using hAt
+    · by_cases hsneg : s < 0
+      · let outerNeg : ℝ → ℝ := fun t => (1 + t) ^ 2 / (2 * η)
+        have hupper : s < -(1 - η) := by
+          have habs : |s| = -s := abs_of_neg hsneg
+          have hgt : 1 - η < |s| := lt_of_not_ge hmiddle
+          rw [habs] at hgt
+          linarith
+        have hlin : HasDerivAt (fun t : ℝ => 1 + t) 1 s := by
+          simpa using (hasDerivAt_const s 1).add (hasDerivAt_id s)
+        have houter : HasDerivAt outerNeg ((1 + s) / η) s := by
+          have h := (hlin.pow 2).div_const (2 * η)
+          convert h using 1 <;> dsimp [outerNeg] <;> field_simp [ne_of_gt hη] <;> ring
+        have hEq : f =ᶠ[𝓝[Set.univ] s] outerNeg := by
+          filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hupper)] with t ht
+          have htneg : t < 0 := lt_trans ht (by linarith)
+          have habs : |t| = -t := abs_of_neg htneg
+          have hcenterBranch : ¬ |t| ≤ η := by
+            rw [habs]
+            exact not_le_of_gt (by linarith [ht, hηsmall])
+          have hmiddleBranch : ¬ |t| ≤ 1 - η := by
+            rw [habs]
+            exact not_le_of_gt (by linarith [ht])
+          simp [f, outerNeg, capProfile, habs, hcenterBranch, hmiddleBranch]
+        have hcenterFalse : ¬ |s| ≤ η := by
+          intro hle
+          have hgt : 1 - η < |s| := lt_of_not_ge hmiddle
+          linarith
+        have hvalue : f s = outerNeg s := by
+          simp [f, outerNeg, capProfile, abs_of_neg hsneg,
+            hcenterFalse, hmiddle]
+        have hwithin : HasDerivWithinAt f ((1 + s) / η) Set.univ s :=
+          houter.hasDerivWithinAt.congr_of_eventuallyEq hEq hvalue
+        have hAt := hwithin.hasDerivAt (by simp)
+        have hslope : capProfileSlope η s = (1 + s) / η := by
+          simp [capProfileSlope, abs_of_neg hsneg,
+            not_le_of_gt (lt_of_not_ge hmiddle), hmiddle, hsneg]
+          <;> ring
+        simpa [hslope] using hAt
+      · have hsnonneg : 0 ≤ s := le_of_not_gt hsneg
+        have hspos : 0 < s := by
+          have hgt : 1 - η < |s| := lt_of_not_ge hmiddle
+          rw [abs_of_nonneg hsnonneg] at hgt
+          linarith
+        let outerPos : ℝ → ℝ := fun t => (1 - t) ^ 2 / (2 * η)
+        have hlower : 1 - η < s := by
+          rw [abs_of_pos hspos] at *
+          exact lt_of_not_ge hmiddle
+        have hlin : HasDerivAt (fun t : ℝ => 1 - t) (-1) s := by
+          simpa using (hasDerivAt_const s 1).sub (hasDerivAt_id s)
+        have houter : HasDerivAt outerPos (-(1 - s) / η) s := by
+          have h := (hlin.pow 2).div_const (2 * η)
+          convert h using 1 <;> dsimp [outerPos] <;> field_simp [ne_of_gt hη] <;> ring
+        have hEq : f =ᶠ[𝓝[Set.univ] s] outerPos := by
+          filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hlower)] with t ht
+          have htpos : 0 < t := lt_trans (by linarith [hηsmall] : 0 < 1 - η) ht
+          have habs : |t| = t := abs_of_pos htpos
+          have hcenterBranch : ¬ |t| ≤ η := by
+            rw [habs]
+            have hge : η < 1 - η := by linarith
+            exact not_le_of_gt (lt_trans hge ht)
+          have hmiddleBranch : ¬ |t| ≤ 1 - η := by
+            rw [habs]
+            exact not_le_of_gt ht
+          simp [f, outerPos, capProfile, habs, hcenterBranch, hmiddleBranch]
+        have hvalue : f s = outerPos s := by
+          simp [f, outerPos, capProfile, abs_of_pos hspos,
+            not_le_of_gt (by linarith [hlower]), not_le_of_gt hlower]
+        have hwithin : HasDerivWithinAt f (-(1 - s) / η) Set.univ s :=
+          houter.hasDerivWithinAt.congr_of_eventuallyEq hEq hvalue
+        have hAt := hwithin.hasDerivAt (by simp)
+        have hslope : capProfileSlope η s = -(1 - s) / η := by
+          simp [capProfileSlope, abs_of_pos hspos,
+            not_le_of_gt (by linarith [hlower]),
+            not_le_of_gt hlower, hsneg]
+        simpa [hslope] using hAt
+
+
+/--
 The rational width term arising from the quadratic pieces has derivative
 -1/2 at its matching parameter.
 -/
