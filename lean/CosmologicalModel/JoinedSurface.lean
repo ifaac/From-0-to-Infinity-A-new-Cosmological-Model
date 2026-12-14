@@ -62,13 +62,16 @@ theorem capCornerWidth_bounds {a r : ℝ}
     Real.exp_pos _
   have hexpLt : Real.exp (-(r ^ 2 / a) / 4) < 1 :=
     Real.exp_lt_one_iff.mpr harg
+  have hcoef : (0 : ℝ) < 1 / 20 := by norm_num
   constructor
   · unfold capCornerWidth
-    exact mul_pos (by norm_num) hexpPos
+    exact mul_pos hcoef hexpPos
   · unfold capCornerWidth
     calc
-      (1 / 20 : ℝ) * Real.exp (-(r ^ 2 / a) / 4) < 1 / 20 :=
-        mul_lt_mul_of_pos_left hexpLt (by norm_num)
+      (1 / 20 : ℝ) * Real.exp (-(r ^ 2 / a) / 4) <
+          (1 / 20 : ℝ) * 1 :=
+        mul_lt_mul_of_pos_left hexpLt hcoef
+      _ = 1 / 20 := by ring
       _ < 1 / 2 := by norm_num
 
 /-- The lightlike slope scale lies strictly between zero and one. -/
