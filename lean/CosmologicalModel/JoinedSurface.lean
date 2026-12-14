@@ -502,6 +502,104 @@ theorem capProfile_le_one {η s : ℝ}
       linarith
 
 
+/-- The radial taper parameter in the dimensionless coordinate x = r / sqrt(a). -/
+noncomputable def capDimensionlessTaper (x : ℝ) : ℝ :=
+  Real.exp (-(x ^ 2 / 4))
+
+/--
+A scalar majorant for the dimensionless radial graph slope. It is the
+profile-independent envelope obtained from 0 ≤ q ≤ 1 and
+|q_s|, |q_η| ≤ 1.
+-/
+noncomputable def capRadialSlopeEnvelope (x : ℝ) : ℝ :=
+  x * capDimensionlessTaper x *
+    (4 * capDimensionlessTaper x ^ 3 * (1 - capDimensionlessTaper x) +
+      (1 - capDimensionlessTaper x ^ 4) / 2 +
+      (1 - capDimensionlessTaper x ^ 4) *
+        (1 - capDimensionlessTaper x) / 40)
+
+/--
+The scalar envelope is strictly smaller than the available light-cone
+margin. This is the one-variable estimate used in the cap determinant
+argument.
+-/
+theorem capRadialSlopeEnvelope_sq_lt {x : ℝ} (hx : 0 < x) :
+    (capRadialSlopeEnvelope x) ^ 2 <
+      capDimensionlessTaper x * (2 - capDimensionlessTaper x) := by
+  let δ : ℝ := capDimensionlessTaper x
+  let C : ℝ :=
+    4 * δ ^ 3 * (1 - δ) +
+      (1 - δ ^ 4) / 2 + (1 - δ ^ 4) * (1 - δ) / 40
+  have hx2 : 0 < x ^ 2 / 4 := by positivity
+  have harg : -(x ^ 2 / 4) < 0 := neg_neg_of_pos hx2
+  have hδpos : 0 < δ := by
+    dsimp [δ, capDimensionlessTaper]
+    exact Real.exp_pos _
+  have hδlt : δ < 1 := by
+    dsimp [δ, capDimensionlessTaper]
+    exact Real.exp_lt_one_iff.mpr harg
+  have hδle : δ ≤ 1 := hδlt.le
+  have hA :
+      4 * δ ^ 3 * (1 - δ) + (1 - δ ^ 4) / 2 ≤ 43 / 54 := by
+    have hpoly :
+        0 ≤ (3 * δ - 2) ^ 2 * (27 * δ ^ 2 + 12 * δ + 4) :=
+      mul_nonneg (sq_nonneg _) (by positivity)
+    nlinarith [hpoly]
+  have hprod :
+      0 ≤ (1 - δ ^ 4) * (1 - δ) := by
+    exact mul_nonneg (by nlinarith) (by linarith)
+  have hprod_le :
+      (1 - δ ^ 4) * (1 - δ) ≤ 1 := by
+    calc
+      (1 - δ ^ 4) * (1 - δ) ≤ 1 * (1 - δ) :=
+        mul_le_mul_of_nonneg_right (by nlinarith) (by linarith)
+      _ ≤ 1 := by linarith
+  have hC : C ≤ 887 / 1080 := by
+    dsimp [C]
+    nlinarith [hA, hprod_le]
+  have hCpos : 0 ≤ C := by
+    dsimp [C]
+    positivity
+  have ht : 0 ≤ x ^ 2 / 4 := by positivity
+  have hexpBound :=
+    Real.mul_exp_neg_le_exp_neg_one (x ^ 2 / 4)
+  have hδeq : δ = Real.exp (-(x ^ 2 / 4)) := by
+    rfl
+  have hxd : x ^ 2 * δ ≤ 4 * Real.exp (-1) := by
+    rw [hδeq]
+    calc
+      x ^ 2 * Real.exp (-(x ^ 2 / 4)) =
+          4 * ((x ^ 2 / 4) * Real.exp (-(x ^ 2 / 4))) := by ring
+      _ ≤ 4 * Real.exp (-1) := by nlinarith [hexpBound]
+  have hconst : 4 * (887 / 1080 : ℝ) ^ 2 * Real.exp (-1) < 1 := by
+    have he : 4 * (887 / 1080 : ℝ) ^ 2 < Real.exp 1 := by
+      nlinarith [Real.exp_one_gt_d9]
+    calc
+      4 * (887 / 1080 : ℝ) ^ 2 * Real.exp (-1) =
+          (4 * (887 / 1080 : ℝ) ^ 2) / Real.exp 1 := by
+            rw [Real.exp_neg]
+            ring
+      _ < 1 := (div_lt_one (Real.exp_pos 1)).2 he
+  have hsmall : x ^ 2 * δ * C ^ 2 < 1 := by
+    calc
+      x ^ 2 * δ * C ^ 2 ≤
+          4 * Real.exp (-1) * (887 / 1080 : ℝ) ^ 2 := by
+        gcongr
+      _ < 1 := by nlinarith [hconst]
+  have henv :
+      (capRadialSlopeEnvelope x) ^ 2 = δ * (x ^ 2 * δ * C ^ 2) := by
+    simp [capRadialSlopeEnvelope, capDimensionlessTaper, δ, C]
+    ring
+  have hsq : (capRadialSlopeEnvelope x) ^ 2 < δ := by
+    rw [henv]
+    exact (mul_lt_mul_of_pos_left hsmall hδpos)
+  calc
+    (capRadialSlopeEnvelope x) ^ 2 < δ := hsq
+    _ < δ * (2 - δ) := by
+      exact mul_lt_mul_of_pos_left
+        (by linarith : 1 < 2 - δ) hδpos
+
+
 /-! ## Exact matching at the four profile transition curves -/
 
 /-- The profile value agrees at the inner positive transition. -/
