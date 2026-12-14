@@ -472,10 +472,7 @@ theorem capProfileWidthSlope_abs_le_one {η s : ℝ}
           |((1 - |s|) ^ 2 / (2 * η ^ 2) : ℝ)| ≤ 1 := by
         rw [abs_of_nonneg hnonneg]
         linarith
-      calc
-        | -((1 - |s|) ^ 2 / (2 * η ^ 2)) | =
-            |(1 - |s|) ^ 2 / (2 * η ^ 2)| := by rw [abs_neg]
-        _ ≤ 1 := hval
+      simpa only [abs_neg] using hval
 
 
 /-! ## Exact matching at the four profile transition curves -/
@@ -596,8 +593,8 @@ theorem capProfileSlope_at_outer_negative {η : ℝ}
   have hmiddle : |-(1 - η)| ≤ 1 - η := by rw [habs]
   have hneg : (-(1 - η) : ℝ) < 0 := by linarith
   unfold capProfileSlope
-  rw [if_neg hcenter, if_pos hmiddle]
-  simp [hneg]
+  rw [if_neg hcenter, if_pos hmiddle, if_pos hneg]
+  rfl
 
 /-- The width slope agrees at the outer positive transition. -/
 theorem capProfileWidthSlope_at_outer_positive {η : ℝ}
@@ -680,7 +677,10 @@ theorem capProfile_hasDerivAt_inner_positive {η : ℝ}
     have hmiddleBranch : |s| ≤ 1 - η := by
       rw [habs]
       exact le_of_lt hsup
-    simp [f, middle, capProfile, habs, hcentreBranch, hmiddleBranch]
+    have hcentreBranch' : ¬ s ≤ η := by simpa [habs] using hcentreBranch
+    have hmiddleBranch' : s ≤ 1 - η := by simpa [habs] using hmiddleBranch
+    simp only [f, capProfile, habs, if_neg hcentreBranch', if_pos hmiddleBranch']
+    dsimp [middle]
     <;> ring
   have hleftValue : f η = centre η := by
     change capProfile η η = 1 - η - η ^ 2 / (2 * η)
@@ -720,7 +720,7 @@ theorem capProfile_hasDerivAt_outer_positive {η : ℝ}
   let f : ℝ → ℝ := fun s => capProfile η s
   let middle : ℝ → ℝ := (fun _ : ℝ => 1 - η / 2) - id
   let linear : ℝ → ℝ := (fun _ : ℝ => 1) - id
-  let outer : ℝ → ℝ := linear ^ 2 / (2 * η)
+  let outer : ℝ → ℝ := fun s => (1 - s) ^ 2 / (2 * η)
   have hηs₀ : η < s₀ := by dsimp [s₀]; linarith
   have hs₀pos : 0 < s₀ := by dsimp [s₀]; linarith
   have hmiddle : HasDerivAt middle (-1) s₀ := by
@@ -728,8 +728,15 @@ theorem capProfile_hasDerivAt_outer_positive {η : ℝ}
       (hasDerivAt_const s₀ (1 - η / 2)).sub (hasDerivAt_id s₀)
   have hlinear : HasDerivAt linear (-1) s₀ := by
     simpa [linear] using (hasDerivAt_const s₀ 1).sub (hasDerivAt_id s₀)
+  have houterBase :
+      HasDerivAt (fun s : ℝ => (1 - s) ^ 2)
+        (-2 * (1 - s₀)) s₀ := by
+    convert (hlinear.pow 2) using 1
+    · funext s
+      simp [linear]
   have houter : HasDerivAt outer (-1) s₀ := by
-    simpa [outer] using (hlinear.pow 2).div_const (2 * η)
+    have h := houterBase.div_const (2 * η)
+    convert h using 1 <;> dsimp [outer, s₀] <;> field_simp [ne_of_gt hη] <;> ring
   have hleftEq : f =ᶠ[𝓝[Set.Iio s₀] s₀] middle := by
     filter_upwards [eventually_mem_nhdsWithin,
       mem_nhdsWithin_of_mem_nhds
@@ -744,7 +751,10 @@ theorem capProfile_hasDerivAt_outer_positive {η : ℝ}
     have hmiddleBranch : |s| ≤ 1 - η := by
       rw [habs]
       exact le_of_lt hs
-    simp [f, middle, capProfile, habs, hcenterBranch, hmiddleBranch]
+    have hcenterBranch' : ¬ s ≤ η := by simpa [habs] using hcenterBranch
+    have hmiddleBranch' : s ≤ 1 - η := by simpa [habs] using hmiddleBranch
+    simp only [f, capProfile, habs, if_neg hcenterBranch', if_pos hmiddleBranch']
+    dsimp [middle]
     <;> ring
   have hrightEq : f =ᶠ[𝓝[Set.Ioi s₀] s₀] outer := by
     filter_upwards [eventually_mem_nhdsWithin] with s hs
@@ -757,7 +767,9 @@ theorem capProfile_hasDerivAt_outer_positive {η : ℝ}
     have hmiddleBranch : ¬ |s| ≤ 1 - η := by
       rw [habs]
       exact not_le_of_gt (by simpa [s₀] using hs)
-    simp [f, outer, linear, capProfile, habs, hcenterBranch, hmiddleBranch]
+    have hcenterBranch' : ¬ s ≤ η := by simpa [habs] using hcenterBranch
+    have hmiddleBranch' : ¬ s ≤ 1 - η := by simpa [habs] using hmiddleBranch
+    simp [f, outer, capProfile, habs, hcenterBranch', hmiddleBranch']
     <;> ring
   have hleftValue : f s₀ = middle s₀ := by
     change capProfile η (1 - η) = (1 - η / 2) - (1 - η)
