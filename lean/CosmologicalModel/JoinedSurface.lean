@@ -1311,6 +1311,45 @@ theorem capTaperSqrt_integrableOn {a : ℝ} (ha : 0 < a) :
       <;> ring
 
 
+/--
+For each fixed positive radius, the normalized cap cross-section has finite
+area. This follows from measurability and the uniform pointwise height bound.
+The radial tail estimate is separate and is supplied by the Gaussian bound.
+-/
+theorem capNormalizedDensity_integrableOn_Icc {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    MeasureTheory.IntegrableOn
+      (fun s : ℝ => capMetricDensity a r (capBoundary a r * s))
+      (Set.Icc (-1) 1) MeasureTheory.volume := by
+  let f : ℝ → ℝ := fun s => capMetricDensity a r (capBoundary a r * s)
+  have hmeas : Measurable f := by
+    fun_prop
+  have hbound :
+      ∀ᵐ s ∂MeasureTheory.volume.restrict (Set.Icc (-1) 1),
+        ‖f s‖ ≤ 1 / Real.sqrt a + 1 := by
+    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Icc] with s hs
+    have hsabs : |s| ≤ 1 :=
+      abs_le.mpr ⟨by linarith [hs.1], by linarith [hs.2]⟩
+    have hB : 0 < capBoundary a r := capBoundary_pos ha hr
+    have hstrip : |capBoundary a r * s| ≤ capBoundary a r := by
+      rw [abs_mul, abs_of_pos hB]
+      calc
+        capBoundary a r * |s| ≤ capBoundary a r * 1 :=
+          mul_le_mul_of_nonneg_left hsabs hB.le
+        _ = capBoundary a r := by ring
+    have hpoint :=
+      capMetricDensity_le_base_add_one ha hr hstrip
+    have hnonneg : 0 ≤ f s := by
+      dsimp [f, capMetricDensity]
+      exact Real.sqrt_nonneg _
+    simpa [f, Real.norm_eq_abs, abs_of_nonneg hnonneg] using hpoint
+  exact MeasureTheory.IntegrableOn.of_bound
+    (by finiteness)
+    hmeas.aestronglyMeasurable
+    (1 / Real.sqrt a + 1)
+    hbound
+
+
 
 
 /-! ## Exact matching at the four profile transition curves -/
