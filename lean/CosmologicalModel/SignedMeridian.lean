@@ -441,6 +441,69 @@ theorem negativeXRapidImmersion_contDiffAt
   unfold negativeXRapidImmersion
   fun_prop
 
+
+/-- The height remains continuous at the finite lower meridian endpoint.
+The endpoint is therefore present in the closure of the open interior
+parameter domain; openness alone does not remove this geometric end. -/
+theorem surfaceHeight_continuousAt_natural_meridian_endpoint
+    {a eta : ℝ} (ha : 0 < a) :
+    ContinuousAt (fun u : ℝ => surfaceHeight a u eta)
+      (1 / Real.sqrt a) := by
+  have hsqrt : 0 < Real.sqrt a := Real.sqrt_pos.2 ha
+  unfold surfaceHeight profileGap asymptoticProfile curveProfile
+    taperWeight taperArgument
+  fun_prop (disch := positivity)
+
+/-- The past-cone immersion has a finite limiting boundary point at
+u = 1/sqrt(a), for every finite signed rapidity eta. -/
+theorem negativeXRapidImmersion_boundary_value
+    {a eta : ℝ} (ha : 0 < a) :
+    negativeXRapidImmersion a (1 / Real.sqrt a) eta =
+      (-(1 / Real.sqrt a) * Real.cosh eta,
+        ((1 / Real.sqrt a) * Real.sinh eta,
+          1 - Real.exp (-(eta ^ 2 / a)))) := by
+  simp [negativeXRapidImmersion,
+    surfaceHeight_at_natural_meridian_endpoint ha]
+
+/-- The negative-x immersion continuously approaches its finite lower
+boundary as u decreases to 1/sqrt(a) from within the parameter domain. -/
+theorem negativeXRapidImmersion_tendsto_boundary
+    {a eta : ℝ} (ha : 0 < a) :
+    Tendsto (fun u : ℝ => negativeXRapidImmersion a u eta)
+      (𝓝[>] (1 / Real.sqrt a))
+      (𝓝 (negativeXRapidImmersion a (1 / Real.sqrt a) eta)) := by
+  have hcont :
+      ContinuousAt (fun u : ℝ => negativeXRapidImmersion a u eta)
+        (1 / Real.sqrt a) := by
+    have hz := surfaceHeight_continuousAt_natural_meridian_endpoint
+      (a := a) (eta := eta) ha
+    unfold negativeXRapidImmersion
+    fun_prop
+  exact hcont.tendsto.mono_left nhdsWithin_le_nhds
+
+/-- Every point of the future-cone branch has T greater than the positive
+endpoint value 1/sqrt(a). -/
+theorem positiveXRapidTime_gt_endpoint
+    {a u eta : ℝ} (ha : 0 < a) (hu : 1 / Real.sqrt a < u) :
+    1 / Real.sqrt a < u * Real.cosh eta := by
+  have hc : 1 ≤ Real.cosh eta := Real.one_le_cosh eta
+  have hu0 : 0 < 1 / Real.sqrt a :=
+    div_pos one_pos (Real.sqrt_pos.2 ha)
+  have huPos : 0 < u := lt_trans hu0 hu
+  nlinarith [mul_le_mul_of_nonneg_left hc (le_of_lt huPos)]
+
+/-- Every point of the past-cone branch has T less than the negative
+endpoint value -1/sqrt(a). Thus the two x-sign components stay separated
+by a nonempty time-coordinate gap. -/
+theorem negativeXRapidTime_lt_endpoint
+    {a u eta : ℝ} (ha : 0 < a) (hu : 1 / Real.sqrt a < u) :
+    -u * Real.cosh eta < -(1 / Real.sqrt a) := by
+  have hc : 1 ≤ Real.cosh eta := Real.one_le_cosh eta
+  have hu0 : 0 < 1 / Real.sqrt a :=
+    div_pos one_pos (Real.sqrt_pos.2 ha)
+  have huPos : 0 < u := lt_trans hu0 hu
+  nlinarith [mul_le_mul_of_nonneg_left hc (le_of_lt huPos)]
+
 /-- At the hyperbolic centre, the past-cone meridian is exactly the
 negative-x branch of the original curve. -/
 theorem negativeXRapidImmersion_center (a u : ℝ) :
