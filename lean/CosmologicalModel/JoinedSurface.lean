@@ -385,7 +385,10 @@ theorem capProfile_nonneg {η s : ℝ}
   by_cases hcenter : |s| ≤ η
   · have hlow : -η ≤ s := (abs_le.mp hcenter).1
     have hupp : s ≤ η := (abs_le.mp hcenter).2
-    have hs2 : s ^ 2 ≤ η ^ 2 := by nlinarith
+    have hsum : 0 ≤ η + s := by linarith
+    have hdiff : 0 ≤ η - s := by linarith
+    have hs2 : s ^ 2 ≤ η ^ 2 := by
+      nlinarith [mul_nonneg hsum hdiff]
     have hden : 0 < 2 * η := by positivity
     have hfrac : s ^ 2 / (2 * η) ≤ η / 2 := by
       apply (div_le_iff₀ hden).2
@@ -431,11 +434,16 @@ theorem capProfileWidthSlope_abs_le_one {η s : ℝ}
   by_cases hcenter : |s| ≤ η
   · have hlow : -η ≤ s := (abs_le.mp hcenter).1
     have hupp : s ≤ η := (abs_le.mp hcenter).2
-    have hs2 : s ^ 2 ≤ η ^ 2 := by nlinarith
+    have hsum : 0 ≤ η + s := by linarith
+    have hdiff : 0 ≤ η - s := by linarith
+    have hs2 : s ^ 2 ≤ η ^ 2 := by
+      nlinarith [mul_nonneg hsum hdiff]
     have hden : 0 < 2 * η ^ 2 := by positivity
     have hfrac : s ^ 2 / (2 * η ^ 2) ≤ 1 / 2 := by
       apply (div_le_iff₀ hden).2
       nlinarith
+    have hfrac_nonneg : 0 ≤ s ^ 2 / (2 * η ^ 2) :=
+      div_nonneg (sq_nonneg _) (le_of_lt hden)
     have hval : |(-1 + s ^ 2 / (2 * η ^ 2))| ≤ 1 := by
       apply abs_le.mpr
       constructor <;> linarith
@@ -447,7 +455,10 @@ theorem capProfileWidthSlope_abs_le_one {η s : ℝ}
       have hupp : 1 - |s| ≤ η := by
         have hlt : 1 - η < |s| := lt_of_not_ge hmiddle
         linarith
-      have hsq : (1 - |s|) ^ 2 ≤ η ^ 2 := by nlinarith
+      have hsum : 0 ≤ η + (1 - |s|) := by linarith
+      have hdiff : 0 ≤ η - (1 - |s|) := by linarith
+      have hsq : (1 - |s|) ^ 2 ≤ η ^ 2 := by
+        nlinarith [mul_nonneg hsum hdiff]
       have hden : 0 < 2 * η ^ 2 := by positivity
       have hfrac :
           (1 - |s|) ^ 2 / (2 * η ^ 2) ≤ 1 / 2 := by
