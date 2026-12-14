@@ -1343,8 +1343,7 @@ theorem capProfile_hasDerivAt_inner_negative {η : ℝ}
     simpa using capProfile_hasDerivAt_inner_positive hη hηsmall
   have hcomp : HasDerivAt
       (fun s : ℝ => capProfile η (-s)) 1 (-η) := by
-    simpa [Function.comp_def] using
-      (capProfile_hasDerivAt_inner_positive hη hηsmall).comp (-η) hneg
+    simpa [Function.comp_def] using houterAt.comp (-η) hneg
   have heven :
       (fun s : ℝ => capProfile η (-s)) =
         (fun s : ℝ => capProfile η s) := by
@@ -1368,9 +1367,7 @@ theorem capProfile_hasDerivAt_outer_negative {η : ℝ}
     simpa using capProfile_hasDerivAt_outer_positive hη hηsmall
   have hcomp : HasDerivAt
       (fun s : ℝ => capProfile η (-s)) 1 (-(1 - η)) := by
-    simpa [Function.comp_def] using
-      (capProfile_hasDerivAt_outer_positive hη hηsmall).comp
-        (-(1 - η)) hneg
+    simpa [Function.comp_def] using houterAt.comp (-(1 - η)) hneg
   have heven :
       (fun s : ℝ => capProfile η (-s)) =
         (fun s : ℝ => capProfile η s) := by
@@ -1412,9 +1409,7 @@ theorem capProfile_hasDerivAt_width_inner_positive {η : ℝ}
     simpa using (hasDerivAt_const η 1).sub (hasDerivAt_id η)
   have hcentre : HasDerivAt centre (-(1 / 2 : ℝ)) η := by
     convert hlinear.sub (capProfile_widthRationalTerm_hasDerivAt hη) using 1
-    · funext t
-      rfl
-    · ring
+    ring
   have hleftEq : f =ᶠ[𝓝[Set.Iio η] η] middle := by
     filter_upwards [eventually_mem_nhdsWithin,
       mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hη)] with t ht htpos
@@ -1503,7 +1498,11 @@ theorem capProfile_hasDerivAt_width_outer_positive {η : ℝ}
       linarith
     have hcentreBranch' : ¬ s₀ ≤ t := by simpa [habs] using hcentreBranch
     have hmiddleBranch' : s₀ ≤ 1 - t := by simpa [habs] using hmiddleBranch
-    simp [f, middle, capProfile, habs, hcentreBranch', hmiddleBranch', s₀]
+    change capProfile t (1 - η) = η - t / 2
+    have habs' : |(1 - η : ℝ)| = 1 - η := abs_of_pos (by linarith)
+    have hcenter' : ¬ (1 - η : ℝ) ≤ t := by linarith
+    have hmiddle' : (1 - η : ℝ) ≤ 1 - t := by linarith
+    simp [capProfile, habs', hcenter', hmiddle']
   have hrightEq : f =ᶠ[𝓝[Set.Ioi η] η] outer := by
     filter_upwards [eventually_mem_nhdsWithin,
       mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hηs₀)] with t ht htupper
