@@ -1208,7 +1208,7 @@ theorem capMetricDensity_middle_le_gaussian {a r s : ℝ}
       capHeightZSlope a r (B * s) ^ 2 = c ^ 2 := by
     calc
       capHeightZSlope a r (B * s) ^ 2 =
-          |capHeightZSlope a r (B * s)| ^ 2 := by rw [sq_abs]
+          |capHeightZSlope a r (B * s)| ^ 2 := by rw [← sq_abs]
       _ = c ^ 2 := by rw [hZabs]
   have hcEq : c = 1 - δ := rfl
   have hmargin :
