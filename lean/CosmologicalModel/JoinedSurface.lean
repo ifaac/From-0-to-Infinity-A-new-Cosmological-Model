@@ -1322,4 +1322,57 @@ theorem capProfile_hasDerivAt_outer_positive {η : ℝ}
   simpa [f, s₀] using hfinal
 
 
+/-- The cap profile is even in its position variable. -/
+theorem capProfile_even {η s : ℝ} :
+    capProfile η (-s) = capProfile η s := by
+  simp [capProfile, abs_neg]
+
+/--
+Actual differentiability at the inner negative transition. This is obtained
+from the positive transition by composing with the reflection s ↦ -s.
+-/
+theorem capProfile_hasDerivAt_inner_negative {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    HasDerivAt (fun s : ℝ => capProfile η s) 1 (-η) := by
+  have hneg : HasDerivAt (fun s : ℝ => -s) (-1) (-η) := by
+    simpa using (hasDerivAt_id (-η)).const_sub (0 : ℝ)
+  have hcomp : HasDerivAt
+      (fun s : ℝ => capProfile η (-s)) 1 (-η) := by
+    have h := HasDerivAt.comp_of_eq
+      (capProfile_hasDerivAt_inner_positive hη hηsmall)
+      hneg (by ring)
+    simpa using h
+  have heven :
+      (fun s : ℝ => capProfile η (-s)) =
+        (fun s : ℝ => capProfile η s) := by
+    funext s
+    exact capProfile_even
+  rw [heven] at hcomp
+  exact hcomp
+
+/--
+Actual differentiability at the outer negative transition, again obtained
+by reflection from the positive-side result.
+-/
+theorem capProfile_hasDerivAt_outer_negative {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    HasDerivAt (fun s : ℝ => capProfile η s) 1 (-(1 - η)) := by
+  have hneg : HasDerivAt
+      (fun s : ℝ => -s) (-1) (-(1 - η)) := by
+    simpa using (hasDerivAt_id (-(1 - η))).const_sub (0 : ℝ)
+  have hcomp : HasDerivAt
+      (fun s : ℝ => capProfile η (-s)) 1 (-(1 - η)) := by
+    have h := HasDerivAt.comp_of_eq
+      (capProfile_hasDerivAt_outer_positive hη hηsmall)
+      hneg (by ring)
+    simpa using h
+  have heven :
+      (fun s : ℝ => capProfile η (-s)) =
+        (fun s : ℝ => capProfile η s) := by
+    funext s
+    exact capProfile_even
+  rw [heven] at hcomp
+  exact hcomp
+
+
 end CosmologicalModel.JoinedSurface
