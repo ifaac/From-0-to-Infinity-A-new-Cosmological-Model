@@ -4305,6 +4305,82 @@ theorem timelikeGaussScalar3D_block_identity
         + lambda * (s11 + s22)) := by
   ring
 
+/-! ## Hamiltonian constraint of the actual moving Minkowski embedding
+
+For the true moving embedding, the ADM spatial shape operator is the
+shape operator already computed from the timelike Minkowski normal (up to
+the overall sign convention for K). The timelike Gauss identity therefore
+gives R^(3) = K_ij K^ij - K^2. The Hamiltonian combination vanishes.
+This is distinct from the unit-lapse, zero-shift spacetime ansatz, whose
+time-derivative K was studied separately above.
+-/
+
+/-- Trace of the full three-dimensional shape operator of the embedded
+spatial slice, including its angular principal curvature. -/
+noncomputable def spatialEmbeddingShapeTrace3D
+    (a u r theta : ℝ) : ℝ :=
+  spatialGaussRadialTrace3D a u r theta
+    + spatialGaussAngularPrincipalCurvature3D a u r theta
+
+/-- The contraction K_ij K^ij, written as tr(S^2) for the radial block
+and the angular principal curvature. -/
+noncomputable def spatialEmbeddingShapeNormSquared3D
+    (a u r theta : ℝ) : ℝ :=
+  spatialGaussRadialShapeUU3D a u r theta ^ 2
+    + 2 * spatialGaussRadialShapeUR3D a u r theta
+        * spatialGaussRadialShapeRU3D a u r theta
+    + spatialGaussRadialShapeRR3D a u r theta ^ 2
+    + spatialGaussAngularPrincipalCurvature3D a u r theta ^ 2
+
+/-- The geometric Hamiltonian-constraint combination for the actual
+spacelike hypersurface in flat 3+1 Minkowski space. -/
+noncomputable def movingEmbeddingHamiltonianConstraintScalar3D
+    (a u r theta : ℝ) : ℝ :=
+  spatialGaussScalar3D a u r theta
+    + spatialEmbeddingShapeTrace3D a u r theta ^ 2
+    - spatialEmbeddingShapeNormSquared3D a u r theta
+
+/-- The Hamiltonian constraint vanishes identically for the actual
+Minkowski-embedded hypersurface: its spatial curvature is exactly
+compensated by its own second-fundamental-form invariants. -/
+theorem movingEmbeddingHamiltonianConstraintScalar3D_eq_zero
+    (a u r theta : ℝ) :
+    movingEmbeddingHamiltonianConstraintScalar3D a u r theta = 0 := by
+  have hblock := timelikeGaussScalar3D_block_identity
+    (spatialGaussRadialShapeUU3D a u r theta)
+    (spatialGaussRadialShapeUR3D a u r theta)
+    (spatialGaussRadialShapeRU3D a u r theta)
+    (spatialGaussRadialShapeRR3D a u r theta)
+    (spatialGaussAngularPrincipalCurvature3D a u r theta)
+  unfold movingEmbeddingHamiltonianConstraintScalar3D
+    spatialEmbeddingShapeTrace3D
+    spatialEmbeddingShapeNormSquared3D
+    spatialGaussScalar3D
+    spatialGaussRadialDeterminant3D
+    spatialGaussRadialTrace3D
+  linarith
+
+/-- The embedded slice's extrinsic-curvature kinetic combination is
+exactly the negative of its intrinsic scalar curvature. -/
+theorem movingEmbeddingExtrinsicCompensation3D_eq_negSpatialScalar
+    (a u r theta : ℝ) :
+    spatialEmbeddingShapeTrace3D a u r theta ^ 2
+      - spatialEmbeddingShapeNormSquared3D a u r theta
+      = -spatialGaussScalar3D a u r theta := by
+  have h := movingEmbeddingHamiltonianConstraintScalar3D_eq_zero
+    a u r theta
+  unfold movingEmbeddingHamiltonianConstraintScalar3D at h
+  linarith
+
+/-- At the worked sample point the spatial scalar is negative, so the
+actual embedded-slice kinetic combination is strictly positive and
+cancels it in the Hamiltonian constraint. -/
+theorem movingEmbeddingExtrinsicCompensation3D_sample_pos :
+    0 < spatialEmbeddingShapeTrace3D 2 2 1 0 ^ 2
+      - spatialEmbeddingShapeNormSquared3D 2 2 1 0 := by
+  rw [movingEmbeddingExtrinsicCompensation3D_eq_negSpatialScalar]
+  exact neg_pos.mpr spatialGaussScalar3D_sample_negative
+
 /-- The radial trace is the standard closed formula obtained by applying
 the inverse radial metric block to the radial second fundamental form. -/
 theorem spatialGaussRadialTrace3D_eq_explicit
