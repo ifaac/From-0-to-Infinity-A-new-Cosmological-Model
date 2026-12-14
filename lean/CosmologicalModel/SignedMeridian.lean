@@ -122,13 +122,19 @@ theorem signedMeridianDimensionless_hasDerivAt (s : ℝ) :
     (s + s ^ 3 / Real.sqrt (s ^ 4 + 4)) s
   have hpoly : HasDerivAt (fun t : ℝ => t ^ 4 + 4) (4 * s ^ 3) s := by
     convert ((hasDerivAt_id s).pow 4).add (hasDerivAt_const s (4 : ℝ))
-      using 1 <;> ring
+      using 1
+    · funext t
+      simp
+    · simp
   have hroot :
       HasDerivAt (fun t : ℝ => Real.sqrt (t ^ 4 + 4))
         (4 * s ^ 3 / (2 * Real.sqrt (s ^ 4 + 4))) s :=
     hpoly.sqrt (by positivity)
   have hsquare : HasDerivAt (fun t : ℝ => t ^ 2) (2 * s) s := by
-    simpa using (hasDerivAt_id s).pow 2
+    convert (hasDerivAt_id s).pow 2 using 1
+    · funext t
+      rfl
+    · simp
   have hsum := hsquare.add hroot
   have hdiv := hsum.div_const (2 : ℝ)
   convert hdiv using 1 <;> field_simp <;> ring
@@ -179,7 +185,8 @@ theorem signedMeridianRadius_deriv_sq_lt {a s : ℝ} (ha : 0 < a) :
     rw [hrel, hsquare]
     have hinv : 0 < (1 / y) ^ 2 := by positivity
     nlinarith
-  have hderiv := (signedMeridianRadius_hasDerivAt ha).deriv
+  have hderiv :=
+    (signedMeridianRadius_hasDerivAt (a := a) (s := s) ha).deriv
   have hsqrt_sq : Real.sqrt (y / a) ^ 2 = y / a := by
     exact Real.sq_sqrt (le_of_lt (div_pos hy ha))
   have hderiv_sq :
