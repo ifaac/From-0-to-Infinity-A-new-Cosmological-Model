@@ -2970,6 +2970,77 @@ noncomputable def spatialEmbeddingUnitNormal3D
       (spatialEmbeddingNormalRadial a u r * Real.sin theta,
         spatialEmbeddingNormalHeight a u r)))
 
+/-! ## ADM decomposition of the moving Minkowski embedding
+
+When the deformation parameter varies with time, the time tangent of the
+full 3D immersion is generally not the unit normal to a spatial slice.
+Its normal and tangential projections determine the signed lapse and shift.
+The decomposition below is derived in the ambient Minkowski coordinates;
+it is separate from the synchronous metric ansatz introduced earlier.
+-/
+
+/-- Pure-height ambient velocity with final-coordinate speed v. -/
+noncomputable def spatialEmbeddingTimeVelocity3D (v : ℝ) :
+    ℝ × (ℝ × (ℝ × ℝ)) :=
+  (0, (0, (0, v)))
+
+/-- Signed lapse coefficient for the moving embedding, with the chosen
+orientation of the timelike spatial unit normal. -/
+noncomputable def spatialEmbeddingSignedLapse3D
+    (a u r v : ℝ) : ℝ :=
+  -v * spatialEmbeddingNormalHeight a u r
+
+/-- Contravariant u-shift induced by the moving embedding. -/
+noncomputable def spatialEmbeddingShiftU3D
+    (a u r v : ℝ) : ℝ :=
+  v * u ^ 2 * heightU a u r / radialGramDeterminant a u r
+
+/-- Contravariant hyperbolic-r shift induced by the moving embedding. -/
+noncomputable def spatialEmbeddingShiftR3D
+    (a u r v : ℝ) : ℝ :=
+  -(v * heightR a u r) / radialGramDeterminant a u r
+
+/-- The angular shift vanishes by rotational symmetry. -/
+def spatialEmbeddingShiftTheta3D : ℝ := 0
+
+/-- The time tangent of the moving spatial embedding is the sum of its
+normal lapse part and its two radial tangential shift parts. -/
+theorem spatialEmbeddingTimeVelocity3D_eq_ADM_decomposition
+    {a u r theta v : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    spatialEmbeddingTimeVelocity3D v =
+      spatialEmbeddingSignedLapse3D a u r v •
+          spatialEmbeddingUnitNormal3D a u r theta
+        + spatialEmbeddingShiftU3D a u r v •
+          spatialImmersionTangentU3D a u r theta
+        + spatialEmbeddingShiftR3D a u r v •
+          spatialImmersionTangentR3D a u r theta := by
+  have hDpos : 0 < radialGramDeterminant a u r :=
+    radialGramDeterminant_pos ha hu hdom
+  have hrootPos : 0 < Real.sqrt (radialGramDeterminant a u r) :=
+    Real.sqrt_pos.2 hDpos
+  have hrootSq :
+      Real.sqrt (radialGramDeterminant a u r) ^ 2 =
+        radialGramDeterminant a u r :=
+    Real.sq_sqrt (le_of_lt hDpos)
+  ext <;>
+    simp [spatialEmbeddingTimeVelocity3D,
+      spatialEmbeddingSignedLapse3D,
+      spatialEmbeddingShiftU3D,
+      spatialEmbeddingShiftR3D,
+      spatialEmbeddingUnitNormal3D,
+      spatialEmbeddingNormalTime,
+      spatialEmbeddingNormalRadial,
+      spatialEmbeddingNormalHeight,
+      spatialImmersionTangentU3D,
+      spatialImmersionTangentR3D]
+  all_goals
+    field_simp [ne_of_gt hDpos, ne_of_gt hrootPos]
+    rw [hrootSq]
+    unfold radialGramDeterminant
+    ring
+
+
 /-- The explicit immersion induces h_uu = F_u^2 - 1. -/
 theorem spatialImmersionMetric_uu
     (a u r theta : ℝ) :
