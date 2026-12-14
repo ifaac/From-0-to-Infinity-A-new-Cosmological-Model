@@ -160,6 +160,11 @@ theorem signedYRadius_contDiff {a : ℝ} (ha : 0 < a) :
   intro s
   exact ne_of_gt (div_pos (signedYDimensionless_pos s) ha)
 
+/-- The signed asymptotic radius equals one at the join. -/
+theorem signedYAsymptoticRadius_zero :
+    signedYAsymptoticRadius 0 = 1 := by
+  norm_num [signedYAsymptoticRadius, signedYDimensionless]
+
 /-- At the hyperbolic centre, the candidate is exactly the signed meridian. -/
 theorem signedYSurfaceHeight_on_axis (a s : ℝ) :
     signedYSurfaceHeight a s 0 = s := by
@@ -177,7 +182,7 @@ theorem signedYSurfaceHeight_at_join (a r : ℝ) :
     signedYSurfaceHeight a 0 r =
       1 - Real.exp (-(signedYRadius a 0 * r) ^ 2) := by
   simp [signedYSurfaceHeight, signedYTaperWeight,
-    signedYDimensionless, signedYAsymptoticRadius]
+    signedYAsymptoticRadius_zero]
 
 /-- On the nonnegative signed-y half, the candidate uses the original
 Gaussian interpolation formula. -/
