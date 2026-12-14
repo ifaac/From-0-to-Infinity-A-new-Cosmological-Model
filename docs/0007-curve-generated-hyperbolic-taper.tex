@@ -348,26 +348,50 @@ For the three-dimensional slice, TAPER-023 proves the conditional temporal
 jump for the combined x-sign branches. If \(a(t)\) is strictly increasing
 and \(a(t_0)=1\), every later slice has infinite combined volume on the same
 fixed chart \(u>1,\ r>0\). This argument does not derive \(a(t)\) from
-Einstein's equations. The negative-x branch is a disjoint past-cone component,
-not a connected smooth join through the null apex; the higher-dimensional
-centre and global spacetime completion remain separate tasks.
+Einstein's equations.
+
+\section{Finite limiting ends of the two x-sign branches}
+
+Let \(u_0=a^{-1/2}\). TAPER-024 proves that the negative-x past-cone immersion
+has the following finite limiting boundary point at each finite signed
+rapidity \(\eta\):
+\[
+\lim_{u\downarrow u_0}\Phi^-_a(u,\eta)
+=
+\left(-u_0\cosh\eta,\ u_0\sinh\eta,\ 1-e^{-\eta^2/a}\right).
+\]
+The positive-x interior satisfies \(T=u\cosh\eta>u_0\), whereas the
+negative-x interior satisfies \(T=-u\cosh\eta<-u_0\). Thus the two components
+remain separated by a finite gap in the ambient time coordinate. Each has
+a finite limiting boundary; taking their disjoint union doubles the volume
+but does not join those boundaries or remove the finite ends.
+
+The Lean declarations
+\texttt{surfaceHeight\_continuousAt\_natural\_meridian\_endpoint},
+\texttt{negativeXRapidImmersion\_boundary\_value},
+\texttt{negativeXRapidImmersion\_tendsto\_boundary},
+\texttt{positiveXRapidTime\_gt\_endpoint}, and
+\texttt{negativeXRapidTime\_lt\_endpoint} formalize this boundary-limit
+and separation result. It does not rule out a different connecting
+construction; it establishes that the two x-sign branches alone do not
+provide a connected edge-free hypersurface.
 
 \section{Dimensional interpretation and limitations}
 
 For \(n=2\), the construction is a three-dimensional spacelike hypersurface in flat \(3+1\)-dimensional Minkowski space. It has finite positive critical three-volume and infinite supercritical three-volume. The cases \(n=1\) and \(n=3\) provide the corresponding two- and four-dimensional hypersurface measures, and the same analytic argument works for every fixed finite \(n\).
 
-The transverse coordinate is not cut off: the hyperbolic radial coordinate is unbounded. The surface is not geodesically complete, because the preserved critical meridian has finite intrinsic length while its ambient coordinates escape to infinity. This is a finite-distance asymptotic end, not an artificial boundary. No curvature singularity is claimed before curvature invariants are calculated. The parameter \(a\) still labels members of the family; a global spacetime foliation and a physical identification of \(a\) with cosmic time are separate problems. The separately formalized \(Z\mapsto-Z\) sheet does not provide a smooth join along the natural lower boundary. The original negative-x branch is instead a disjoint past-cone time-reversal component; it is not connected through the null apex in the current construction.
+The transverse coordinate is not cut off: the hyperbolic radial coordinate is unbounded. The surface is not geodesically complete, because the preserved critical meridian has finite intrinsic length while its ambient coordinates escape to infinity. This is a finite-distance asymptotic end, not an artificial boundary. No curvature singularity is claimed before curvature invariants are calculated. The parameter \(a\) still labels members of the family; a global spacetime foliation and a physical identification of \(a\) with cosmic time are separate problems. The separately formalized \(Z\mapsto-Z\) sheet does not provide a smooth join along the natural lower boundary. The original negative-x branch is instead a disjoint past-cone time-reversal component with a finite limiting boundary separated from the positive-x component.
 
 This is a kinematic embedding in flat ambient Minkowski space. It is not a matter-filled solution of Einstein's equations, and no global cosmological foliation is asserted.
 
 \section{Lean formalization plan}
 
-The Lean module verifies the central-section identity, exact radial Gram determinant, derivative formulas, positive definiteness of the radial block, profile-gap and slope-excess estimates, and the critical Gaussian majorant. It also verifies the finite-positive critical volume and the infinite supercritical volume for every finite \(n\geq1\). TAPER-019 formalizes the separate Z-reflected density identities and TAPER-021 proves why that reflection does not glue along its lower boundary. TAPER-022 formalizes the original negative-x branch as a disjoint past-cone time-reversal component, with smoothness on the interior domain, injectivity, equality of induced metrics and densities, and exact doubling of the critical and supercritical volume contributions. TAPER-023 proves the conditional time-dependent jump for the combined x-sign branches on a fixed common chart.
+The Lean module verifies the central-section identity, exact radial Gram determinant, derivative formulas, positive definiteness of the radial block, profile-gap and slope-excess estimates, and the critical Gaussian majorant. It also verifies the finite-positive critical volume and the infinite supercritical volume for every finite \(n\geq1\). TAPER-019 formalizes the separate Z-reflected density identities and TAPER-021 proves why that reflection does not glue along its lower boundary. TAPER-022 formalizes the original negative-x branch as a disjoint past-cone time-reversal component, with smoothness on the interior domain, injectivity, equality of induced metrics and densities, and exact doubling of the critical and supercritical volume contributions. TAPER-023 proves the conditional time-dependent jump for the combined x-sign branches on a fixed common chart. TAPER-024 proves that the two x-sign components have finite limiting boundaries and remain separated in ambient time; their disjoint union is not a connected edge-free completion.
 
 The remaining targets are:
 \begin{enumerate}
 \item prove smooth extension at the higher-dimensional hyperbolic centre, including the full angular geometry for \(n\geq2\);
-\item establish any connected smooth completion through the null apex, together with global spacetime regularity and foliation;
+\item construct a connected smooth completion across the finite limiting ends of the two x-sign components, with a positive-definite induced metric and controlled volume, and establish global spacetime regularity and foliation;
 \item compute intrinsic and spacetime curvature and investigate geodesic completeness and the finite-distance asymptotic end;
 \item separately determine whether any proposed spacetime metric satisfies Einstein's equations for a specified matter model.
 \end{enumerate}
