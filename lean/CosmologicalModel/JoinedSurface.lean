@@ -680,8 +680,8 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
     exact capCornerWidth_bounds ha hr
   have hs : |s| ≤ 1 := by
     dsimp [s]
-    rw [abs_div, abs_of_pos hB]
-    exact (div_le_iff₀ hB).2 (by simpa [B] using hz)
+    rw [abs_div, abs_of_pos hBpos]
+    exact (div_le_iff₀ hBpos).2 (by simpa [B] using hz)
   have hq0 : 0 ≤ q := by
     dsimp [q]
     exact capProfile_nonneg hη.1 hη.2 hs
@@ -1107,7 +1107,7 @@ theorem capHeight_le_base_add_one {a r z : ℝ}
       _ = B * c := by ring
       _ ≤ 1 := hBc
   change 1 / Real.sqrt a + B * c * q ≤ 1 / Real.sqrt a + 1
-  exact add_le_add_left hBcq _
+  linarith [hBcq]
 
 /-- A uniform pointwise bound for the cap area density. -/
 theorem capMetricDensity_le_base_add_one {a r z : ℝ}
@@ -1191,17 +1191,20 @@ theorem capMetricDensity_middle_le_gaussian {a r s : ℝ}
   have hη : η = capCornerWidth a r := rfl
   have hratio : (B * s) / B = s := by
     dsimp [B]
-    field_simp [ne_of_gt hB]
+    field_simp [ne_of_gt (capBoundary_pos ha hr)]
   have hprofile :
-      |capProfileSlope η ((B * s) / B)| = 1 := by
-    rw [hratio]
-    dsimp [η]
-    exact capProfileSlope_abs_eq_one hcenter hmiddle
+      |capProfileSlope (capCornerWidth a r) s| = 1 := by
+    have hprofile0 :
+        |capProfileSlope η ((B * s) / B)| = 1 := by
+      exact capProfileSlope_abs_eq_one hcenter hmiddle
+    rw [hratio, ← hη] at hprofile0
+    exact hprofile0
   have hZabs :
       |capHeightZSlope a r (B * s)| = c := by
     unfold capHeightZSlope
     rw [hratio]
-    dsimp [c, η]
+    change |capSlopeScale a r *
+      capProfileSlope (capCornerWidth a r) s| = capSlopeScale a r
     rw [abs_mul, abs_of_pos (capSlopeScale_bounds ha hr).1, hprofile]
     ring
   have hZsq :
@@ -1223,14 +1226,17 @@ theorem capMetricDensity_middle_le_gaussian {a r s : ℝ}
       Real.sqrt (1 - capHeightZSlope a r (B * s) ^ 2) ≤
         Real.sqrt (2 * δ) :=
     Real.sqrt_le_sqrt hVle
+  have hstrip' : |capBoundary a r * s| ≤ capBoundary a r := by
+    change |B * s| ≤ B
+    exact hstrip
   have hHpos : 0 < capHeight a r (B * s) :=
     lt_of_lt_of_le
       (one_div_pos.mpr (Real.sqrt_pos.2 ha))
-      (capHeight_ge_base ha hr (by simpa [B] using hstrip))
+      (capHeight_ge_base ha hr hstrip')
   have hdensity :=
-    capMetricDensity_le_height_mul_vertical_sqrt ha hr (by simpa [B] using hstrip)
+    capMetricDensity_le_height_mul_vertical_sqrt ha hr hstrip'
   have hheight :=
-    capHeight_le_base_add_one ha hr (by simpa [B] using hstrip)
+    capHeight_le_base_add_one ha hr hstrip'
   calc
     capMetricDensity a r (B * s) ≤
         capHeight a r (B * s) *
