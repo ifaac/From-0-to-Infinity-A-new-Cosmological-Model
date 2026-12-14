@@ -358,8 +358,8 @@ theorem capRapidImmersion_at_positive_boundary {a r : ℝ}
     (ha : 0 < a) (hr : 0 < r) :
     capRapidImmersion a r (capBoundary a r) =
       positiveRapidImmersion a (1 / Real.sqrt a) r := by
-  simp [capRapidImmersion, positiveRapidImmersion,
-    capHeight_at_positive_boundary ha hr,
+  unfold capRapidImmersion positiveRapidImmersion
+  rw [capHeight_at_positive_boundary ha hr,
     capBoundary_eq_positive_sheet_boundary ha]
 
 /-- The negative cap edge is pointwise identical to the reflected sheet edge. -/
@@ -367,12 +367,12 @@ theorem capRapidImmersion_at_negative_boundary {a r : ℝ}
     (ha : 0 < a) (hr : 0 < r) :
     capRapidImmersion a r (-capBoundary a r) =
       negativeRapidImmersion a (1 / Real.sqrt a) r := by
-  simp [capRapidImmersion, negativeRapidImmersion,
-    capHeight_at_negative_boundary ha hr,
+  unfold capRapidImmersion negativeRapidImmersion
+  rw [capHeight_at_negative_boundary ha hr,
     capNegativeBoundary_eq_reflected_sheet_boundary ha]
 
 /-- The cap collapses to the shared central meridian endpoint. -/
-theorem capHeight_at_centre {a : ℝ} (ha : 0 < a) :
+theorem capHeight_at_centre {a : ℝ} :
     capHeight a 0 0 = 1 / Real.sqrt a := by
   simp [capHeight, capBoundary, capSlopeScale, capTaperDefect,
     capCornerWidth, capProfile]
