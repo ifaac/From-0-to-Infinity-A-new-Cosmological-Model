@@ -1197,7 +1197,7 @@ theorem capMetricDensity_middle_le_gaussian {a r s : ℝ}
     have hprofile0 :
         |capProfileSlope η ((B * s) / B)| = 1 := by
       exact capProfileSlope_abs_eq_one hcenter hmiddle
-    rw [hratio, ← hη] at hprofile0
+    rw [hratio, hη] at hprofile0
     exact hprofile0
   have hZabs :
       |capHeightZSlope a r (B * s)| = c := by
