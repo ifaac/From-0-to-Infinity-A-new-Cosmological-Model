@@ -191,18 +191,19 @@ theorem signedMeridianReferenceMetricSS (a s eta : ℝ) :
       (signedMeridianReferenceTangentS a s eta)
       (signedMeridianReferenceTangentS a s eta) =
       1 - deriv (signedMeridianRadius a) s ^ 2 := by
-  let d := deriv (signedMeridianRadius a) s
   have hdiff :
       Real.sinh eta ^ 2 - Real.cosh eta ^ 2 = -1 := by
     nlinarith [Real.cosh_sq_sub_sinh_sq eta]
   dsimp [signedMeridianMinkowskiInnerProduct3D,
     signedMeridianReferenceTangentS]
   calc
-    -(d * Real.cosh eta) * (d * Real.cosh eta)
-      + (d * Real.sinh eta) * (d * Real.sinh eta) + 1
-        = 1 + d ^ 2 *
+    -(deriv (signedMeridianRadius a) s * Real.cosh eta) *
+        (deriv (signedMeridianRadius a) s * Real.cosh eta)
+      + (deriv (signedMeridianRadius a) s * Real.sinh eta) *
+        (deriv (signedMeridianRadius a) s * Real.sinh eta) + 1 * 1
+        = 1 + deriv (signedMeridianRadius a) s ^ 2 *
             (Real.sinh eta ^ 2 - Real.cosh eta ^ 2) := by ring
-    _ = 1 - d ^ 2 := by rw [hdiff]; ring
+    _ = 1 - deriv (signedMeridianRadius a) s ^ 2 := by rw [hdiff]; ring
 
 /-- The rapidity tangent has squared Minkowski norm U_a(s)^2. -/
 theorem signedMeridianReferenceMetricEtaEta (a s eta : ℝ) :
@@ -219,7 +220,7 @@ theorem signedMeridianReferenceMetricEtaEta (a s eta : ℝ) :
     -(signedMeridianRadius a s * Real.sinh eta) *
         (signedMeridianRadius a s * Real.sinh eta)
       + (signedMeridianRadius a s * Real.cosh eta) *
-        (signedMeridianRadius a s * Real.cosh eta)
+        (signedMeridianRadius a s * Real.cosh eta) + 0 * 0
         = signedMeridianRadius a s ^ 2 *
             (Real.cosh eta ^ 2 - Real.sinh eta ^ 2) := by ring
     _ = signedMeridianRadius a s ^ 2 := by rw [hdiff]; ring
