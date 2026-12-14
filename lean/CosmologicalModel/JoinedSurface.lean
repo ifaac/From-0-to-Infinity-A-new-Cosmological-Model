@@ -474,4 +474,127 @@ theorem capProfileWidthSlope_abs_le_one {η s : ℝ}
       simpa [capProfileWidthSlope, hcenter, hmiddle] using hval
 
 
+/-! ## Exact matching at the four profile transition curves -/
+
+/-- The profile value agrees at the inner positive transition. -/
+theorem capProfile_at_inner_positive {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfile η η = 1 - (3 / 2 : ℝ) * η := by
+  have habs : |η| = η := abs_of_pos hη
+  rw [capProfile, if_pos (by rw [habs])]
+  have hden : η ≠ 0 := ne_of_gt hη
+  field_simp [hden]
+  <;> ring
+
+/-- The profile value agrees at the inner negative transition. -/
+theorem capProfile_at_inner_negative {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfile η (-η) = 1 - (3 / 2 : ℝ) * η := by
+  have habs : | -η| = η := by rw [abs_neg, abs_of_pos hη]
+  rw [capProfile, if_pos (by rw [habs])]
+  have hden : η ≠ 0 := ne_of_gt hη
+  field_simp [hden]
+  <;> ring
+
+/-- The position slope agrees at the inner positive transition. -/
+theorem capProfileSlope_at_inner_positive {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfileSlope η η = -1 := by
+  have habs : |η| = η := abs_of_pos hη
+  rw [capProfileSlope, if_pos (by rw [habs])]
+  field_simp [ne_of_gt hη]
+
+/-- The position slope agrees at the inner negative transition. -/
+theorem capProfileSlope_at_inner_negative {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfileSlope η (-η) = 1 := by
+  have habs : | -η| = η := by rw [abs_neg, abs_of_pos hη]
+  rw [capProfileSlope, if_pos (by rw [habs])]
+  field_simp [ne_of_gt hη]
+
+/-- The width slope agrees at the inner positive transition. -/
+theorem capProfileWidthSlope_at_inner_positive {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfileWidthSlope η η = -(1 / 2 : ℝ) := by
+  have habs : |η| = η := abs_of_pos hη
+  rw [capProfileWidthSlope, if_pos (by rw [habs])]
+  field_simp [ne_of_gt hη]
+  <;> ring
+
+/-- The width slope agrees at the inner negative transition. -/
+theorem capProfileWidthSlope_at_inner_negative {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfileWidthSlope η (-η) = -(1 / 2 : ℝ) := by
+  have habs : | -η| = η := by rw [abs_neg, abs_of_pos hη]
+  rw [capProfileWidthSlope, if_pos (by rw [habs])]
+  field_simp [ne_of_gt hη]
+  <;> ring
+
+/-- The profile value agrees at the outer positive transition. -/
+theorem capProfile_at_outer_positive {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfile η (1 - η) = η / 2 := by
+  have hpos : 0 < 1 - η := by linarith
+  have habs : |1 - η| = 1 - η := abs_of_pos hpos
+  have hcenter : ¬ |1 - η| ≤ η := by rw [habs]; linarith
+  have hmiddle : |1 - η| ≤ 1 - η := by rw [habs]
+  rw [capProfile, if_neg hcenter, if_pos hmiddle, habs]
+  <;> ring
+
+/-- The profile value agrees at the outer negative transition. -/
+theorem capProfile_at_outer_negative {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfile η (-(1 - η)) = η / 2 := by
+  have hpos : 0 < 1 - η := by linarith
+  have habs : |-(1 - η)| = 1 - η := by rw [abs_neg, abs_of_pos hpos]
+  have hcenter : ¬ |-(1 - η)| ≤ η := by rw [habs]; linarith
+  have hmiddle : |-(1 - η)| ≤ 1 - η := by rw [habs]
+  rw [capProfile, if_neg hcenter, if_pos hmiddle, habs]
+  <;> ring
+
+/-- The position slope agrees at the outer positive transition. -/
+theorem capProfileSlope_at_outer_positive {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfileSlope η (1 - η) = -1 := by
+  have hpos : 0 < 1 - η := by linarith
+  have habs : |1 - η| = 1 - η := abs_of_pos hpos
+  have hcenter : ¬ |1 - η| ≤ η := by rw [habs]; linarith
+  have hmiddle : |1 - η| ≤ 1 - η := by rw [habs]
+  rw [capProfileSlope, if_neg hcenter, if_pos hmiddle, habs]
+  simp [hpos]
+
+/-- The position slope agrees at the outer negative transition. -/
+theorem capProfileSlope_at_outer_negative {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfileSlope η (-(1 - η)) = 1 := by
+  have hpos : 0 < 1 - η := by linarith
+  have habs : |-(1 - η)| = 1 - η := by rw [abs_neg, abs_of_pos hpos]
+  have hcenter : ¬ |-(1 - η)| ≤ η := by rw [habs]; linarith
+  have hmiddle : |-(1 - η)| ≤ 1 - η := by rw [habs]
+  rw [capProfileSlope, if_neg hcenter, if_pos hmiddle, habs]
+  simp [show -(1 - η) < 0 by linarith]
+
+/-- The width slope agrees at the outer positive transition. -/
+theorem capProfileWidthSlope_at_outer_positive {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfileWidthSlope η (1 - η) = -(1 / 2 : ℝ) := by
+  have hpos : 0 < 1 - η := by linarith
+  have habs : |1 - η| = 1 - η := abs_of_pos hpos
+  have hcenter : ¬ |1 - η| ≤ η := by rw [habs]; linarith
+  have hmiddle : |1 - η| ≤ 1 - η := by rw [habs]
+  rw [capProfileWidthSlope, if_neg hcenter, if_pos hmiddle, habs]
+  <;> ring
+
+/-- The width slope agrees at the outer negative transition. -/
+theorem capProfileWidthSlope_at_outer_negative {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfileWidthSlope η (-(1 - η)) = -(1 / 2 : ℝ) := by
+  have hpos : 0 < 1 - η := by linarith
+  have habs : |-(1 - η)| = 1 - η := by rw [abs_neg, abs_of_pos hpos]
+  have hcenter : ¬ |-(1 - η)| ≤ η := by rw [habs]; linarith
+  have hmiddle : |-(1 - η)| ≤ 1 - η := by rw [habs]
+  rw [capProfileWidthSlope, if_neg hcenter, if_pos hmiddle, habs]
+  <;> ring
+
+
 end CosmologicalModel.JoinedSurface
