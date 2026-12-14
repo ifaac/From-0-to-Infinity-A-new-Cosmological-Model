@@ -2984,6 +2984,32 @@ noncomputable def spatialEmbeddingTimeVelocity3D (v : ℝ) :
     ℝ × (ℝ × (ℝ × ℝ)) :=
   (0, (0, (0, v)))
 
+/-- The full spatial immersion evaluated along a parameter history a(t). -/
+noncomputable def movingSpatialImmersion3D
+    (a : ℝ → ℝ) (t u r theta : ℝ) :
+    ℝ × (ℝ × (ℝ × ℝ)) :=
+  spatialImmersion3D (a t) u r theta
+
+/-- If the height along a parameter history has time derivative v, then
+the full four-coordinate moving immersion has precisely the pure-height
+ambient velocity used in the ADM decomposition. -/
+theorem movingSpatialImmersion3D_hasDerivAt
+    {a : ℝ → ℝ} {t u r theta v : ℝ}
+    (hF : HasDerivAt
+      (fun s : ℝ => surfaceHeight (a s) u r) v t) :
+    HasDerivAt
+      (fun s : ℝ => movingSpatialImmersion3D a s u r theta)
+      (spatialEmbeddingTimeVelocity3D v) t := by
+  change HasDerivAt
+    (fun s : ℝ =>
+      (u * Real.cosh r,
+        (u * Real.sinh r * Real.cos theta,
+          (u * Real.sinh r * Real.sin theta,
+            surfaceHeight (a s) u r))))
+    (0, (0, (0, v))) t
+  exact (hasDerivAt_const t _).prod
+    ((hasDerivAt_const t _).prod ((hasDerivAt_const t _).prod hF))
+
 /-- Signed lapse coefficient for the moving embedding, with the chosen
 orientation of the timelike spatial unit normal. -/
 noncomputable def spatialEmbeddingSignedLapse3D
@@ -3191,6 +3217,27 @@ noncomputable def movingSpacetimeMetric3DQuadraticForm
     + 2 * v * heightU a u r * dt * du
     + 2 * v * heightR a u r * dt * dr
     + spatialMetric3DQuadraticForm a u r du dr dtheta
+
+/-- The full induced spacetime quadratic form associated with an
+actual parameter history a(t). Its speed is the time derivative of the
+original Gaussian-tapered height, not an independent scale factor. -/
+noncomputable def movingSpacetimeMetric3DQuadraticFormOfHistory
+    (a : ℝ → ℝ) (t u r dt du dr dtheta : ℝ) : ℝ :=
+  movingSpacetimeMetric3DQuadraticForm (a t) u r
+    (deriv (fun s : ℝ => surfaceHeight (a s) u r) t)
+    dt du dr dtheta
+
+/-- Whenever the height along a(t) has derivative v, the history-based
+metric is exactly the moving-embedding metric with that ambient speed. -/
+theorem movingSpacetimeMetric3DQuadraticFormOfHistory_eq
+    {a : ℝ → ℝ} {t u r v dt du dr dtheta : ℝ}
+    (hF : HasDerivAt
+      (fun s : ℝ => surfaceHeight (a s) u r) v t) :
+    movingSpacetimeMetric3DQuadraticFormOfHistory
+        a t u r dt du dr dtheta =
+      movingSpacetimeMetric3DQuadraticForm
+        (a t) u r v dt du dr dtheta := by
+  simp [movingSpacetimeMetric3DQuadraticFormOfHistory, hF.deriv]
 
 /-- Explicit determinant of the (t,u,r) principal block of the moving
 four-dimensional metric. This is the standard symmetric 3-by-3
