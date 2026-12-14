@@ -1,0 +1,319 @@
+import CosmologicalModel.CurveGeneratedHyperbolic
+
+/-!
+# DOC-0007: a connecting cap for the reflected meridian sheets
+
+The positive and negative Z sheets have lower boundary values
+  z = ±(1 - exp(-r^2/a)).
+This module records a C1 cap between them as a graph u = U_a(r,z).
+Its boundary value is u = 1/sqrt(a), and both first graph slopes vanish
+there, which is the tangent-plane matching condition for the two sheets.
+
+The cap is deliberately almost null at large hyperbolic radius. The
+piecewise profile below has |q_s| = 1 on its middle interval, while its
+smoothing intervals shrink with r. The resulting volume estimate is
+Gaussian in r and is compatible with the already established critical
+finite / supercritical infinite classification.
+
+This module first records the cap and its exact boundary data. The global
+spacelike and cap-integrability estimates are kept as explicit next proof
+targets; no new result about the total volume is claimed by this file alone.
+-/
+
+namespace CosmologicalModel.JoinedSurface
+
+open CosmologicalModel.CurveGeneratedHyperbolic
+
+/-- The common boundary height of the positive and reflected sheets. -/
+noncomputable def capBoundary (a r : ℝ) : ℝ :=
+  1 - Real.exp (-(r ^ 2 / a))
+
+/-- The defect from the lightlike cap slope. -/
+noncomputable def capTaperDefect (a r : ℝ) : ℝ :=
+  (19 / 20 : ℝ) * Real.exp (-(r ^ 2 / a) / 4)
+
+/-- The scale of the cap slope. -/
+noncomputable def capSlopeScale (a r : ℝ) : ℝ :=
+  1 - capTaperDefect a r
+
+/-- The shrinking central smoothing width of the cap profile. -/
+noncomputable def capCornerWidth (a r : ℝ) : ℝ :=
+  (1 / 20 : ℝ) * Real.exp (-(r ^ 2 / a) / 4)
+
+/-- Positivity of the common boundary height away from the centre. -/
+theorem capBoundary_pos {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
+    0 < capBoundary a r := by
+  have hratio : 0 < r ^ 2 / a := div_pos (sq_pos_of_pos hr) ha
+  have harg : -(r ^ 2 / a) < 0 := neg_neg_of_pos hratio
+  unfold capBoundary
+  have hexp : Real.exp (-(r ^ 2 / a)) < 1 :=
+    Real.exp_lt_one_iff.mpr harg
+  linarith
+
+/-- The corner width is positive and uniformly smaller than one half. -/
+theorem capCornerWidth_bounds {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    0 < capCornerWidth a r ∧ capCornerWidth a r < 1 / 2 := by
+  have hratio : 0 < (r ^ 2 / a) / 4 := by positivity
+  have harg : -((r ^ 2 / a) / 4) < 0 := neg_neg_of_pos hratio
+  have hexpPos : 0 < Real.exp (-((r ^ 2 / a) / 4)) :=
+    Real.exp_pos _
+  have hexpLt : Real.exp (-((r ^ 2 / a) / 4)) < 1 :=
+    Real.exp_lt_one_iff.mpr harg
+  constructor
+  · exact mul_pos (by norm_num) hexpPos
+  · have hsmall :
+        (1 / 20 : ℝ) * Real.exp (-((r ^ 2 / a) / 4)) < 1 / 20 :=
+      mul_lt_mul_of_pos_left hexpLt (by norm_num)
+    unfold capCornerWidth
+    linarith
+
+/-- The lightlike slope scale lies strictly between zero and one. -/
+theorem capSlopeScale_bounds {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    0 < capSlopeScale a r ∧ capSlopeScale a r < 1 := by
+  have hratio : 0 < (r ^ 2 / a) / 4 := by positivity
+  have harg : -((r ^ 2 / a) / 4) < 0 := neg_neg_of_pos hratio
+  have hexpPos : 0 < Real.exp (-((r ^ 2 / a) / 4)) :=
+    Real.exp_pos _
+  have hexpLt : Real.exp (-((r ^ 2 / a) / 4)) < 1 :=
+    Real.exp_lt_one_iff.mpr harg
+  have hepsPos : 0 < capTaperDefect a r := by
+    unfold capTaperDefect
+    exact mul_pos (by norm_num) hexpPos
+  have hepsLt : capTaperDefect a r < 1 := by
+    unfold capTaperDefect
+    have hsmall :
+        (19 / 20 : ℝ) * Real.exp (-((r ^ 2 / a) / 4)) < 19 / 20 :=
+      mul_lt_mul_of_pos_left hexpLt (by norm_num)
+    linarith
+  constructor <;> unfold capSlopeScale <;> linarith
+
+/--
+A C1 profile on [-1,1]. It is quadratic near the centre, linear on the
+long middle interval, and quadratic near either endpoint. Its value and
+first derivative vanish at s = ±1.
+-/
+noncomputable def capProfile (η s : ℝ) : ℝ :=
+  if |s| ≤ η then
+    1 - η - s ^ 2 / (2 * η)
+  else if |s| ≤ 1 - η then
+    1 - |s| - η / 2
+  else
+    (1 - |s|) ^ 2 / (2 * η)
+
+/-- The piecewise first derivative of the cap profile in its position variable. -/
+noncomputable def capProfileSlope (η s : ℝ) : ℝ :=
+  if |s| ≤ η then
+    -s / η
+  else if |s| ≤ 1 - η then
+    if s < 0 then 1 else -1
+  else
+    (if s < 0 then 1 else -1) * (1 - |s|) / η
+
+/-- The piecewise first derivative of the cap profile in its width parameter. -/
+noncomputable def capProfileWidthSlope (η s : ℝ) : ℝ :=
+  if |s| ≤ η then
+    -1 + s ^ 2 / (2 * η ^ 2)
+  else if |s| ≤ 1 - η then
+    -(1 / 2 : ℝ)
+  else
+    -(1 - |s|) ^ 2 / (2 * η ^ 2)
+
+/-- The cap profile vanishes at its positive endpoint. -/
+theorem capProfile_at_one {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfile η 1 = 0 := by
+  have habs : |(1 : ℝ)| = 1 := abs_of_pos (by norm_num)
+  rw [habs]
+  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηsmall
+  have hmiddle : ¬ 1 ≤ 1 - η := by linarith
+  simp [capProfile, hcentre, hmiddle]
+
+/-- The cap profile vanishes at its negative endpoint. -/
+theorem capProfile_at_neg_one {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfile η (-1) = 0 := by
+  have habs : |(-1 : ℝ)| = 1 := abs_of_neg (by norm_num)
+  rw [habs]
+  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηsmall
+  have hmiddle : ¬ 1 ≤ 1 - η := by linarith
+  simp [capProfile, hcentre, hmiddle]
+
+/-- The cap profile has zero position slope at its positive endpoint. -/
+theorem capProfileSlope_at_one {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfileSlope η 1 = 0 := by
+  have habs : |(1 : ℝ)| = 1 := abs_of_pos (by norm_num)
+  rw [habs]
+  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηsmall
+  have hmiddle : ¬ 1 ≤ 1 - η := by linarith
+  simp [capProfileSlope, hcentre, hmiddle]
+
+/-- The cap profile has zero position slope at its negative endpoint. -/
+theorem capProfileSlope_at_neg_one {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfileSlope η (-1) = 0 := by
+  have habs : |(-1 : ℝ)| = 1 := abs_of_neg (by norm_num)
+  rw [habs]
+  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηsmall
+  have hmiddle : ¬ 1 ≤ 1 - η := by linarith
+  simp [capProfileSlope, hcentre, hmiddle]
+
+/-- The width slope also vanishes at the two cap endpoints. -/
+theorem capProfileWidthSlope_at_one {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfileWidthSlope η 1 = 0 := by
+  have habs : |(1 : ℝ)| = 1 := abs_of_pos (by norm_num)
+  rw [habs]
+  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηsmall
+  have hmiddle : ¬ 1 ≤ 1 - η := by linarith
+  simp [capProfileWidthSlope, hcentre, hmiddle]
+
+/-- The width slope also vanishes at the negative cap endpoint. -/
+theorem capProfileWidthSlope_at_neg_one {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    capProfileWidthSlope η (-1) = 0 := by
+  have habs : |(-1 : ℝ)| = 1 := abs_of_neg (by norm_num)
+  rw [habs]
+  have hcentre : ¬ 1 ≤ η := not_le_of_gt hηsmall
+  have hmiddle : ¬ 1 ≤ 1 - η := by linarith
+  simp [capProfileWidthSlope, hcentre, hmiddle]
+
+/-- The cap height, written as a graph u = U_a(r,z). -/
+noncomputable def capHeight (a r z : ℝ) : ℝ :=
+  1 / Real.sqrt a +
+    capBoundary a r * capSlopeScale a r *
+      capProfile (capCornerWidth a r) (z / capBoundary a r)
+
+/-- The vertical graph slope prescribed by the cap profile. -/
+noncomputable def capHeightZSlope (a r z : ℝ) : ℝ :=
+  capSlopeScale a r *
+    capProfileSlope (capCornerWidth a r) (z / capBoundary a r)
+
+/--
+The radial graph slope at fixed ambient height z. This is the chain-rule
+expression, including the derivative of z/B(r).
+-/
+noncomputable def capHeightRSlope (a r z : ℝ) : ℝ :=
+  (2 * r / a) * Real.exp (-(r ^ 2 / a)) *
+      capSlopeScale a r *
+        (capProfile (capCornerWidth a r) (z / capBoundary a r) -
+          (z / capBoundary a r) *
+            capProfileSlope (capCornerWidth a r) (z / capBoundary a r))
+    + capBoundary a r * (r / (2 * a)) * capTaperDefect a r *
+        capProfile (capCornerWidth a r) (z / capBoundary a r)
+    - capBoundary a r * capSlopeScale a r * (r / (2 * a)) *
+        capCornerWidth a r *
+          capProfileWidthSlope (capCornerWidth a r)
+            (z / capBoundary a r)
+
+/-- The radial two-coordinate cap determinant in coordinates (z,r). -/
+noncomputable def capMetricDeterminant (a r z : ℝ) : ℝ :=
+  capHeight a r z ^ 2 * (1 - capHeightZSlope a r z ^ 2) -
+    capHeightRSlope a r z ^ 2
+
+/-- The cap meets the positive sheet along its full lower boundary. -/
+theorem capHeight_at_positive_boundary {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    capHeight a r (capBoundary a r) = 1 / Real.sqrt a := by
+  have hB : 0 < capBoundary a r := capBoundary_pos ha hr
+  have hη := capCornerWidth_bounds ha hr
+  have hratio : capBoundary a r / capBoundary a r = 1 :=
+    div_self (ne_of_gt hB)
+  simp [capHeight, hratio, capProfile_at_one hη.1 hη.2]
+
+/-- The cap meets the reflected sheet along its full lower boundary. -/
+theorem capHeight_at_negative_boundary {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    capHeight a r (-capBoundary a r) = 1 / Real.sqrt a := by
+  have hB : 0 < capBoundary a r := capBoundary_pos ha hr
+  have hη := capCornerWidth_bounds ha hr
+  have hratio : -capBoundary a r / capBoundary a r = -1 := by
+    field_simp [ne_of_gt hB]
+  simp [capHeight, hratio, capProfile_at_neg_one hη.1 hη.2]
+
+/-- The cap has zero vertical graph slope at the positive boundary. -/
+theorem capHeightZSlope_at_positive_boundary {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    capHeightZSlope a r (capBoundary a r) = 0 := by
+  have hB : 0 < capBoundary a r := capBoundary_pos ha hr
+  have hη := capCornerWidth_bounds ha hr
+  have hratio : capBoundary a r / capBoundary a r = 1 :=
+    div_self (ne_of_gt hB)
+  simp [capHeightZSlope, hratio, capProfileSlope_at_one hη.1 hη.2]
+
+/-- The cap has zero vertical graph slope at the negative boundary. -/
+theorem capHeightZSlope_at_negative_boundary {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    capHeightZSlope a r (-capBoundary a r) = 0 := by
+  have hB : 0 < capBoundary a r := capBoundary_pos ha hr
+  have hη := capCornerWidth_bounds ha hr
+  have hratio : -capBoundary a r / capBoundary a r = -1 := by
+    field_simp [ne_of_gt hB]
+  simp [capHeightZSlope, hratio,
+    capProfileSlope_at_neg_one hη.1 hη.2]
+
+/-- The radial graph slope vanishes at the positive boundary. -/
+theorem capHeightRSlope_at_positive_boundary {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    capHeightRSlope a r (capBoundary a r) = 0 := by
+  have hB : 0 < capBoundary a r := capBoundary_pos ha hr
+  have hη := capCornerWidth_bounds ha hr
+  have hratio : capBoundary a r / capBoundary a r = 1 :=
+    div_self (ne_of_gt hB)
+  simp [capHeightRSlope, hratio,
+    capProfile_at_one hη.1 hη.2,
+    capProfileSlope_at_one hη.1 hη.2,
+    capProfileWidthSlope_at_one hη.1 hη.2]
+
+/-- The radial graph slope vanishes at the negative boundary. -/
+theorem capHeightRSlope_at_negative_boundary {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    capHeightRSlope a r (-capBoundary a r) = 0 := by
+  have hB : 0 < capBoundary a r := capBoundary_pos ha hr
+  have hη := capCornerWidth_bounds ha hr
+  have hratio : -capBoundary a r / capBoundary a r = -1 := by
+    field_simp [ne_of_gt hB]
+  simp [capHeightRSlope, hratio,
+    capProfile_at_neg_one hη.1 hη.2,
+    capProfileSlope_at_neg_one hη.1 hη.2,
+    capProfileWidthSlope_at_neg_one hη.1 hη.2]
+
+/--
+At either gluing boundary, the cap's first fundamental form in the (z,r)
+graph coordinates has determinant u0^2. In particular it is strictly
+spacelike there.
+-/
+theorem capMetricDeterminant_at_positive_boundary {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    capMetricDeterminant a r (capBoundary a r) =
+      (1 / Real.sqrt a) ^ 2 := by
+  rw [capMetricDeterminant,
+    capHeight_at_positive_boundary ha hr,
+    capHeightZSlope_at_positive_boundary ha hr,
+    capHeightRSlope_at_positive_boundary ha hr]
+  ring
+
+/-- The same positive boundary determinant identity holds on the reflected side. -/
+theorem capMetricDeterminant_at_negative_boundary {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    capMetricDeterminant a r (-capBoundary a r) =
+      (1 / Real.sqrt a) ^ 2 := by
+  rw [capMetricDeterminant,
+    capHeight_at_negative_boundary ha hr,
+    capHeightZSlope_at_negative_boundary ha hr,
+    capHeightRSlope_at_negative_boundary ha hr]
+  ring
+
+/-- The two gluing boundary determinants are strictly positive. -/
+theorem capMetricDeterminant_boundary_pos {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    0 < capMetricDeterminant a r (capBoundary a r) ∧
+      0 < capMetricDeterminant a r (-capBoundary a r) := by
+  have hs : 0 < Real.sqrt a := Real.sqrt_pos.2 ha
+  rw [capMetricDeterminant_at_positive_boundary ha hr,
+    capMetricDeterminant_at_negative_boundary ha hr]
+  constructor <;> positivity
+
+end CosmologicalModel.JoinedSurface
