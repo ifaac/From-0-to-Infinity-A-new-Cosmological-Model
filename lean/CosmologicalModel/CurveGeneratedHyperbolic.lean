@@ -3152,6 +3152,7 @@ theorem spatialEmbeddingTimeVelocity3D_norm (v : ℝ) :
       (spatialEmbeddingTimeVelocity3D v)
       (spatialEmbeddingTimeVelocity3D v) = v ^ 2 := by
   simp [minkowskiInnerProduct3D, spatialEmbeddingTimeVelocity3D]
+  ring
 
 /-- Time-u cross component of the induced four-dimensional metric. -/
 theorem spatialEmbeddingTimeVelocity3D_inner_tangentU
