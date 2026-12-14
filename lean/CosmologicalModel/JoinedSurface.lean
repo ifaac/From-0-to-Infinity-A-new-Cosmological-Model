@@ -331,4 +331,51 @@ theorem capMetricDeterminant_boundary_pos {a r : ℝ}
     capMetricDeterminant_at_negative_boundary ha hr]
   constructor <;> positivity
 
+
+/-- The cap boundary height is exactly the original positive-sheet boundary. -/
+theorem capBoundary_eq_positive_sheet_boundary {a r : ℝ} (ha : 0 < a) :
+    capBoundary a r = surfaceHeight a (1 / Real.sqrt a) r := by
+  rw [surfaceHeight_at_natural_meridian_endpoint ha]
+  rfl
+
+/-- The negative cap boundary is exactly the reflected-sheet boundary. -/
+theorem capNegativeBoundary_eq_reflected_sheet_boundary
+    {a r : ℝ} (ha : 0 < a) :
+    -capBoundary a r = reflectedSurfaceHeight a (1 / Real.sqrt a) r := by
+  calc
+    -capBoundary a r =
+        -surfaceHeight a (1 / Real.sqrt a) r := by
+          rw [capBoundary_eq_positive_sheet_boundary ha]
+    _ = reflectedSurfaceHeight a (1 / Real.sqrt a) r := rfl
+
+/-- The cap immersion in the original 2+1-dimensional ambient coordinates. -/
+noncomputable def capRapidImmersion (a r z : ℝ) : ℝ × (ℝ × ℝ) :=
+  (capHeight a r z * Real.cosh r,
+    (capHeight a r z * Real.sinh r, z))
+
+/-- The positive cap edge is pointwise identical to the positive sheet edge. -/
+theorem capRapidImmersion_at_positive_boundary {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    capRapidImmersion a r (capBoundary a r) =
+      positiveRapidImmersion a (1 / Real.sqrt a) r := by
+  simp [capRapidImmersion, positiveRapidImmersion,
+    capHeight_at_positive_boundary ha hr,
+    capBoundary_eq_positive_sheet_boundary ha]
+
+/-- The negative cap edge is pointwise identical to the reflected sheet edge. -/
+theorem capRapidImmersion_at_negative_boundary {a r : ℝ}
+    (ha : 0 < a) (hr : 0 < r) :
+    capRapidImmersion a r (-capBoundary a r) =
+      negativeRapidImmersion a (1 / Real.sqrt a) r := by
+  simp [capRapidImmersion, negativeRapidImmersion,
+    capHeight_at_negative_boundary ha hr,
+    capNegativeBoundary_eq_reflected_sheet_boundary ha]
+
+/-- The cap collapses to the shared central meridian endpoint. -/
+theorem capHeight_at_centre {a : ℝ} (ha : 0 < a) :
+    capHeight a 0 0 = 1 / Real.sqrt a := by
+  simp [capHeight, capBoundary, capSlopeScale, capTaperDefect,
+    capCornerWidth, capProfile]
+
+
 end CosmologicalModel.JoinedSurface
