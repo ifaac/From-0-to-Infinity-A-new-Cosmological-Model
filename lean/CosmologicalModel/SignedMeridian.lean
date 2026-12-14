@@ -117,6 +117,9 @@ theorem signedMeridianRadius_contDiff {a : ℝ} (ha : 0 < a) :
 theorem signedMeridianDimensionless_hasDerivAt (s : ℝ) :
     HasDerivAt signedMeridianDimensionless
       (s + s ^ 3 / Real.sqrt (s ^ 4 + 4)) s := by
+  change HasDerivAt
+    (fun t : ℝ => (t ^ 2 + Real.sqrt (t ^ 4 + 4)) / 2)
+    (s + s ^ 3 / Real.sqrt (s ^ 4 + 4)) s
   have hpoly : HasDerivAt (fun t : ℝ => t ^ 4 + 4) (4 * s ^ 3) s := by
     convert ((hasDerivAt_id s).pow 4).add (hasDerivAt_const s (4 : ℝ))
       using 1 <;> ring
@@ -124,8 +127,8 @@ theorem signedMeridianDimensionless_hasDerivAt (s : ℝ) :
       HasDerivAt (fun t : ℝ => Real.sqrt (t ^ 4 + 4))
         (4 * s ^ 3 / (2 * Real.sqrt (s ^ 4 + 4))) s :=
     hpoly.sqrt (by positivity)
-  have hsquare : HasDerivAt (fun t : ℝ => t ^ 2) (2 * s) s :=
-    (hasDerivAt_id s).pow 2
+  have hsquare : HasDerivAt (fun t : ℝ => t ^ 2) (2 * s) s := by
+    simpa using (hasDerivAt_id s).pow 2
   have hsum := hsquare.add hroot
   have hdiv := hsum.div_const (2 : ℝ)
   convert hdiv using 1 <;> field_simp <;> ring
@@ -143,8 +146,7 @@ theorem signedMeridianRadius_hasDerivAt {a s : ℝ} (ha : 0 < a) :
   unfold signedMeridianRadius
   convert hquot.sqrt
     (ne_of_gt (div_pos (signedMeridianDimensionless_pos s) ha)) using 1
-  field_simp
-  ring
+  field_simp <;> ring
 
 /-- The signed-radius derivative is strictly smaller than 1/sqrt(a)
 in absolute value. -/
@@ -175,7 +177,7 @@ theorem signedMeridianRadius_deriv_sq_lt {a s : ℝ} (ha : 0 < a) :
     nlinarith
   have hgap : s ^ 2 * y < h ^ 2 := by
     rw [hrel, hsquare]
-    have hinv : 0 < (1 / y) ^ 2 := sq_pos_of_ne_zero hy.ne'
+    have hinv : 0 < (1 / y) ^ 2 := by positivity
     nlinarith
   have hderiv := (signedMeridianRadius_hasDerivAt ha).deriv
   have hsqrt_sq : Real.sqrt (y / a) ^ 2 = y / a := by
