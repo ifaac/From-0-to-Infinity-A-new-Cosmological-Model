@@ -13,7 +13,7 @@
 \title{A Curve-Generated Gaussian-Tapered Hyperbolic Spacelike Hypersurface\\
 \large Finite Critical Measure and Infinite Supercritical Measure in Every Finite Dimension}
 \author{Research manuscript\\Lean module: \texttt{CosmologicalModel.CurveGeneratedHyperbolic}}
-\date{13 December 2026}
+\date{14 December 2026}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
@@ -25,8 +25,8 @@
 \maketitle
 
 \begin{center}
-\fcolorbox{red!70!black}{red!5}{\parbox{0.92\textwidth}{\centering\textbf{PROVISIONAL: GLOBAL VOLUME RESULTS NOT YET LEAN-VERIFIED.}\\
-Lean verifies the profile and taper derivatives, the exact radial determinant, positive definiteness of the radial metric block, and critical slope-excess integrability. The finite/infinite volume classifications, centre regularity, and curvature are not yet Lean-certified.}}
+\fcolorbox{red!70!black}{red!5}{\parbox{0.92\textwidth}{\centering\textbf{VOLUME CLASSIFICATION LEAN-VERIFIED; GLOBAL GEOMETRIC COMPLETION REMAINS OPEN.}\\
+Lean verifies finite-positive critical volume, infinite supercritical volume, the Z-reflected branch-volume identities, and a conditional temporal jump. Smooth edge-free gluing, full centre regularity, global foliation, and curvature remain open.}}
 \end{center}
 
 \begin{abstract}
@@ -34,7 +34,7 @@ We construct a family of spacelike hypersurfaces in flat higher-dimensional Mink
 \[
  f_a(u)=\sqrt{a u^2-\frac{1}{a u^2}},\qquad a\geq1,\quad u>a^{-1/2}.
 \]
-The transverse geometry is hyperbolic, expressed in Milne coordinates, while the additional spatial coordinate is a curve-dependent Gaussian interpolation between \(f_a(u)\) and its asymptotic profile \(\sqrt a\,u\). The taper is \(\exp(-(ur)^2)\). Lean verifies positive definiteness of the two-coordinate radial metric block. At the critical parameter, the induced volume is finite and strictly positive for every finite hyperbolic section dimension \(n\geq1\). For every \(a>1\), the total induced volume is infinite for every \(n\geq1\). The analytic arguments in this manuscript give the finite-critical / infinite-supercritical measure classification at each finite dimensional stage. Lean now verifies the derivative identities, the radial metric block's positive definiteness, and the critical slope-excess integrability estimates used by the critical-volume majorant. The two higher-dimensional improper-volume theorems themselves remain to be formalized. The central curve, its proper-length density, and the hyperbolic radial invariant \(u^2=T^2-|\mathbf X|^2\) are retained exactly.
+The transverse geometry is hyperbolic, expressed in Milne coordinates, while the additional spatial coordinate is a curve-dependent Gaussian interpolation between \(f_a(u)\) and its asymptotic profile \(\sqrt a\,u\). The taper is \(\exp(-(ur)^2)\). The exact induced-volume classification is Lean-verified: at \(a=1\) the total radial volume is finite and strictly positive for every finite hyperbolic section dimension \(n\geq1\), whereas for every \(a>1\) it is infinite. An ambient reflection \(Z\mapsto-Z\) gives an equal-density second copy and exact branch-volume doubling. For the three-dimensional slice, a strictly increasing parameter history crossing \(a(t_0)=1\) has finite-positive critical radial volume and infinite two-branch volume on every later slice over the same fixed chart. A further exact boundary theorem shows that the two reflected heights do not meet along the whole lower meridian boundary, so the global geometry remains partial. The central curve, its proper-length density, and the hyperbolic radial invariant \(u^2=T^2-|\mathbf X|^2\) are retained exactly.
 \end{abstract}
 
 \section{The original curve}
@@ -202,14 +202,14 @@ The angular factor for \(n=1\) is the two-point sphere \(S^0\), of measure two. 
 
 \section{Finite positive critical volume in every finite dimension}
 
-\begin{theorem}[Analytic critical-volume target; not yet Lean-verified]
+\begin{theorem}[Lean-verified critical-volume theorem]
 For every finite integer \(n\geq1\),
 \[
  \boxed{0<\operatorname{Vol}_{1,n}<\infty.}
 \]
 \end{theorem}
 
-\begin{proof}[Analytic proof]
+\begin{proof}[Analytic argument; formalized in Lean]
 At \(a=1\), write \(d_1=u-f_1\), \(k_1=f_1'-1\). The profile-gap estimate gives \(d_1(u)\leq u^{-3}\), so
 \[
  b_1(u,w)\leq k_1(u)+\frac{2w^2}{u^4}.
@@ -254,14 +254,14 @@ This is finite: the four meridian factors \(\sqrt{k_1}\), \(u^{-2}\), \(k_1\), a
 
 \section{Infinite supercritical volume}
 
-\begin{theorem}[Analytic supercritical-volume target; not yet Lean-verified]
+\begin{theorem}[Lean-verified supercritical-volume theorem]
 For every \(a>1\) and every finite integer \(n\geq1\),
 \[
  \boxed{\operatorname{Vol}_{a,n}=\infty.}
 \]
 \end{theorem}
 
-\begin{proof}[Analytic proof]
+\begin{proof}[Analytic argument; formalized in Lean]
 Fix a compact interval \(I\) of positive length contained strictly inside \((a^{-1/2},\infty)\). As \(r\to\infty\), \(w=ur\to\infty\), \(A=e^{-w^2}\to0\), while \(b_a(u,r)=k_a(u)+2d_a(u)u r^2\) grows only quadratically in \(r\). Hence \(A b_a\), \(A^2b_a^2\), and \(A^2w^2\) tend to zero uniformly for \(u\in I\). Therefore
 \[
  D_a(u,r)\longrightarrow u^2(a-1)
@@ -269,31 +269,70 @@ Fix a compact interval \(I\) of positive length contained strictly inside \((a^{
 uniformly on \(I\). For all sufficiently large \(r\), \(\sqrt{D_a(u,r)}\) is bounded below by a positive constant on \(I\). When \(n=1\), integration over the unbounded rapidity interval already diverges. For \(n\geq2\), the factor \((u\sinh r)^{n-1}\) grows exponentially and the integral diverges as well.
 \end{proof}
 
+\section{Reflected branch and temporal volume transition}
+
+Define the reflected sheet by changing the sign of the final ambient coordinate:
+\[
+ F_a^-(u,r)=-F_a(u,r).
+\]
+This is an ambient Minkowski isometry, so the radial Gram determinant and local
+induced-volume density are unchanged. The reflected critical and supercritical
+integrals therefore equal their positive-branch counterparts. The branch-labelled
+two-copy volume is exactly twice the one-branch value: it remains finite and
+strictly positive at \(a=1\), and is infinite for every \(a>1\). These are
+volume identities for two labelled copies, not a smooth-gluing theorem.
+
+For the three-dimensional spatial slice, let \(a:\mathbb R\to\mathbb R\)
+be strictly increasing and suppose \(a(t_0)=1\). The Lean theorem
+\texttt{timeDependentCriticalToSupercriticalVolumeJump} proves that the
+critical density at \(t_0\) is the already-integrable critical density, the
+two-branch critical radial volume is finite and strictly positive, and every
+later slice \(t>t_0\) has infinite two-branch radial volume on the same fixed
+chart \(u>1,\ r>0\). Thus the volume functional has a one-sided finite-to-infinite
+jump immediately after the critical epoch, conditional on the stated
+strict-monotonicity hypothesis. This result does not derive the history
+\(a(t)\) from Einstein's equations. The angular factor \(2\pi\) is omitted,
+as in the dimension-parameterized classification.
+
+\section{Lower-boundary separation and the gluing problem}
+
+At the natural lower meridian endpoint \(u_0=a^{-1/2}\), the exact endpoint
+formula is
+\[
+ F_a(u_0,r)=1-e^{-r^2/a},
+ \qquad
+ F_a^-(u_0,r)=-\left(1-e^{-r^2/a}\right).
+\]
+For every \(r>0\), these boundary heights are nonzero and have opposite
+signs. Hence the positive and reflected sheets meet at the hyperbolic centre
+\(r=0\), but remain separated along the rest of the lower meridian boundary.
+The Lean theorem \texttt{reflectedBranches\_boundary\_heights\_ne} proves
+this obstruction exactly. Merely adding the reflected copy therefore does not
+remove the lower boundary. An edge-free global model needs a revised signed
+coordinate or taper and a new proof of smoothness, immersion regularity, and
+positive definiteness. The present \(Z\mapsto-Z\) reflection should also
+not be confused with a separately defined negative-parameter continuation
+of the original meridian.
+
 \section{Dimensional interpretation and limitations}
 
 For \(n=2\), the construction is a three-dimensional spacelike hypersurface in flat \(3+1\)-dimensional Minkowski space. It has finite positive critical three-volume and infinite supercritical three-volume. The cases \(n=1\) and \(n=3\) provide the corresponding two- and four-dimensional hypersurface measures, and the same analytic argument works for every fixed finite \(n\).
 
-The transverse coordinate is not cut off: the hyperbolic radial coordinate is unbounded. The surface is not geodesically complete, because the preserved critical meridian has finite intrinsic length while its ambient coordinates escape to infinity. This is a finite-distance asymptotic end, not an artificial boundary. No curvature singularity is claimed before curvature invariants are calculated. The parameter \(a\) still labels members of the family; a global spacetime foliation and a physical identification of \(a\) with cosmic time are separate problems.
+The transverse coordinate is not cut off: the hyperbolic radial coordinate is unbounded. The surface is not geodesically complete, because the preserved critical meridian has finite intrinsic length while its ambient coordinates escape to infinity. This is a finite-distance asymptotic end, not an artificial boundary. No curvature singularity is claimed before curvature invariants are calculated. The parameter \(a\) still labels members of the family; a global spacetime foliation and a physical identification of \(a\) with cosmic time are separate problems. The currently formalized second sheet is the ambient reflection \(Z\mapsto-Z\); it does not yet provide a smooth edge-free join at the natural lower boundary.
 
 This is a kinematic embedding in flat ambient Minkowski space. It is not a matter-filled solution of Einstein's equations, and no global cosmological foliation is asserted.
 
 \section{Lean formalization plan}
 
-The Lean module now verifies the following foundations:
-\begin{enumerate}
-\item the central-section identity and exact radial Gram determinant factorization;
-\item rationalization and positivity bounds for the profile gap and slope excess;
-\item the derivative identities for the original profile, profile gap, Gaussian taper in both coordinates, and both partial derivatives of the immersion height;
-\item strict positivity of the radial Gram determinant and positive definiteness of the radial \((u,r)\)-metric block;
-\item identification of the critical profile derivative with the original curve derivative, and integrability of both the critical slope excess and its square root on \((1,\infty)\).
-\end{enumerate}
+The Lean module verifies the central-section identity, exact radial Gram determinant, derivative formulas, positive definiteness of the radial block, profile-gap and slope-excess estimates, and the critical Gaussian majorant. It also verifies the finite-positive critical volume, the infinite supercritical volume for every finite \(n\geq1\), the Z-reflected branch-volume identities, the conditional temporal jump, and the exact lower-boundary separation of the two reflected sheets.
+
 The remaining targets are:
 \begin{enumerate}
-\item formalize the Gaussian-dominated critical volume integral for every finite \(n\geq1\);
-\item formalize the supercritical transverse-tail divergence for every finite \(n\geq1\);
-\item prove global injectivity and smooth regularity across the hyperbolic centre;
-\item compute intrinsic curvature and investigate the finite-distance asymptotic end and any global spacetime foliation.
+\item construct a genuinely smooth edge-free gluing across the lower meridian boundary; the current Z-reflected sheets are separated there for \(r>0\);
+\item prove global injectivity and smooth regularity across the hyperbolic centre, including the full higher-dimensional angular geometry;
+\item compute intrinsic and spacetime curvature, investigate geodesic completeness and the finite-distance asymptotic end, and establish any global spacetime foliation;
+\item separately determine whether any proposed spacetime metric satisfies Einstein's equations for a specified matter model.
 \end{enumerate}
-DOC-0007 therefore remains \textbf{PARTIAL}; this PDF is a provisional analytic manuscript, not a Lean-certified proof of the volume classification or a solution of Einstein's field equations.
+DOC-0007 therefore remains \textbf{PARTIAL}. The finite/infinite volume classification is Lean-certified, but this manuscript is not a proof of a completed global cosmological geometry or a solution of Einstein's field equations.
 
 \end{document}
