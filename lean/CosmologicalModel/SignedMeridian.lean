@@ -195,8 +195,8 @@ theorem signedMeridianReferenceMetricSS (a s eta : ℝ) :
   have hdiff :
       Real.sinh eta ^ 2 - Real.cosh eta ^ 2 = -1 := by
     nlinarith [Real.cosh_sq_sub_sinh_sq eta]
-  unfold signedMeridianMinkowskiInnerProduct3D
-    signedMeridianReferenceTangentS
+  dsimp [signedMeridianMinkowskiInnerProduct3D,
+    signedMeridianReferenceTangentS]
   calc
     -(d * Real.cosh eta) * (d * Real.cosh eta)
       + (d * Real.sinh eta) * (d * Real.sinh eta) + 1
@@ -213,8 +213,8 @@ theorem signedMeridianReferenceMetricEtaEta (a s eta : ℝ) :
   have hdiff :
       Real.cosh eta ^ 2 - Real.sinh eta ^ 2 = 1 :=
     Real.cosh_sq_sub_sinh_sq eta
-  unfold signedMeridianMinkowskiInnerProduct3D
-    signedMeridianReferenceTangentEta
+  dsimp [signedMeridianMinkowskiInnerProduct3D,
+    signedMeridianReferenceTangentEta]
   calc
     -(signedMeridianRadius a s * Real.sinh eta) *
         (signedMeridianRadius a s * Real.sinh eta)
@@ -229,8 +229,8 @@ theorem signedMeridianReferenceMetricSEta (a s eta : ℝ) :
     signedMeridianMinkowskiInnerProduct3D
       (signedMeridianReferenceTangentS a s eta)
       (signedMeridianReferenceTangentEta a s eta) = 0 := by
-  unfold signedMeridianMinkowskiInnerProduct3D
-    signedMeridianReferenceTangentS signedMeridianReferenceTangentEta
+  dsimp [signedMeridianMinkowskiInnerProduct3D,
+    signedMeridianReferenceTangentS, signedMeridianReferenceTangentEta]
   ring
 
 /-- The reference pullback metric is positive definite whenever
