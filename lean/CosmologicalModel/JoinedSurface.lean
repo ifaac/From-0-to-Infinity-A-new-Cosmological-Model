@@ -690,7 +690,6 @@ theorem capHeightRSlope_normalized_sq_lt_taper {a r z : ℝ}
       _ = |q| + |s| * |qs| := by rw [abs_mul]
       _ ≤ 1 + 1 * 1 := by
         gcongr
-        exact hqabs
 
       _ = 2 := by norm_num
   have hEpos : 0 < E := Real.exp_pos _
