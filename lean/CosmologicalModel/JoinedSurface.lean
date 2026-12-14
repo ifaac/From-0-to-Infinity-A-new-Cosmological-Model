@@ -1375,4 +1375,207 @@ theorem capProfile_hasDerivAt_outer_negative {η : ℝ}
   exact hcomp
 
 
+/-- Derivative of the reciprocal quadratic taper in the width variable. -/
+theorem capProfile_width_quotient_hasDerivAt {η : ℝ} (hη : 0 < η) :
+    HasDerivAt (fun t : ℝ => η ^ 2 / (2 * t)) (-(1 / 2 : ℝ)) η := by
+  have hnum : HasDerivAt (fun _ : ℝ => η ^ 2) 0 η := by
+    simpa using hasDerivAt_const η (η ^ 2)
+  have hden : HasDerivAt (fun t : ℝ => 2 * t) 2 η := by
+    simpa using (hasDerivAt_id η).const_mul (2 : ℝ)
+  have h := hnum.div hden (by positivity)
+  convert h using 1 <;> field_simp [ne_of_gt hη] <;> ring
+
+/--
+Actual differentiability in the width parameter at the inner positive
+transition. The two adjacent pieces have matching width derivative -1/2.
+-/
+theorem capProfile_hasDerivAt_width_inner_positive {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    HasDerivAt (fun t : ℝ => capProfile t η) (-(1 / 2 : ℝ)) η := by
+  let f : ℝ → ℝ := fun t => capProfile t η
+  let centre : ℝ → ℝ := fun t => (1 - t) - η ^ 2 / (2 * t)
+  let middle : ℝ → ℝ := fun t => (1 - η) - t / 2
+  have hlinear : HasDerivAt (fun t : ℝ => 1 - t) (-1) η := by
+    simpa using (hasDerivAt_id η).const_sub (1 : ℝ)
+  have hcentre : HasDerivAt centre (-(1 / 2 : ℝ)) η := by
+    simpa [centre] using
+      hlinear.sub (capProfile_width_quotient_hasDerivAt hη)
+  have hhalf : HasDerivAt (fun t : ℝ => t / 2) (1 / 2 : ℝ) η := by
+    simpa using (hasDerivAt_id η).div_const (2 : ℝ)
+  have hmiddle : HasDerivAt middle (-(1 / 2 : ℝ)) η := by
+    simpa [middle] using
+      (hasDerivAt_const η (1 - η)).sub hhalf
+  have habs : |η| = η := abs_of_pos hη
+  have hleftEq : f =ᶠ[𝓝[Set.Iio η] η] middle := by
+    filter_upwards [eventually_mem_nhdsWithin,
+      mem_nhdsWithin_of_mem_nhds
+        (Iio_mem_nhds (show η < 1 - η by linarith))] with t ht hupper
+    change t < η at ht
+    change t < 1 - η at hupper
+    have hcentreBranch : ¬ |η| ≤ t := by
+      rw [habs]
+      exact not_le_of_gt ht
+    have hmiddleBranch : |η| ≤ 1 - t := by
+      rw [habs]
+      linarith
+    simp [f, middle, capProfile, habs, hcentreBranch, hmiddleBranch]
+    <;> ring
+  have hrightEq : f =ᶠ[𝓝[Set.Ioi η] η] centre := by
+    filter_upwards [eventually_mem_nhdsWithin] with t ht
+    change η < t at ht
+    have hcentreBranch : |η| ≤ t := by
+      rw [habs]
+      exact le_of_lt ht
+    simp [f, centre, capProfile, habs, hcentreBranch]
+  have hleftValue : f η = middle η := by
+    change capProfile η η = (1 - η) - η / 2
+    rw [capProfile_at_inner_positive hη hηsmall]
+    <;> ring
+  have hrightValue : f η = centre η := by
+    change capProfile η η = (1 - η) - η ^ 2 / (2 * η)
+    rw [capProfile_at_inner_positive hη hηsmall]
+    field_simp [ne_of_gt hη]
+    <;> ring
+  have hleftOpen :
+      HasDerivWithinAt f (-(1 / 2 : ℝ)) (Set.Iio η) η :=
+    hmiddle.hasDerivWithinAt.congr_of_eventuallyEq hleftEq hleftValue
+  have hrightOpen :
+      HasDerivWithinAt f (-(1 / 2 : ℝ)) (Set.Ioi η) η :=
+    hcentre.hasDerivWithinAt.congr_of_eventuallyEq hrightEq hrightValue
+  have hleftClosed :
+      HasDerivWithinAt f (-(1 / 2 : ℝ)) (Set.Iic η) η :=
+    hleftOpen.Iic_of_Iio
+  have hrightClosed :
+      HasDerivWithinAt f (-(1 / 2 : ℝ)) (Set.Ici η) η :=
+    hrightOpen.Ici_of_Ioi
+  have hcover : Set.Iic η ∪ Set.Ici η = Set.univ := by
+    ext t
+    simp only [Set.mem_union, Set.mem_Iic, Set.mem_Ici, Set.mem_univ]
+    exact iff_true_intro (le_total t η)
+  have hall :
+      HasDerivWithinAt f (-(1 / 2 : ℝ)) Set.univ η := by
+    simpa only [hcover] using hleftClosed.union hrightClosed
+  simpa [f] using hall.hasDerivAt (by simp)
+
+/--
+Actual differentiability in the width parameter at the outer positive
+transition. The middle and endpoint taper pieces have the same derivative.
+-/
+theorem capProfile_hasDerivAt_width_outer_positive {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    HasDerivAt (fun t : ℝ => capProfile t (1 - η))
+      (-(1 / 2 : ℝ)) η := by
+  let s₀ : ℝ := 1 - η
+  let f : ℝ → ℝ := fun t => capProfile t s₀
+  let middle : ℝ → ℝ := fun t => (1 - s₀) - t / 2
+  let outer : ℝ → ℝ := fun t => η ^ 2 / (2 * t)
+  have hs₀pos : 0 < s₀ := by dsimp [s₀]; linarith
+  have hs₀gt : η < s₀ := by dsimp [s₀]; linarith
+  have hhalf : HasDerivAt (fun t : ℝ => t / 2) (1 / 2 : ℝ) η := by
+    simpa using (hasDerivAt_id η).div_const (2 : ℝ)
+  have hmiddle : HasDerivAt middle (-(1 / 2 : ℝ)) η := by
+    simpa [middle] using
+      (hasDerivAt_const η (1 - s₀)).sub hhalf
+  have houter : HasDerivAt outer (-(1 / 2 : ℝ)) η :=
+    capProfile_width_quotient_hasDerivAt hη
+  have habs : |s₀| = s₀ := abs_of_pos hs₀pos
+  have hleftEq : f =ᶠ[𝓝[Set.Iio η] η] middle := by
+    filter_upwards [eventually_mem_nhdsWithin,
+      mem_nhdsWithin_of_mem_nhds
+        (Ioi_mem_nhds (show η < s₀ by exact hs₀gt))] with t ht hlower
+    change t < η at ht
+    change η < t at hlower
+    have hcenterBranch : ¬ |s₀| ≤ t := by
+      rw [habs]
+      exact not_le_of_gt (by dsimp [s₀]; linarith)
+    have hmiddleBranch : |s₀| ≤ 1 - t := by
+      rw [habs]
+      dsimp [s₀]
+      linarith
+    have hcenterBranch' : ¬ s₀ ≤ t := by
+      simpa [habs] using hcenterBranch
+    have hmiddleBranch' : s₀ ≤ 1 - t := by
+      simpa [habs] using hmiddleBranch
+    simp only [f, capProfile, habs, if_neg hcenterBranch', if_pos hmiddleBranch']
+    dsimp [middle, s₀]
+    <;> ring
+  have hrightEq : f =ᶠ[𝓝[Set.Ioi η] η] outer := by
+    filter_upwards [eventually_mem_nhdsWithin,
+      mem_nhdsWithin_of_mem_nhds
+        (Iio_mem_nhds (show η < s₀ by exact hs₀gt))] with t ht hupper
+    change η < t at ht
+    change t < s₀ at hupper
+    have hcenterBranch : ¬ |s₀| ≤ t := by
+      rw [habs]
+      exact not_le_of_gt hupper
+    have hmiddleBranch : ¬ |s₀| ≤ 1 - t := by
+      rw [habs]
+      intro hle
+      dsimp [s₀] at hle
+      linarith
+    have hcenterBranch' : ¬ s₀ ≤ t := by
+      simpa [habs] using hcenterBranch
+    have hmiddleBranch' : ¬ s₀ ≤ 1 - t := by
+      simpa [habs] using hmiddleBranch
+    simp [f, outer, capProfile, habs, s₀,
+      hcenterBranch', hmiddleBranch']
+    <;> ring
+  have hleftValue : f η = middle η := by
+    change capProfile η (1 - η) = (1 - (1 - η)) - η / 2
+    rw [capProfile_at_outer_positive hη hηsmall]
+    <;> ring
+  have hrightValue : f η = outer η := by
+    change capProfile η (1 - η) = η ^ 2 / (2 * η)
+    rw [capProfile_at_outer_positive hη hηsmall]
+    field_simp [ne_of_gt hη]
+    <;> ring
+  have hleftOpen :
+      HasDerivWithinAt f (-(1 / 2 : ℝ)) (Set.Iio η) η :=
+    hmiddle.hasDerivWithinAt.congr_of_eventuallyEq hleftEq hleftValue
+  have hrightOpen :
+      HasDerivWithinAt f (-(1 / 2 : ℝ)) (Set.Ioi η) η :=
+    houter.hasDerivWithinAt.congr_of_eventuallyEq hrightEq hrightValue
+  have hleftClosed :
+      HasDerivWithinAt f (-(1 / 2 : ℝ)) (Set.Iic η) η :=
+    hleftOpen.Iic_of_Iio
+  have hrightClosed :
+      HasDerivWithinAt f (-(1 / 2 : ℝ)) (Set.Ici η) η :=
+    hrightOpen.Ici_of_Ioi
+  have hcover : Set.Iic η ∪ Set.Ici η = Set.univ := by
+    ext t
+    simp only [Set.mem_union, Set.mem_Iic, Set.mem_Ici, Set.mem_univ]
+    exact iff_true_intro (le_total t η)
+  have hall :
+      HasDerivWithinAt f (-(1 / 2 : ℝ)) Set.univ η := by
+    simpa only [hcover] using hleftClosed.union hrightClosed
+  have hfinal := hall.hasDerivAt (by simp)
+  simpa [f, s₀] using hfinal
+
+/-- The actual width derivative at the inner negative transition. -/
+theorem capProfile_hasDerivAt_width_inner_negative {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    HasDerivAt (fun t : ℝ => capProfile t (-η))
+      (-(1 / 2 : ℝ)) η := by
+  have heven :
+      (fun t : ℝ => capProfile t (-η)) =
+        (fun t : ℝ => capProfile t η) := by
+    funext t
+    exact capProfile_even
+  rw [heven]
+  exact capProfile_hasDerivAt_width_inner_positive hη hηsmall
+
+/-- The actual width derivative at the outer negative transition. -/
+theorem capProfile_hasDerivAt_width_outer_negative {η : ℝ}
+    (hη : 0 < η) (hηsmall : η < 1 / 2) :
+    HasDerivAt (fun t : ℝ => capProfile t (-(1 - η)))
+      (-(1 / 2 : ℝ)) η := by
+  have heven :
+      (fun t : ℝ => capProfile t (-(1 - η))) =
+        (fun t : ℝ => capProfile t (1 - η)) := by
+    funext t
+    exact capProfile_even
+  rw [heven]
+  exact capProfile_hasDerivAt_width_outer_positive hη hηsmall
+
+
 end CosmologicalModel.JoinedSurface
