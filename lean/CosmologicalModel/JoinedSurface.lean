@@ -1343,8 +1343,8 @@ theorem capProfile_hasDerivAt_inner_negative {η : ℝ}
     simpa using capProfile_hasDerivAt_inner_positive hη hηsmall
   have hcomp : HasDerivAt
       (fun s : ℝ => capProfile η (-s)) 1 (-η) := by
-    exact (capProfile_hasDerivAt_inner_positive hη hηsmall).comp_of_eq
-      hneg (by ring)
+    simpa [Function.comp_def] using
+      (capProfile_hasDerivAt_inner_positive hη hηsmall).comp (-η) hneg
   have heven :
       (fun s : ℝ => capProfile η (-s)) =
         (fun s : ℝ => capProfile η s) := by
@@ -1368,8 +1368,9 @@ theorem capProfile_hasDerivAt_outer_negative {η : ℝ}
     simpa using capProfile_hasDerivAt_outer_positive hη hηsmall
   have hcomp : HasDerivAt
       (fun s : ℝ => capProfile η (-s)) 1 (-(1 - η)) := by
-    exact (capProfile_hasDerivAt_outer_positive hη hηsmall).comp_of_eq
-      hneg (by ring)
+    simpa [Function.comp_def] using
+      (capProfile_hasDerivAt_outer_positive hη hηsmall).comp
+        (-(1 - η)) hneg
   have heven :
       (fun s : ℝ => capProfile η (-s)) =
         (fun s : ℝ => capProfile η s) := by
@@ -1387,10 +1388,9 @@ theorem capProfile_widthRationalTerm_hasDerivAt {η : ℝ}
     (hη : 0 < η) :
     HasDerivAt (fun t : ℝ => (η ^ 2 / 2) * t⁻¹) (-(1 / 2 : ℝ)) η := by
   have hinv := (hasDerivAt_id η).inv (ne_of_gt hη)
-  have hconst : HasDerivAt (fun _ : ℝ => η ^ 2 / 2) 0 η :=
-    hasDerivAt_const η (η ^ 2 / 2)
-  have hmul := hconst.mul hinv
-  convert hmul using 1 <;> field_simp [ne_of_gt hη] <;> ring
+  have hscaled := HasDerivAt.const_mul (η ^ 2 / 2) hinv
+  convert hscaled using 1 <;> dsimp [id] <;>
+    field_simp [ne_of_gt hη] <;> ring
 
 /--
 The actual width derivative agrees with the prescribed width-slope expression
@@ -1411,8 +1411,10 @@ theorem capProfile_hasDerivAt_width_inner_positive {η : ℝ}
   have hlinear : HasDerivAt ((fun _ : ℝ => 1) - id) (-1) η := by
     simpa using (hasDerivAt_const η 1).sub (hasDerivAt_id η)
   have hcentre : HasDerivAt centre (-(1 / 2 : ℝ)) η := by
-    simpa [centre, invTerm] using
-      hlinear.sub (capProfile_widthRationalTerm_hasDerivAt hη)
+    convert hlinear.sub (capProfile_widthRationalTerm_hasDerivAt hη) using 1
+    · funext t
+      rfl
+    · ring
   have hleftEq : f =ᶠ[𝓝[Set.Iio η] η] middle := by
     filter_upwards [eventually_mem_nhdsWithin,
       mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hη)] with t ht htpos
@@ -1427,7 +1429,7 @@ theorem capProfile_hasDerivAt_width_inner_positive {η : ℝ}
       linarith
     have hcentreBranch' : ¬ η ≤ t := by simpa [habs] using hcentreBranch
     have hmiddleBranch' : η ≤ 1 - t := by simpa [habs] using hmiddleBranch
-    simp [f, middle, capProfile, hcentreBranch', hmiddleBranch']
+    simp [f, middle, capProfile, habs, hcentreBranch', hmiddleBranch']
   have hrightEq : f =ᶠ[𝓝[Set.Ioi η] η] centre := by
     filter_upwards [eventually_mem_nhdsWithin] with t ht
     change η < t at ht
@@ -1501,7 +1503,7 @@ theorem capProfile_hasDerivAt_width_outer_positive {η : ℝ}
       linarith
     have hcentreBranch' : ¬ s₀ ≤ t := by simpa [habs] using hcentreBranch
     have hmiddleBranch' : s₀ ≤ 1 - t := by simpa [habs] using hmiddleBranch
-    simp [f, middle, capProfile, hcentreBranch', hmiddleBranch', s₀]
+    simp [f, middle, capProfile, habs, hcentreBranch', hmiddleBranch', s₀]
   have hrightEq : f =ᶠ[𝓝[Set.Ioi η] η] outer := by
     filter_upwards [eventually_mem_nhdsWithin,
       mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hηs₀)] with t ht htupper
