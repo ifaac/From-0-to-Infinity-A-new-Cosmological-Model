@@ -194,8 +194,7 @@ theorem signedMeridianRadius_deriv_sq_lt {a s : ℝ} (ha : 0 < a) :
         (s + s ^ 3 / h) ^ 2 / (4 * a * y) := by
     dsimp [y, h] at *
     rw [hderiv]
-    rw [div_pow]
-    rw [hsqrt_sq]
+    rw [div_pow, mul_pow, hsqrt_sq]
     field_simp [ha.ne']
     ring
   have hfactor :
