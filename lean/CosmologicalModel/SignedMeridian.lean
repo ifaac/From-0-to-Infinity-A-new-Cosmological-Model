@@ -652,4 +652,69 @@ theorem bothXBranchesSupercriticalTotalVolumeENN_eq
     negativeXSupercriticalTotalVolumeENN_eq]
   exact (two_mul (supercriticalTotalVolumeENN a n)).symm
 
+
+/-- The negative-x branch measured on the same fixed common chart
+u > 1, r > 0 used in the temporal volume-jump theorem. -/
+noncomputable def negativeXSupercriticalCommonDomainTotalVolumeENN
+    (a n : ℝ) : ENNReal :=
+  ∫⁻ p in Set.Ioi 1 ×ˢ Set.Ioi 0,
+    ENNReal.ofReal (negativeXSupercriticalVolumeDensity a n p.1 p.2)
+
+/-- The past-cone negative-x branch has the same common-chart volume
+as the future-cone positive-x branch. -/
+theorem negativeXSupercriticalCommonDomainTotalVolumeENN_eq
+    (a n : ℝ) :
+    negativeXSupercriticalCommonDomainTotalVolumeENN a n =
+      supercriticalCommonDomainTotalVolumeENN a n := by
+  unfold negativeXSupercriticalCommonDomainTotalVolumeENN
+    supercriticalCommonDomainTotalVolumeENN
+  apply MeasureTheory.setLIntegral_congr_fun
+    (measurableSet_Ioi.prod measurableSet_Ioi)
+  intro p hp
+  exact congrArg ENNReal.ofReal
+    (negativeXSupercriticalVolumeDensity_eq a n p.1 p.2)
+
+/-- Both original x-sign branches, measured on the same fixed common
+chart. -/
+noncomputable def bothXBranchesSupercriticalCommonDomainTotalVolumeENN
+    (a n : ℝ) : ENNReal :=
+  supercriticalCommonDomainTotalVolumeENN a n +
+    negativeXSupercriticalCommonDomainTotalVolumeENN a n
+
+theorem bothXBranchesSupercriticalCommonDomainTotalVolumeENN_eq
+    (a n : ℝ) :
+    bothXBranchesSupercriticalCommonDomainTotalVolumeENN a n =
+      2 * supercriticalCommonDomainTotalVolumeENN a n := by
+  rw [bothXBranchesSupercriticalCommonDomainTotalVolumeENN,
+    negativeXSupercriticalCommonDomainTotalVolumeENN_eq]
+  exact (two_mul (supercriticalCommonDomainTotalVolumeENN a n)).symm
+
+/-- The two original x-sign branches have infinite total volume on the
+same fixed common chart for every supercritical parameter. -/
+theorem bothXBranchesSupercriticalCommonDomainTotalVolumeENN_eq_top
+    {a n : ℝ} (ha : 1 < a) (hn : 1 ≤ n) :
+    bothXBranchesSupercriticalCommonDomainTotalVolumeENN a n = ⊤ := by
+  rw [bothXBranchesSupercriticalCommonDomainTotalVolumeENN_eq,
+    supercriticalCommonDomainTotalVolumeENN_eq_top ha hn]
+  simp
+
+/-- Time-dependent full spatial volume of the positive- and negative-x
+branches on the fixed common chart u > 1, r > 0. -/
+noncomputable def timeDependentBothXBranchesSpatialVolumeENN
+    (a : ℝ → ℝ) (t : ℝ) : ENNReal :=
+  bothXBranchesSupercriticalCommonDomainTotalVolumeENN (a t) 2
+
+/-- If a(t) is strictly increasing through a(t₀)=1, every later slice has
+infinite volume on the same fixed chart for the combined positive- and
+negative-x branches. -/
+theorem timeDependentBothXBranchesSpatialVolumeENN_after_critical_epoch
+    {a : ℝ → ℝ} {t₀ t : ℝ}
+    (ha : StrictMono a) (hcritical : a t₀ = 1) (ht : t₀ < t) :
+    timeDependentBothXBranchesSpatialVolumeENN a t = ⊤ := by
+  apply bothXBranchesSupercriticalCommonDomainTotalVolumeENN_eq_top
+  · have hlt : a t₀ < a t := ha ht
+    rw [hcritical] at hlt
+    exact hlt
+  · norm_num
+
 end CosmologicalModel.SignedMeridian
