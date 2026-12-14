@@ -471,7 +471,7 @@ theorem negativeXRapidImmersion_tendsto_boundary
     {a eta : ℝ} (ha : 0 < a) :
     Filter.Tendsto (fun u : ℝ => negativeXRapidImmersion a u eta)
       (nhdsWithin (1 / Real.sqrt a) (Set.Ioi (1 / Real.sqrt a)))
-      (𝓝 (negativeXRapidImmersion a (1 / Real.sqrt a) eta)) := by
+      (Filter.nhds (negativeXRapidImmersion a (1 / Real.sqrt a) eta)) := by
   have hcont :
       ContinuousAt (fun u : ℝ => negativeXRapidImmersion a u eta)
         (1 / Real.sqrt a) := by
