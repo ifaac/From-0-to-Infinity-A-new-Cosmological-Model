@@ -549,7 +549,7 @@ theorem capProfile_at_outer_negative {η : ℝ}
     (hη : 0 < η) (hηsmall : η < 1 / 2) :
     capProfile η (-(1 - η)) = η / 2 := by
   have hpos : 0 < 1 - η := by linarith
-  have habs : |(-(1 - η) : ℝ)| = 1 - η := abs_of_neg (neg_neg_of_pos hη)
+  have habs : |(-(1 - η) : ℝ)| = 1 - η := abs_of_neg (neg_neg_of_pos hpos)
   have hcenter : ¬ |-(1 - η)| ≤ η := by
     intro hle
     rw [habs] at hle
@@ -580,7 +580,7 @@ theorem capProfileSlope_at_outer_negative {η : ℝ}
     (hη : 0 < η) (hηsmall : η < 1 / 2) :
     capProfileSlope η (-(1 - η)) = 1 := by
   have hpos : 0 < 1 - η := by linarith
-  have habs : |(-(1 - η) : ℝ)| = 1 - η := abs_of_neg (neg_neg_of_pos hη)
+  have habs : |(-(1 - η) : ℝ)| = 1 - η := abs_of_neg (neg_neg_of_pos hpos)
   have hcenter : ¬ |-(1 - η)| ≤ η := by
     intro hle
     rw [habs] at hle
@@ -610,7 +610,7 @@ theorem capProfileWidthSlope_at_outer_negative {η : ℝ}
     (hη : 0 < η) (hηsmall : η < 1 / 2) :
     capProfileWidthSlope η (-(1 - η)) = -(1 / 2 : ℝ) := by
   have hpos : 0 < 1 - η := by linarith
-  have habs : |(-(1 - η) : ℝ)| = 1 - η := abs_of_neg (neg_neg_of_pos hη)
+  have habs : |(-(1 - η) : ℝ)| = 1 - η := abs_of_neg (neg_neg_of_pos hpos)
   have hcenter : ¬ |-(1 - η)| ≤ η := by
     intro hle
     rw [habs] at hle
