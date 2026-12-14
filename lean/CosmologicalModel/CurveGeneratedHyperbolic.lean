@@ -3137,6 +3137,109 @@ theorem spatialImmersionMetric_rTheta
     spatialImmersionTangentTheta3D
   ring
 
+/-! ## Full spacetime metric induced by the moving embedding
+
+The parameter-time direction moves only the final Minkowski coordinate.
+Writing its speed as v = ∂_t F, its ambient tangent has norm v^2 and
+cross terms v F_u and v F_r with the spatial tangents. The resulting
+four-dimensional Gram metric is not the separately stipulated synchronous
+metric: it has a nonzero shift and a generally non-unit lapse.
+-/
+
+/-- Ambient Minkowski norm of the moving time tangent. -/
+theorem spatialEmbeddingTimeVelocity3D_norm (v : ℝ) :
+    minkowskiInnerProduct3D
+      (spatialEmbeddingTimeVelocity3D v)
+      (spatialEmbeddingTimeVelocity3D v) = v ^ 2 := by
+  simp [minkowskiInnerProduct3D, spatialEmbeddingTimeVelocity3D]
+
+/-- Time-u cross component of the induced four-dimensional metric. -/
+theorem spatialEmbeddingTimeVelocity3D_inner_tangentU
+    (a u r theta v : ℝ) :
+    minkowskiInnerProduct3D
+      (spatialEmbeddingTimeVelocity3D v)
+      (spatialImmersionTangentU3D a u r theta)
+        = v * heightU a u r := by
+  simp [minkowskiInnerProduct3D, spatialEmbeddingTimeVelocity3D,
+    spatialImmersionTangentU3D]
+
+/-- Time-r cross component of the induced four-dimensional metric. -/
+theorem spatialEmbeddingTimeVelocity3D_inner_tangentR
+    (a u r theta v : ℝ) :
+    minkowskiInnerProduct3D
+      (spatialEmbeddingTimeVelocity3D v)
+      (spatialImmersionTangentR3D a u r theta)
+        = v * heightR a u r := by
+  simp [minkowskiInnerProduct3D, spatialEmbeddingTimeVelocity3D,
+    spatialImmersionTangentR3D]
+
+/-- The time tangent is orthogonal to the angular coordinate tangent. -/
+theorem spatialEmbeddingTimeVelocity3D_inner_tangentTheta
+    (u r theta v : ℝ) :
+    minkowskiInnerProduct3D
+      (spatialEmbeddingTimeVelocity3D v)
+      (spatialImmersionTangentTheta3D u r theta) = 0 := by
+  simp [minkowskiInnerProduct3D, spatialEmbeddingTimeVelocity3D,
+    spatialImmersionTangentTheta3D]
+
+/-- The full four-dimensional metric induced by sweeping the spatial
+hypersurface through Minkowski space with final-coordinate speed v. -/
+noncomputable def movingSpacetimeMetric3DQuadraticForm
+    (a u r v dt du dr dtheta : ℝ) : ℝ :=
+  v ^ 2 * dt ^ 2
+    + 2 * v * heightU a u r * dt * du
+    + 2 * v * heightR a u r * dt * dr
+    + spatialMetric3DQuadraticForm a u r du dr dtheta
+
+/-- Explicit determinant of the (t,u,r) principal block of the moving
+four-dimensional metric. This is the standard symmetric 3-by-3
+determinant expansion in the coordinate order (t,u,r). -/
+noncomputable def movingSpacetimeMetric3DRadialDeterminant
+    (a u r v : ℝ) : ℝ :=
+  v ^ 2 *
+      ((heightU a u r ^ 2 - 1) * (u ^ 2 + heightR a u r ^ 2)
+        - (heightU a u r * heightR a u r) ^ 2)
+    - (v * heightU a u r) ^ 2 * (u ^ 2 + heightR a u r ^ 2)
+    + 2 * (v * heightU a u r) * (v * heightR a u r)
+        * (heightU a u r * heightR a u r)
+    - (v * heightR a u r) ^ 2 * (heightU a u r ^ 2 - 1)
+
+/-- The radial (t,u,r) block determinant is independent of the height
+profile and equals -v^2 u^2. -/
+theorem movingSpacetimeMetric3DRadialDeterminant_eq
+    (a u r v : ℝ) :
+    movingSpacetimeMetric3DRadialDeterminant a u r v =
+      -(v ^ 2 * u ^ 2) := by
+  unfold movingSpacetimeMetric3DRadialDeterminant
+  ring
+
+/-- Determinant of the complete (t,u,r,theta) coordinate Gram matrix,
+including the angular factor (u sinh r)^2. -/
+noncomputable def movingSpacetimeMetric3DDeterminant
+    (a u r v : ℝ) : ℝ :=
+  movingSpacetimeMetric3DRadialDeterminant a u r v
+    * (u * Real.sinh r) ^ 2
+
+/-- The full determinant is also independent of the profile height. -/
+theorem movingSpacetimeMetric3DDeterminant_eq
+    (a u r v : ℝ) :
+    movingSpacetimeMetric3DDeterminant a u r v =
+      -(v ^ 2 * u ^ 4 * Real.sinh r ^ 2) := by
+  rw [movingSpacetimeMetric3DDeterminant,
+    movingSpacetimeMetric3DRadialDeterminant_eq]
+  ring
+
+/-- Away from the polar axis, a nonzero sweep speed makes the induced
+four-dimensional metric nondegenerate with Lorentzian determinant sign. -/
+theorem movingSpacetimeMetric3DDeterminant_neg
+    {a u r v : ℝ} (hu : 0 < u) (hv : v ≠ 0)
+    (hsinh : 0 < Real.sinh r) :
+    movingSpacetimeMetric3DDeterminant a u r v < 0 := by
+  rw [movingSpacetimeMetric3DDeterminant_eq]
+  have hpositive : 0 < v ^ 2 * u ^ 4 * Real.sinh r ^ 2 := by
+    positivity
+  linarith
+
 /-- The spatial unit normal is orthogonal to the full u-coordinate tangent. -/
 theorem spatialEmbeddingNormal_orthogonal_tangentU3D
     {a u r theta : ℝ} (ha : 1 ≤ a) (hu : 0 < u)
