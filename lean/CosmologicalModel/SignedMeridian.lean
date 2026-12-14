@@ -367,4 +367,286 @@ theorem signedMeridianReferenceQuadraticForm_pos
     unfold signedMeridianReferenceQuadraticForm
     linarith
 
+
+/-! ## The negative-x branch of the original curve
+
+The original generating curve is even in x. Its negative-x branch is not
+the negative-Z reflection: it lies in the past Milne cone, with the same
+nonnegative height. The past-cone immersion below is the time-reversed
+copy (T,X,Z) ↦ (-T,-X,Z). This is an ambient Minkowski isometry, so its
+induced metric and volume density agree exactly with the future-cone branch.
+-/
+
+/-- The original one-dimensional curve is even in its generating coordinate. -/
+theorem originalCurve_even (a x : ℝ) :
+    CosmologicalModel.Curve.curve a (-x) =
+      CosmologicalModel.Curve.curve a x := by
+  simp [CosmologicalModel.Curve.curve,
+    CosmologicalModel.Curve.u,
+    CosmologicalModel.Curve.radicand]
+
+/-- The parameter domain for the negative-x branch, written in positive
+Milne radius and signed rapidity coordinates. It is an open subset of ℝ². -/
+def negativeXParameterDomain (a : ℝ) : Set (ℝ × ℝ) :=
+  Set.Ioi (1 / Real.sqrt a) ×ˢ Set.univ
+
+theorem negativeXParameterDomain_isOpen {a : ℝ} :
+    IsOpen (negativeXParameterDomain a) :=
+  isOpen_Ioi.prod isOpen_univ
+
+/-- The original x-coordinate on the past-cone branch is -u. -/
+def negativeXCoordinate (u : ℝ) : ℝ := -u
+
+theorem negativeXCoordinate_lt_boundary {a u : ℝ}
+    (ha : 0 < a) (hu : 1 / Real.sqrt a < u) :
+    negativeXCoordinate u < -1 / Real.sqrt a := by
+  dsimp [negativeXCoordinate]
+  linarith
+
+/-- The height profile is smooth at every interior point of its
+meridian/transverse parameter domain. -/
+theorem surfaceHeight_contDiffAt_of_domain
+    {a u eta : ℝ} (ha : 0 < a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    ContDiffAt ℝ ⊤ (fun p : ℝ × ℝ => surfaceHeight a p.1 p.2)
+      (u, eta) := by
+  have hden : 0 < a * u ^ 2 := mul_pos ha (sq_pos_of_pos hu)
+  have hrecip : 1 / (a * u ^ 2) < 1 := by
+    apply (div_lt_one hden).2
+    linarith
+  have hrad : 0 < a * u ^ 2 - 1 / (a * u ^ 2) := by
+    linarith
+  unfold surfaceHeight profileGap asymptoticProfile curveProfile
+    taperWeight taperArgument
+  fun_prop (disch := positivity)
+
+/-- The negative-x (past-cone) branch of the curve-generated hypersurface.
+At eta = 0 its meridian is (x,y)=(-u,curveProfile(a,u)). -/
+noncomputable def negativeXRapidImmersion
+    (a u eta : ℝ) : ℝ × (ℝ × ℝ) :=
+  (-u * Real.cosh eta,
+    (-u * Real.sinh eta, surfaceHeight a u eta))
+
+/-- The negative-x branch is smooth at every interior point. -/
+theorem negativeXRapidImmersion_contDiffAt
+    {a u eta : ℝ} (ha : 0 < a) (hu : 0 < u)
+    (hdom : 1 < a * u ^ 2) :
+    ContDiffAt ℝ ⊤
+      (fun p : ℝ × ℝ => negativeXRapidImmersion a p.1 p.2)
+      (u, eta) := by
+  have hsurface :=
+    surfaceHeight_contDiffAt_of_domain ha hu hdom
+  unfold negativeXRapidImmersion
+  fun_prop
+
+/-- At the hyperbolic centre, the past-cone meridian is exactly the
+negative-x branch of the original curve. -/
+theorem negativeXRapidImmersion_center (a u : ℝ) :
+    negativeXRapidImmersion a u 0 =
+      (-u, (0, CosmologicalModel.Curve.curve a (-u))) := by
+  simp [negativeXRapidImmersion, surfaceHeight_on_meridian,
+    CosmologicalModel.Curve.curve, CosmologicalModel.Curve.u,
+    CosmologicalModel.Curve.radicand, curveProfile]
+
+/-- The negative-x rapidity parametrization is injective on the future
+Milne radius domain. -/
+theorem negativeXRapidImmersion_injective
+    {a u v eta xi : ℝ} (hu : 0 < u) (hv : 0 < v)
+    (h : negativeXRapidImmersion a u eta =
+      negativeXRapidImmersion a v xi) :
+    u = v ∧ eta = xi := by
+  have hT : u * Real.cosh eta = v * Real.cosh xi := by
+    have h' := congrArg Prod.fst h
+    dsimp [negativeXRapidImmersion] at h'
+    nlinarith
+  have hX : u * Real.sinh eta = v * Real.sinh xi := by
+    have h' := congrArg (fun p : ℝ × (ℝ × ℝ) => p.2.1) h
+    dsimp [negativeXRapidImmersion] at h'
+    nlinarith
+  exact milneCoordinates_injective hu hv hT hX
+
+/-- The future-cone and past-cone immersions are disjoint: their T
+coordinates have strictly opposite signs. -/
+theorem positiveAndNegativeXRapidImmersions_disjoint
+    {a u v eta xi : ℝ} (hu : 0 < u) (hv : 0 < v)
+    (h : positiveRapidImmersion a u eta =
+      negativeXRapidImmersion a v xi) : False := by
+  have hT := congrArg Prod.fst h
+  dsimp [positiveRapidImmersion, negativeXRapidImmersion] at hT
+  have hpos : 0 < u * Real.cosh eta :=
+    mul_pos hu (Real.cosh_pos eta)
+  have hneg : -v * Real.cosh xi < 0 :=
+    mul_neg_of_neg_of_pos (by linarith) (Real.cosh_pos xi)
+  linarith
+
+/-- The two branches are distinct connected components of the model's
+signed-time domain; neither component has a parameter-space boundary. -/
+theorem bothXBranches_parameterDomains_open {a : ℝ} :
+    IsOpen (negativeXParameterDomain a) ∧
+      IsOpen (Set.Ioi (1 / Real.sqrt a) ×ˢ Set.univ) :=
+  ⟨negativeXParameterDomain_isOpen, isOpen_Ioi.prod isOpen_univ⟩
+
+/-- Tangent in the meridian (u) direction on the negative-x branch. -/
+noncomputable def negativeXRapidTangentU
+    (a u eta : ℝ) : ℝ × (ℝ × ℝ) :=
+  (-Real.cosh eta,
+    (-Real.sinh eta, heightU a u eta))
+
+/-- Tangent in the signed-rapidity direction on the negative-x branch. -/
+noncomputable def negativeXRapidTangentEta
+    (a u eta : ℝ) : ℝ × (ℝ × ℝ) :=
+  (-u * Real.sinh eta,
+    (-u * Real.cosh eta, heightR a u eta))
+
+/-- The meridian tangent has coefficient heightU² - 1, just as on the
+positive-x branch. -/
+theorem negativeXRapidMetricUU (a u eta : ℝ) :
+    signedMeridianMinkowskiInnerProduct3D
+      (negativeXRapidTangentU a u eta)
+      (negativeXRapidTangentU a u eta) =
+      heightU a u eta ^ 2 - 1 := by
+  have hdiff : Real.cosh eta ^ 2 - Real.sinh eta ^ 2 = 1 :=
+    Real.cosh_sq_sub_sinh_sq eta
+  dsimp [signedMeridianMinkowskiInnerProduct3D,
+    negativeXRapidTangentU]
+  nlinarith
+
+/-- The rapidity tangent has coefficient u² + heightR². -/
+theorem negativeXRapidMetricEtaEta (a u eta : ℝ) :
+    signedMeridianMinkowskiInnerProduct3D
+      (negativeXRapidTangentEta a u eta)
+      (negativeXRapidTangentEta a u eta) =
+      u ^ 2 + heightR a u eta ^ 2 := by
+  have hdiff : Real.cosh eta ^ 2 - Real.sinh eta ^ 2 = 1 :=
+    Real.cosh_sq_sub_sinh_sq eta
+  dsimp [signedMeridianMinkowskiInnerProduct3D,
+    negativeXRapidTangentEta]
+  nlinarith
+
+/-- The mixed coefficient is heightU*heightR. -/
+theorem negativeXRapidMetricUEta (a u eta : ℝ) :
+    signedMeridianMinkowskiInnerProduct3D
+      (negativeXRapidTangentU a u eta)
+      (negativeXRapidTangentEta a u eta) =
+      heightU a u eta * heightR a u eta := by
+  dsimp [signedMeridianMinkowskiInnerProduct3D,
+    negativeXRapidTangentU, negativeXRapidTangentEta]
+  ring
+
+/-- The negative-x branch has exactly the same radial Gram determinant
+as the positive-x branch. -/
+noncomputable def negativeXRapidRadialGramDeterminant
+    (a u eta : ℝ) : ℝ :=
+  signedMeridianMinkowskiInnerProduct3D
+      (negativeXRapidTangentU a u eta)
+      (negativeXRapidTangentU a u eta) *
+    signedMeridianMinkowskiInnerProduct3D
+      (negativeXRapidTangentEta a u eta)
+      (negativeXRapidTangentEta a u eta) -
+    signedMeridianMinkowskiInnerProduct3D
+      (negativeXRapidTangentU a u eta)
+      (negativeXRapidTangentEta a u eta) ^ 2
+
+theorem negativeXRapidRadialGramDeterminant_eq
+    (a u eta : ℝ) :
+    negativeXRapidRadialGramDeterminant a u eta =
+      radialGramDeterminant a u eta := by
+  rw [negativeXRapidMetricUU, negativeXRapidMetricEtaEta,
+    negativeXRapidMetricUEta]
+  unfold negativeXRapidRadialGramDeterminant radialGramDeterminant
+  ring
+
+/-- Induced radial volume density on the negative-x branch. -/
+noncomputable def negativeXSupercriticalVolumeDensity
+    (a n u r : ℝ) : ℝ :=
+  Real.sqrt (negativeXRapidRadialGramDeterminant a u r) *
+    (u * Real.sinh r) ^ (n - 1)
+
+theorem negativeXSupercriticalVolumeDensity_eq
+    (a n u r : ℝ) :
+    negativeXSupercriticalVolumeDensity a n u r =
+      supercriticalVolumeDensity a n u r := by
+  simp [negativeXSupercriticalVolumeDensity,
+    negativeXRapidRadialGramDeterminant_eq,
+    supercriticalVolumeDensity]
+
+/-- Critical volume density on the negative-x branch. -/
+noncomputable def negativeXCriticalVolumeDensity
+    (n u r : ℝ) : ℝ :=
+  negativeXSupercriticalVolumeDensity 1 n u r
+
+theorem negativeXCriticalVolumeDensity_eq
+    (n u r : ℝ) :
+    negativeXCriticalVolumeDensity n u r =
+      criticalOriginalVolumeDensity n u r := by
+  simp [negativeXCriticalVolumeDensity,
+    negativeXSupercriticalVolumeDensity_eq,
+    supercriticalVolumeDensity, criticalOriginalVolumeDensity]
+
+/-- Total critical volume on the negative-x branch. -/
+noncomputable def negativeXCriticalTotalVolume (n : ℝ) : ℝ :=
+  ∫ p in Set.Ioi 1 ×ˢ Set.Ioi 0,
+    negativeXCriticalVolumeDensity n p.1 p.2
+
+theorem negativeXCriticalTotalVolume_eq
+    (n : ℝ) :
+    negativeXCriticalTotalVolume n =
+      criticalOriginalTotalVolume n := by
+  simp [negativeXCriticalTotalVolume,
+    negativeXCriticalVolumeDensity_eq,
+    criticalOriginalTotalVolume]
+
+theorem negativeXCriticalTotalVolume_pos
+    {n : ℝ} (hn : 1 ≤ n) :
+    0 < negativeXCriticalTotalVolume n := by
+  rw [negativeXCriticalTotalVolume_eq]
+  exact criticalOriginalTotalVolume_pos hn
+
+/-- Extended-real supercritical volume on the negative-x branch. -/
+noncomputable def negativeXSupercriticalTotalVolumeENN
+    (a n : ℝ) : ENNReal :=
+  ∫⁻ p in Set.Ioi (1 / Real.sqrt a) ×ˢ Set.Ioi 0,
+    ENNReal.ofReal (negativeXSupercriticalVolumeDensity a n p.1 p.2)
+
+theorem negativeXSupercriticalTotalVolumeENN_eq
+    (a n : ℝ) :
+    negativeXSupercriticalTotalVolumeENN a n =
+      supercriticalTotalVolumeENN a n := by
+  simp [negativeXSupercriticalTotalVolumeENN,
+    negativeXSupercriticalVolumeDensity_eq,
+    supercriticalTotalVolumeENN]
+
+theorem negativeXSupercriticalTotalVolumeENN_eq_top
+    {a n : ℝ} (ha : 1 < a) (hn : 1 ≤ n) :
+    negativeXSupercriticalTotalVolumeENN a n = ⊤ := by
+  rw [negativeXSupercriticalTotalVolumeENN_eq]
+  exact supercriticalTotalVolumeENN_eq_top ha hn
+
+/-- The full two-time-branch critical volume is the sum of two equal
+finite-positive contributions. -/
+noncomputable def bothXBranchesCriticalTotalVolume (n : ℝ) : ℝ :=
+  criticalOriginalTotalVolume n + negativeXCriticalTotalVolume n
+
+theorem bothXBranchesCriticalTotalVolume_eq
+    (n : ℝ) :
+    bothXBranchesCriticalTotalVolume n =
+      2 * criticalOriginalTotalVolume n := by
+  simp [bothXBranchesCriticalTotalVolume,
+    negativeXCriticalTotalVolume_eq]
+
+/-- The full two-time-branch supercritical volume is the sum of two equal
+extended-real contributions. -/
+noncomputable def bothXBranchesSupercriticalTotalVolumeENN
+    (a n : ℝ) : ENNReal :=
+  supercriticalTotalVolumeENN a n +
+    negativeXSupercriticalTotalVolumeENN a n
+
+theorem bothXBranchesSupercriticalTotalVolumeENN_eq
+    (a n : ℝ) :
+    bothXBranchesSupercriticalTotalVolumeENN a n =
+      2 * supercriticalTotalVolumeENN a n := by
+  rw [bothXBranchesSupercriticalTotalVolumeENN,
+    negativeXSupercriticalTotalVolumeENN_eq]
+  exact two_mul (supercriticalTotalVolumeENN a n)
+
 end CosmologicalModel.SignedMeridian
