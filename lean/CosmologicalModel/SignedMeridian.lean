@@ -424,7 +424,7 @@ At eta = 0 its meridian is (x,y)=(-u,curveProfile(a,u)). -/
 noncomputable def negativeXRapidImmersion
     (a u eta : ℝ) : ℝ × (ℝ × ℝ) :=
   (-u * Real.cosh eta,
-    (-u * Real.sinh eta, surfaceHeight a u eta))
+    (u * Real.sinh eta, surfaceHeight a u eta))
 
 /-- The negative-x branch is smooth at every interior point. -/
 theorem negativeXRapidImmersion_contDiffAt
@@ -491,13 +491,13 @@ theorem bothXBranches_parameterDomains_open {a : ℝ} :
 noncomputable def negativeXRapidTangentU
     (a u eta : ℝ) : ℝ × (ℝ × ℝ) :=
   (-Real.cosh eta,
-    (-Real.sinh eta, heightU a u eta))
+    (Real.sinh eta, heightU a u eta))
 
 /-- Tangent in the signed-rapidity direction on the negative-x branch. -/
 noncomputable def negativeXRapidTangentEta
     (a u eta : ℝ) : ℝ × (ℝ × ℝ) :=
   (-u * Real.sinh eta,
-    (-u * Real.cosh eta, heightR a u eta))
+    (u * Real.cosh eta, heightR a u eta))
 
 /-- The meridian tangent has coefficient heightU² - 1, just as on the
 positive-x branch. -/
